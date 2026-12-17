@@ -250,8 +250,9 @@ async def mfa_setup(subject: MfaSubject, session: DbSession) -> MfaSetupOut:
 async def mfa_enable(
     body: TotpIn, subject: MfaSubject, request: Request, response: Response, session: DbSession
 ) -> MfaEnableOut:
-    await hit("mfa", _client_ip(request), limit=10, window_seconds=900)
     user, is_pending = subject
+    await hit("mfa", _client_ip(request), limit=10, window_seconds=900)
+    await hit("mfa_user", str(user.id), limit=10, window_seconds=900)
     codes = await service.mfa_enable(session, user.id, body.totp)
     if is_pending:
         issued = await service.issue_session(
@@ -273,8 +274,9 @@ async def mfa_verify(
     response: Response,
     session: DbSession,
 ) -> LoginOut:
-    await hit("mfa", _client_ip(request), limit=10, window_seconds=900)
     user, is_pending = subject
+    await hit("mfa", _client_ip(request), limit=10, window_seconds=900)
+    await hit("mfa_user", str(user.id), limit=10, window_seconds=900)
     if not is_pending:
         raise AppError(409, "conflict", "Aucune vérification en attente.")
     user = await service.mfa_verify(session, user.id, body.totp, body.recovery_code)

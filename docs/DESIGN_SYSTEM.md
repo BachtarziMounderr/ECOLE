@@ -8,7 +8,7 @@
 **Idée directrice** : apprendre une langue, c'est écrire, se tromper, être corrigé, retenir. L'interface emprunte au **cahier annoté** plutôt qu'au jeu vidéo ou au tableau de bord générique :
 
 - **L'encre** (indigo nuit `#3A2E8C` / `#17142E`) : la structure, le sérieux pédagogique, la confiance attendue par les écoles.
-- **Le papier** (`#FBF8F2`, chaud et légèrement crème) : un fond qui fatigue moins les yeux que le blanc pur lors des sessions de révision.
+- **Le papier calque** (`#F6F5FA`, blanc légèrement teinté d'indigo — révisé en Phase 3 pour éviter le cliché « crème + serif + terracotta ») : un fond qui fatigue moins les yeux que le blanc pur et qui prolonge l'encre de la marque.
 - **Le safran** (`#E9A23B`) : le **surligneur**. Il marque exclusivement ce qui est **à retenir** : notions à mémoriser, révisions du jour, mots nouveaux. C'est l'élément signature : un trait de surligneur légèrement irrégulier sous les notions.
 - **Les marques de correcteur** : les corrections IA s'affichent comme des annotations de relecture — texte fautif barré en terracotta, insertion en sarcelle, note dans la marge. Le vocabulaire visuel de la correction est donc bienveillant et éditorial, pas punitif (pas de rouge vif plein écran).
 - **La courbe** : la courbe de l'oubli (CDC §16) est le motif graphique récurrent : fine ligne descendante qui « remonte » à chaque révision ; utilisée dans le logo, les états vides, le chargement et le graphique de mémorisation.
@@ -23,13 +23,13 @@
 
 | Jeton | Clair | Sombre | Usage |
 |---|---|---|---|
-| `--bg` | `#FBF8F2` papier | `#121022` nuit | fond d'application |
+| `--bg` | `#F6F5FA` papier calque | `#121022` nuit | fond d'application |
 | `--surface` | `#FFFFFF` | `#1C1A33` | cartes, panneaux |
-| `--surface-sunken` | `#F3EFE6` | `#0D0B1A` | zones de saisie, pistes |
+| `--surface-sunken` | `#ECEAF4` | `#0D0B1A` | zones de saisie, pistes |
 | `--fg` | `#17142E` encre | `#F3EFE6` | texte principal |
 | `--fg-muted` | `#57536B` | `#ABA6C2` | texte secondaire |
-| `--border` | `#D9D3C4` | `#2E2B48` | séparateurs décoratifs (non porteurs d'information) |
-| `--border-strong` | `#8C8698` | `#6E6890` | bordures de champs, contrôles |
+| `--border` | `#DAD7E6` | `#2E2B48` | séparateurs décoratifs (non porteurs d'information) |
+| `--border-strong` | `#7F7990` | `#6E6890` | bordures de champs, contrôles |
 | `--primary` | `#3A2E8C` indigo | `#A99DFF` | actions principales, liens |
 | `--primary-fg` | `#FFFFFF` | `#17142E` | texte sur primaire |
 | `--highlight` | `#E9A23B` safran | `#F0B85C` | surligneur, « à retenir », badge révisions |
@@ -41,6 +41,8 @@
 | `--focus` | `#C2410C` | `#FDBA74` | anneau de focus (2 px + décalage 2 px) |
 
 ### 2.2 Contrastes calculés (formule WCAG 2.x)
+
+> Révision Phase 3 (fond `#F6F5FA`, creux `#ECEAF4`) — recalculé : `--fg` 16,46:1 · `--fg-muted` 6,78:1 · `--primary` 9,93:1 · `--success` 5,66:1 · `--danger` 5,56:1 · `--warning` 5,93:1 · `--info` 6,59:1 · `--focus` 4,77:1 · `--border-strong` (`#7F7990`) 3,6:1 sur fond, 3,3:1 sur creux. Le tableau ci-dessous reste la référence pour les autres paires.
 
 | Paire | Ratio | Seuil | Statut |
 |---|---|---|---|
@@ -191,8 +193,8 @@ Jetons déclarés en variables CSS (format espace RVB pour l'opacité), puis exp
 
 ```css
 :root {
-  --bg: 251 248 242; --surface: 255 255 255; --surface-sunken: 243 239 230;
-  --fg: 23 20 46; --fg-muted: 87 83 107; --border: 217 211 196; --border-strong: 140 134 152;
+  --bg: 246 245 250; --surface: 255 255 255; --surface-sunken: 236 234 244;
+  --fg: 23 20 46; --fg-muted: 87 83 107; --border: 218 215 230; --border-strong: 127 121 144;
   --primary: 58 46 140; --primary-fg: 255 255 255;
   --highlight: 233 162 59; --highlight-fg: 23 20 46;
   --success: 14 110 97; --danger: 176 58 38; --warning: 133 84 0; --info: 29 90 147;

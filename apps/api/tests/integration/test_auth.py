@@ -9,6 +9,7 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.clock import utcnow
+from app.core.security.passwords import hash_password
 from app.integrations.email.sender import get_memory_outbox
 from app.modules.identity.models import RefreshToken, User, UserRole, UserStatus
 from tests.factories import DEFAULT_PASSWORD, make_school, make_user, suspend_school
@@ -311,3 +312,56 @@ async def test_super_admin_cannot_disable_mfa(client: AsyncClient, owner_db: Asy
         json={"password": DEFAULT_PASSWORD, "totp": pyotp.TOTP(secret).now()},
     )
     assert resp.status_code == 403
+
+
+async def _enroll_mfa(client: AsyncClient, email: str) -> str:
+    await login(client, email)
+    secret: str = (await client.post("/api/v1/auth/mfa/setup")).json()["secret"]
+    await client.post("/api/v1/auth/mfa/enable", json={"totp": pyotp.TOTP(secret).now()})
+    await client.post("/api/v1/auth/logout")
+    return secret
+
+
+async def test_totp_code_cannot_be_replayed(client: AsyncClient, owner_db: AsyncSession) -> None:
+    admin = await make_user(owner_db, UserRole.SUPER_ADMIN)
+    secret = await _enroll_mfa(client, admin.email)
+    # The enrollment code's time-step is consumed; the same current code must be refused.
+    await login(client, admin.email)
+    replay = await client.post("/api/v1/auth/mfa/verify", json={"totp": pyotp.TOTP(secret).now()})
+    assert replay.status_code == 401
+    future = pyotp.TOTP(secret).at(utcnow() + timedelta(seconds=30))
+    assert (await client.post("/api/v1/auth/mfa/verify", json={"totp": future})).status_code == 200
+
+
+async def test_temporary_password_does_not_skip_mfa(
+    client: AsyncClient, owner_db: AsyncSession
+) -> None:
+    school = await make_school(owner_db)
+    admin = await make_user(owner_db, UserRole.SCHOOL_ADMIN, school=school)
+    await _enroll_mfa(client, admin.email)
+    await owner_db.execute(
+        update(User)
+        .where(User.id == admin.id)
+        .values(
+            temp_password_hash=hash_password("TempPass12345"),
+            temp_password_expires_at=utcnow() + timedelta(days=1),
+        )
+    )
+    await owner_db.commit()
+    resp = await login(client, admin.email, "TempPass12345")
+    assert resp["json"]["mfa_required"] is True
+    assert (await client.get("/api/v1/me")).status_code == 401
+
+
+async def test_mfa_failures_lock_the_account(client: AsyncClient, owner_db: AsyncSession) -> None:
+    admin = await make_user(owner_db, UserRole.SUPER_ADMIN)
+    await _enroll_mfa(client, admin.email)
+    await login(client, admin.email)
+    codes = []
+    for _ in range(5):
+        codes.append(
+            (await client.post("/api/v1/auth/mfa/verify", json={"totp": "000000"})).status_code
+        )
+    assert codes[-1] in (401, 429)
+    locked = await owner_db.get(User, admin.id, populate_existing=True)
+    assert locked is not None and locked.locked_until is not None

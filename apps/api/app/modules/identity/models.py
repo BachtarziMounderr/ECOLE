@@ -4,7 +4,15 @@ import enum
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, LargeBinary, String, UniqueConstraint
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    ForeignKey,
+    Index,
+    LargeBinary,
+    String,
+    UniqueConstraint,
+)
 from sqlalchemy.dialects.postgresql import CITEXT
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -61,6 +69,9 @@ class User(UUIDPk, Timestamps, Base):
     timezone: Mapped[str] = mapped_column(String(64), default="Africa/Algiers")
     mfa_totp_secret_enc: Mapped[bytes | None] = mapped_column(LargeBinary)
     mfa_enabled_at: Mapped[datetime | None]
+    # Last accepted TOTP time-step: a code can never be replayed (RFC 6238 §5.2).
+    mfa_last_used_step: Mapped[int | None] = mapped_column(BigInteger)
+    mfa_failed_count: Mapped[int] = mapped_column(default=0, server_default="0")
     failed_login_count: Mapped[int] = mapped_column(default=0)
     locked_until: Mapped[datetime | None]
     last_login_at: Mapped[datetime | None]

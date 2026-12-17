@@ -3,6 +3,7 @@
 Auth flows run under the explicit 'system' RLS context: they must look users up before any
 principal exists. Every branch keeps responses uniform to avoid user enumeration."""
 
+import secrets
 import uuid
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -193,7 +194,7 @@ async def login(
     needs_mfa = user.role == UserRole.SUPER_ADMIN or (
         user.role == UserRole.SCHOOL_ADMIN and user.mfa_enabled_at is not None
     )
-    if needs_mfa and not temp_login:
+    if needs_mfa:  # also for temporary-password logins: MFA is never skipped
         pending = encode_access_token(
             user_id=user.id,
             role=user.role.value,
@@ -530,18 +531,44 @@ async def mfa_setup(session: AsyncSession, user_id: uuid.UUID) -> tuple[str, str
     return uri, secret
 
 
+MFA_MAX_FAILURES = 5
+MFA_LOCK_MINUTES = 15
+
+
 def _totp_ok(user: User, code: str) -> bool:
+    """Accept the current step ±1, never a step already used (anti-replay)."""
     if not user.mfa_totp_secret_enc:
         return False
-    secret = crypto.decrypt(user.mfa_totp_secret_enc)
-    return pyotp.TOTP(secret).verify(code, valid_window=1)
+    totp = pyotp.TOTP(crypto.decrypt(user.mfa_totp_secret_enc))
+    now = utcnow()
+    current = totp.timecode(now)
+    for step in (current - 1, current, current + 1):
+        if user.mfa_last_used_step is not None and step <= user.mfa_last_used_step:
+            continue
+        if secrets.compare_digest(totp.generate_otp(step), code):
+            user.mfa_last_used_step = step
+            return True
+    return False
+
+
+async def _mfa_failure(session: AsyncSession, user: User) -> AppError:
+    """Count MFA failures toward the account lock (shared with password lockout)."""
+    user.mfa_failed_count += 1
+    if user.mfa_failed_count >= MFA_MAX_FAILURES:
+        user.locked_until = utcnow() + timedelta(minutes=MFA_LOCK_MINUTES)
+        user.mfa_failed_count = 0
+    await audit(session, "auth.mfa_failed", actor_id=user.id, school_id=user.school_id)
+    await session.commit()
+    return AppError(401, "invalid_totp", "Code de vérification invalide.")
 
 
 async def mfa_enable(session: AsyncSession, user_id: uuid.UUID, code: str) -> list[str]:
     await _system(session)
     user = await session.get(User, user_id)
-    if user is None or user.mfa_enabled_at is not None or not _totp_ok(user, code):
+    if user is None or user.mfa_enabled_at is not None:
         raise AppError(422, "invalid_totp", "Code de vérification invalide.")
+    if not _totp_ok(user, code):
+        raise await _mfa_failure(session, user)
     now = utcnow()
     user.mfa_enabled_at = now
     codes = [new_opaque_token(8)[:10] for _ in range(RECOVERY_CODE_COUNT)]
@@ -560,7 +587,10 @@ async def mfa_verify(
     user = await session.get(User, user_id)
     if user is None or user.mfa_enabled_at is None:
         raise AppError(401, "unauthenticated")
+    if user.locked_until and user.locked_until > utcnow():
+        raise AppError(423, "account_locked", "Compte temporairement verrouillé.")
     if totp and _totp_ok(user, totp):
+        user.mfa_failed_count = 0
         return user
     if recovery_code:
         row = (
@@ -574,9 +604,10 @@ async def mfa_verify(
         ).scalar_one_or_none()
         if row is not None:
             row.used_at = utcnow()
+            user.mfa_failed_count = 0
             await audit(session, "auth.mfa_recovery_code_used", actor_id=user.id)
             return user
-    raise AppError(401, "invalid_totp", "Code de vérification invalide.")
+    raise await _mfa_failure(session, user)
 
 
 async def mfa_disable(session: AsyncSession, user_id: uuid.UUID, password: str, code: str) -> None:

@@ -47,6 +47,7 @@ class Principal:
     session_family: uuid.UUID
     mfa: bool
     must_change_password: bool
+    mfa_enabled: bool = False
     student_school_ids: tuple[uuid.UUID, ...] = ()
     permissions: frozenset[str] = field(default_factory=frozenset)
 
@@ -112,6 +113,7 @@ async def load_principal(
         session_family=session_family,
         mfa=mfa,
         must_change_password=user.must_change_password,
+        mfa_enabled=user.mfa_enabled_at is not None,
         student_school_ids=student_school_ids,
         permissions=permissions,
     )
@@ -136,7 +138,10 @@ async def get_principal(
         (request.method, request.url.path) not in PASSWORD_CHANGE_ALLOWED
     ):
         raise forbidden("password_change_required")
-    if principal.role == UserRole.SUPER_ADMIN and not principal.mfa:
+    if not principal.mfa and (
+        principal.role == UserRole.SUPER_ADMIN
+        or (principal.role == UserRole.SCHOOL_ADMIN and principal.mfa_enabled)
+    ):
         raise forbidden("mfa_required")
     return principal
 

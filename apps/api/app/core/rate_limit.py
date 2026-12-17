@@ -15,9 +15,11 @@ async def hit(bucket: str, identifier: str, *, limit: int, window_seconds: int) 
     """Count one hit; raise 429 with Retry-After when the window budget is exhausted."""
     key = f"rl:{bucket}:{hash_identifier(identifier)}"
     redis = get_redis()
-    count = await redis.incr(key)
-    if count == 1:
-        await redis.expire(key, window_seconds)
+    # SET NX EX first: the window always carries an expiry, even if the process dies mid-way.
+    pipe = redis.pipeline(transaction=True)
+    pipe.set(key, 0, ex=window_seconds, nx=True)
+    pipe.incr(key)
+    _, count = await pipe.execute()
     if count > limit:
         ttl = await redis.ttl(key)
         raise AppError(

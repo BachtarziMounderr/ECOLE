@@ -5,14 +5,20 @@ Runs as the runtime role (lingua_app, NOBYPASSRLS) exactly like the API does (DE
 from collections.abc import AsyncIterator
 
 import pytest
-from sqlalchemy import select, text
+from sqlalchemy import select, text, update
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 
 from app.core.config import get_settings
+from app.core.ids import uuid7
 from app.core.rls import set_rls_context
 from app.modules.identity.models import User, UserRole
-from app.modules.organization.models import SchoolClass, SchoolMembership
+from app.modules.organization.models import (
+    JoinedVia,
+    MembershipStatus,
+    SchoolClass,
+    SchoolMembership,
+)
 from app.modules.platform.models import AuditLog
 from tests.factories import enroll, make_class, make_school, make_user
 
@@ -123,3 +129,85 @@ async def test_audit_log_is_append_only_for_app_role(app_engine: AsyncEngine) ->
     with pytest.raises(DBAPIError, match="permission denied"):
         async with AsyncSession(app_engine) as s, s.begin():
             await s.execute(text("DELETE FROM audit_logs"))
+
+
+async def test_student_cannot_write_own_membership_or_enrollment(
+    app_engine: AsyncEngine, owner_db: AsyncSession
+) -> None:
+    """Joining a school only goes through the invitation-code service (security review H3)."""
+    w = await _two_schools(owner_db)
+    student_a: User = w["student_a"]  # type: ignore[assignment]
+    with pytest.raises(DBAPIError, match="row-level security"):
+        async with AsyncSession(app_engine) as s, s.begin():
+            await set_rls_context(
+                s,
+                role="student",
+                user_id=student_a.id,
+                student_school_ids=[w["a"].id],  # type: ignore[attr-defined]
+            )
+            s.add(
+                SchoolMembership(
+                    id=uuid7(),
+                    school_id=w["b"].id,  # type: ignore[attr-defined]
+                    user_id=student_a.id,
+                    status=MembershipStatus.ACTIVE,
+                    joined_via=JoinedVia.INVITATION_CODE,
+                )
+            )
+            await s.flush()
+    async with AsyncSession(app_engine) as s, s.begin():
+        await set_rls_context(
+            s,
+            role="student",
+            user_id=student_a.id,
+            student_school_ids=[w["a"].id],  # type: ignore[attr-defined]
+        )
+        result = await s.execute(
+            update(SchoolMembership)
+            .where(SchoolMembership.user_id == student_a.id)
+            .values(status=MembershipStatus.LEFT)
+        )
+        assert result.rowcount == 0  # type: ignore[attr-defined]
+
+
+async def test_staff_cannot_change_role_or_credentials_of_a_user(
+    app_engine: AsyncEngine, owner_db: AsyncSession
+) -> None:
+    w = await _two_schools(owner_db)
+    admin_a: User = w["admin_a"]  # type: ignore[assignment]
+    student_a: User = w["student_a"]  # type: ignore[assignment]
+    ctx = {"role": "school_admin", "user_id": admin_a.id, "school_id": admin_a.school_id}
+    for values in (
+        {"role": UserRole.SCHOOL_ADMIN},
+        {"school_id": admin_a.school_id},
+        {"email": "taken-over@example.com"},
+        {"password_hash": "x"},
+    ):
+        with pytest.raises(DBAPIError, match="users_guard"):
+            async with AsyncSession(app_engine) as s, s.begin():
+                await set_rls_context(s, **ctx)  # type: ignore[arg-type]
+                await s.execute(update(User).where(User.id == student_a.id).values(**values))
+    # Ordinary profile fields of a linked student stay editable by the school.
+    async with AsyncSession(app_engine) as s, s.begin():
+        await set_rls_context(s, **ctx)  # type: ignore[arg-type]
+        result = await s.execute(
+            update(User).where(User.id == student_a.id).values(first_name="Lina")
+        )
+        assert result.rowcount == 1  # type: ignore[attr-defined]
+
+
+async def test_staff_cannot_write_students_of_other_schools(
+    app_engine: AsyncEngine, owner_db: AsyncSession
+) -> None:
+    w = await _two_schools(owner_db)
+    admin_a: User = w["admin_a"]  # type: ignore[assignment]
+    async with AsyncSession(app_engine) as s, s.begin():
+        await set_rls_context(
+            s, role="school_admin", user_id=admin_a.id, school_id=admin_a.school_id
+        )
+        result = await s.execute(
+            update(User)
+            .where(User.id == w["student_b"].id)  # type: ignore[attr-defined]
+            .values(first_name="Intrusion")
+        )
+        assert result.rowcount == 0  # type: ignore[attr-defined]

@@ -175,3 +175,13 @@ Hors-ligne (§34 « certains exercices ») = flashcards, vocabulaire, révisions
 
 ### DEC-052 — Exigence de l'élève sans e-mail — À confirmer
 Le CDC impose la vérification des e-mails à l'import (§25). Au MVP l'e-mail est **obligatoire** pour tout compte. Si des écoles ont des élèves sans e-mail, une évolution (identifiant + mot de passe remis par l'école) sera à valider.
+
+### DEC-058 — Durcissement suite à la revue de sécurité indépendante — Décision CTO — 2026-12-17
+Revue indépendante (sous-agent, lecture seule) du code d'authentification et des politiques RLS. Corrigé et couvert par des tests de non-régression (`tests/integration/test_auth_hardening.py`, `test_rls.py`) :
+- **Verrouillage de compte** : un mauvais mot de passe reçoit toujours le 401 générique, verrouillé ou non (plus d'énumération par le 423) ; les échecs pendant un verrou ne le prolongent pas ; un verrou expiré repart d'un compteur à zéro ; durée unique 15 min. Le 423 n'est révélé qu'à qui connaît le mot de passe.
+- **Sessions** : chaque requête vérifie que la famille de session est encore active → déconnexion, changement de mot de passe, première connexion et détection de réutilisation coupent immédiatement les jetons d'accès (pas après 15 min). La première connexion révoque toutes les autres sessions (ouvertes avec le mot de passe temporaire).
+- **RLS** : politiques lecture/écriture séparées. Un élève lit ses adhésions/inscriptions mais ne peut pas les écrire (l'adhésion passe par le service de code d'invitation). Le personnel n'écrit que les utilisateurs professeur/élève de son école, ou les élèves liés par une adhésion **active**. Trigger `users_guard` : rôle et école modifiables par la plateforme seulement ; e-mail, mot de passe et secret MFA d'un autre utilisateur immuables.
+- **Limites de débit** : par IP relevées (connexion 100/15 min, inscription 30/h) pour les NAT d'écoles et d'opérateurs mobiles ; la limite par compte reste à 10/15 min. Fenêtre Redis atomique (`SET NX EX` + `INCR`). Changement de mot de passe limité à 5/15 min par utilisateur.
+- **Proxy** : uvicorn ne fait confiance à `X-Forwarded-For` que depuis le réseau Docker (`FORWARDED_ALLOW_IPS`, défaut `172.16.0.0/12`), plus `*`.
+- **MFA** : relecture de la ligne utilisateur sous verrou (`populate_existing`) ; rotation du jeton de rafraîchissement sous `SELECT … FOR UPDATE` ; temps Argon2 égalisé à l'inscription.
+Points restants : voir KI-010 à KI-012.

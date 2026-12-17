@@ -42,8 +42,7 @@ from app.modules.organization.models import MembershipStatus, SchoolMembership
 from app.modules.schools.models import School, SchoolStatus
 
 LOCK_AFTER_FAILURES = 5
-LOCK_MINUTES_FIRST = 15
-LOCK_MINUTES_REPEAT = 60
+LOCK_MINUTES = 15
 EMAIL_VERIFICATION_TTL = timedelta(hours=24)
 PASSWORD_RESET_TTL = timedelta(minutes=30)
 REFRESH_REUSE_GRACE = timedelta(seconds=30)
@@ -146,12 +145,11 @@ async def login(
     if user is None or user.status == UserStatus.DELETED:
         verify_password(None, password)  # constant-ish time
         raise AppError(401, "invalid_credentials", "Identifiant ou mot de passe incorrect.")
-    if user.locked_until and user.locked_until > now:
-        raise AppError(
-            423,
-            "account_locked",
-            "Compte temporairement verrouillé après plusieurs échecs. Réessayez plus tard.",
-        )
+    locked = user.locked_until is not None and user.locked_until > now
+    if not locked and user.locked_until is not None:
+        # The lock expired: start a fresh failure window (a lock must not be renewable forever).
+        user.failed_login_count = 0
+        user.locked_until = None
 
     temp_login = False
     if verify_password(user.password_hash, password):
@@ -166,9 +164,19 @@ async def login(
             )
         temp_login = True
     else:
-        await _register_failure(session, user, now, ip_hash)
-        await session.commit()  # persist the failure counter before raising
+        # A wrong password always gets the generic answer, locked or not (no enumeration),
+        # and failures during a lock do not extend it.
+        if not locked:
+            await _register_failure(session, user, now, ip_hash)
+            await session.commit()  # persist the failure counter before raising
         raise AppError(401, "invalid_credentials", "Identifiant ou mot de passe incorrect.")
+
+    if locked:  # only revealed to someone who knows the password
+        raise AppError(
+            423,
+            "account_locked",
+            "Compte temporairement verrouillé après plusieurs échecs. Réessayez plus tard.",
+        )
 
     if user.status == UserStatus.SUSPENDED:
         raise AppError(403, "account_suspended", "Ce compte est suspendu.")
@@ -225,12 +233,7 @@ async def _register_failure(
 ) -> None:
     user.failed_login_count += 1
     if user.failed_login_count >= LOCK_AFTER_FAILURES:
-        minutes = (
-            LOCK_MINUTES_FIRST
-            if user.failed_login_count == LOCK_AFTER_FAILURES
-            else LOCK_MINUTES_REPEAT
-        )
-        user.locked_until = now + timedelta(minutes=minutes)
+        user.locked_until = now + timedelta(minutes=LOCK_MINUTES)
     await audit(
         session,
         "auth.login_failed",
@@ -248,7 +251,9 @@ async def rotate_refresh_token(
     now = utcnow()
     token = (
         await session.execute(
-            select(RefreshToken).where(RefreshToken.token_hash == hash_token(refresh_token))
+            select(RefreshToken)
+            .where(RefreshToken.token_hash == hash_token(refresh_token))
+            .with_for_update()
         )
     ).scalar_one_or_none()
     if token is None:
@@ -304,6 +309,20 @@ async def revoke_all_sessions(session: AsyncSession, user_id: uuid.UUID) -> None
     )
 
 
+async def revoke_other_sessions(
+    session: AsyncSession, user_id: uuid.UUID, keep_family: uuid.UUID
+) -> None:
+    await session.execute(
+        update(RefreshToken)
+        .where(
+            RefreshToken.user_id == user_id,
+            RefreshToken.revoked_at.is_(None),
+            RefreshToken.family_id != keep_family,
+        )
+        .values(revoked_at=utcnow())
+    )
+
+
 async def logout(session: AsyncSession, refresh_token: str | None) -> None:
     if not refresh_token:
         return
@@ -319,7 +338,12 @@ async def logout(session: AsyncSession, refresh_token: str | None) -> None:
 
 
 async def complete_first_login(
-    session: AsyncSession, user_id: uuid.UUID, new_password: str, first_name: str, last_name: str
+    session: AsyncSession,
+    user_id: uuid.UUID,
+    new_password: str,
+    first_name: str,
+    last_name: str,
+    keep_family: uuid.UUID,
 ) -> User:
     """§24: the student replaces the temporary password and confirms their information."""
     await _system(session)
@@ -337,6 +361,8 @@ async def complete_first_login(
     user.must_change_password = False
     user.status = UserStatus.ACTIVE
     user.email_verified_at = user.email_verified_at or now  # the welcome e-mail proved it
+    # Any other session opened with the (possibly leaked) temporary password dies here.
+    await revoke_other_sessions(session, user.id, keep_family)
     await audit(
         session,
         "auth.first_login_completed",
@@ -372,6 +398,7 @@ async def signup_autonomous(session: AsyncSession, data: SignupIn) -> None:
     existing = await find_user_by_login(session, str(data.email))
     if existing is not None:
         # Do not reveal the account exists; the owner gets a password-reset hint instead.
+        hash_password(data.password)  # same Argon2 cost as the creation branch (timing)
         await create_and_send_password_reset(session, existing)
         return
     user = User(
@@ -503,15 +530,7 @@ async def change_password(
         raise AppError(401, "invalid_credentials", "Mot de passe actuel incorrect.")
     _weak_password(new, user, user.email)
     user.password_hash = hash_password(new)
-    await session.execute(
-        update(RefreshToken)
-        .where(
-            RefreshToken.user_id == user.id,
-            RefreshToken.revoked_at.is_(None),
-            RefreshToken.family_id != keep_family,
-        )
-        .values(revoked_at=utcnow())
-    )
+    await revoke_other_sessions(session, user.id, keep_family)
     await audit(session, "auth.password_changed", actor_id=user.id, school_id=user.school_id)
 
 
@@ -521,7 +540,7 @@ async def change_password(
 async def mfa_setup(session: AsyncSession, user_id: uuid.UUID) -> tuple[str, str]:
     await _system(session)
     # Row lock: concurrent verifications of one code are serialised (anti-replay).
-    user = await session.get(User, user_id, with_for_update=True)
+    user = await session.get(User, user_id, with_for_update=True, populate_existing=True)
     if user is None or user.role not in (UserRole.SUPER_ADMIN, UserRole.SCHOOL_ADMIN):
         raise AppError(403, "permission_denied")
     if user.mfa_enabled_at is not None:
@@ -566,7 +585,7 @@ async def _mfa_failure(session: AsyncSession, user: User) -> AppError:
 async def mfa_enable(session: AsyncSession, user_id: uuid.UUID, code: str) -> list[str]:
     await _system(session)
     # Row lock: concurrent verifications of one code are serialised (anti-replay).
-    user = await session.get(User, user_id, with_for_update=True)
+    user = await session.get(User, user_id, with_for_update=True, populate_existing=True)
     if user is None or user.mfa_enabled_at is not None:
         raise AppError(422, "invalid_totp", "Code de vérification invalide.")
     if not _totp_ok(user, code):
@@ -587,7 +606,7 @@ async def mfa_verify(
 ) -> User:
     await _system(session)
     # Row lock: concurrent verifications of one code are serialised (anti-replay).
-    user = await session.get(User, user_id, with_for_update=True)
+    user = await session.get(User, user_id, with_for_update=True, populate_existing=True)
     if user is None or user.mfa_enabled_at is None:
         raise AppError(401, "unauthenticated")
     if user.locked_until and user.locked_until > utcnow():
@@ -616,7 +635,7 @@ async def mfa_verify(
 async def mfa_disable(session: AsyncSession, user_id: uuid.UUID, password: str, code: str) -> None:
     await _system(session)
     # Row lock: concurrent verifications of one code are serialised (anti-replay).
-    user = await session.get(User, user_id, with_for_update=True)
+    user = await session.get(User, user_id, with_for_update=True, populate_existing=True)
     if user is None or user.role != UserRole.SCHOOL_ADMIN:
         raise AppError(403, "permission_denied", "La double authentification est obligatoire.")
     if not verify_password(user.password_hash, password) or not _totp_ok(user, code):

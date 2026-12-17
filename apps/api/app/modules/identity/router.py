@@ -104,7 +104,7 @@ async def _me(session: DbSession, user: User, permissions: frozenset[str] = froz
 async def login(
     body: LoginIn, request: Request, response: Response, session: DbSession
 ) -> LoginOut:
-    await hit("login_ip", _client_ip(request), limit=20, window_seconds=900)
+    await hit("login_ip", _client_ip(request), limit=100, window_seconds=900)
     await hit("login_account", body.login.lower(), limit=10, window_seconds=900)
     result = await service.login(
         session,
@@ -164,6 +164,7 @@ async def first_login_password(
         body.new_password,
         body.confirm.first_name,
         body.confirm.last_name,
+        principal.session_family,
     )
     return await _me(session, user, principal.permissions)
 
@@ -172,7 +173,7 @@ async def first_login_password(
     "/signup", status_code=status.HTTP_201_CREATED, response_model=PendingVerificationOut
 )
 async def signup(body: SignupIn, request: Request, session: DbSession) -> PendingVerificationOut:
-    await hit("signup_ip", _client_ip(request), limit=5, window_seconds=3600)
+    await hit("signup_ip", _client_ip(request), limit=30, window_seconds=3600)
     await service.signup_autonomous(session, body)
     return PendingVerificationOut()
 
@@ -205,6 +206,8 @@ async def reset_password(body: ResetPasswordIn, request: Request, session: DbSes
 async def change_password(
     body: ChangePasswordIn, principal: CurrentPrincipal, session: DbSession
 ) -> None:
+    # Bounds online guessing of the current password from a hijacked session.
+    await hit("change_password", str(principal.user_id), limit=5, window_seconds=900)
     await service.change_password(
         session,
         principal.user_id,

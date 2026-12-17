@@ -10,14 +10,15 @@ from dataclasses import dataclass, field
 from typing import Annotated
 
 from fastapi import Depends, Request
-from sqlalchemy import select
+from sqlalchemy import exists, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.clock import utcnow
 from app.core.db import get_db
 from app.core.errors import AppError, forbidden
 from app.core.rls import set_rls_context
 from app.core.security.tokens import TokenError, decode_access_token
-from app.modules.identity.models import User, UserRole, UserStatus
+from app.modules.identity.models import RefreshToken, User, UserRole, UserStatus
 from app.modules.organization.models import (
     MembershipStatus,
     SchoolMembership,
@@ -81,6 +82,20 @@ async def load_principal(
     if user is None or user.status in (UserStatus.SUSPENDED, UserStatus.DELETED):
         raise AppError(401, "unauthenticated")
     if user.status == UserStatus.PENDING_ACTIVATION and not user.must_change_password:
+        raise AppError(401, "unauthenticated")
+    # The session must still be alive: logout, password change and refresh-reuse detection
+    # revoke the family, which kills its access tokens immediately (not after 15 min).
+    alive = await session.scalar(
+        select(
+            exists().where(
+                RefreshToken.family_id == session_family,
+                RefreshToken.user_id == user.id,
+                RefreshToken.revoked_at.is_(None),
+                RefreshToken.expires_at > utcnow(),
+            )
+        )
+    )
+    if not alive:
         raise AppError(401, "unauthenticated")
     if user.school_id is not None:
         school = await session.get(School, user.school_id)

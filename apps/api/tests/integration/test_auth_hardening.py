@@ -50,9 +50,26 @@ async def test_locks_escalate_per_batch_of_failures(
     assert timedelta(minutes=29) < remaining <= timedelta(minutes=30)
 
 
-async def test_failed_logins_per_ip_are_capped(client: AsyncClient, owner_db: AsyncSession) -> None:
-    codes = [await _login(client, f"ghost{i}@example.com", BAD) for i in range(31)]
-    assert codes[:30] == [401] * 30 and codes[30] == 429
+async def test_lock_escalation_is_capped_at_one_hour(
+    client: AsyncClient, owner_db: AsyncSession
+) -> None:
+    student = await make_user(owner_db, UserRole.STUDENT)
+    await owner_db.execute(update(User).where(User.id == student.id).values(failed_login_count=49))
+    await owner_db.commit()
+    assert await _login(client, student.email, BAD) == 401  # 50th failure, 10th lock
+    fresh = await owner_db.get(User, student.id, populate_existing=True)
+    assert fresh is not None and fresh.locked_until is not None
+    assert fresh.locked_until - utcnow() <= timedelta(minutes=60)
+
+
+async def test_failures_from_one_ip_do_not_block_other_accounts(
+    client: AsyncClient, owner_db: AsyncSession
+) -> None:
+    """A whole class shares one school NAT: one student's typos must not lock the others."""
+    student = await make_user(owner_db, UserRole.STUDENT)
+    for i in range(40):
+        await _login(client, f"ghost{i}@example.com", BAD)
+    assert await _login(client, student.email) == 200
 
 
 async def test_expired_lock_does_not_relock_on_a_single_failure(

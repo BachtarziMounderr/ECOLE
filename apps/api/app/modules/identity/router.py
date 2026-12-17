@@ -15,7 +15,7 @@ from app.core.authz import (
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.middleware import CSRF_COOKIE
-from app.core.rate_limit import check, hash_identifier, hit
+from app.core.rate_limit import hash_identifier, hit
 from app.core.rls import set_rls_context
 from app.core.security.tokens import TokenError, decode_access_token
 from app.modules.identity import service
@@ -100,34 +100,19 @@ async def _me(session: DbSession, user: User, permissions: frozenset[str] = froz
     return await service.build_me(session, user, permissions)
 
 
-LOGIN_IP_FAILURES = 30
-
-
 @auth_router.post("/login", response_model=LoginOut)
 async def login(
     body: LoginIn, request: Request, response: Response, session: DbSession
 ) -> LoginOut:
     await hit("login_ip", _client_ip(request), limit=100, window_seconds=900)
     await hit("login_account", body.login.lower(), limit=10, window_seconds=900)
-    # Failed attempts per IP get a much tighter budget than attempts overall (school NAT).
-    await check("login_ip_fail", _client_ip(request), limit=LOGIN_IP_FAILURES)
-    try:
-        result = await service.login(
-            session,
-            body.login,
-            body.password,
-            user_agent=request.headers.get("user-agent"),
-            ip_hash=_ip_hash(request),
-        )
-    except AppError as exc:
-        if exc.code == "invalid_credentials":
-            await hit(
-                "login_ip_fail",
-                _client_ip(request),
-                limit=LOGIN_IP_FAILURES + 1,
-                window_seconds=900,
-            )
-        raise
+    result = await service.login(
+        session,
+        body.login,
+        body.password,
+        user_agent=request.headers.get("user-agent"),
+        ip_hash=_ip_hash(request),
+    )
     if result.session is None:
         assert result.mfa_pending_token is not None
         _cookie(
@@ -306,7 +291,11 @@ async def mfa_verify(
         ip_hash=_ip_hash(request),
     )
     _set_session_cookies(response, issued)
-    return LoginOut(user=await _me(session, user), must_change_password=False, mfa_required=False)
+    return LoginOut(
+        user=await _me(session, user),
+        must_change_password=user.must_change_password,
+        mfa_required=False,
+    )
 
 
 @auth_router.post("/mfa/disable", status_code=status.HTTP_204_NO_CONTENT)

@@ -43,7 +43,7 @@ from app.modules.schools.models import School, SchoolStatus
 
 LOCK_AFTER_FAILURES = 5
 LOCK_MINUTES = 15
-LOCK_MAX_MINUTES = 24 * 60
+LOCK_MAX_MINUTES = 60  # bounded: a lock is also a denial-of-service lever (DEC-058)
 EMAIL_VERIFICATION_TTL = timedelta(hours=24)
 PASSWORD_RESET_TTL = timedelta(minutes=30)
 REFRESH_REUSE_GRACE = timedelta(seconds=30)
@@ -233,7 +233,7 @@ async def _register_failure(
 ) -> None:
     user.failed_login_count += 1
     if user.failed_login_count % LOCK_AFTER_FAILURES == 0:
-        # Each new batch of 5 failures locks again, twice as long (15 min, 30, 1 h … 24 h max).
+        # Each new batch of 5 failures locks again, twice as long (15 min, 30 min, then 1 h max).
         # The counter only resets on a successful login or a password reset, which is also
         # the owner's way out of a lock (forgot-password e-mail).
         rounds = user.failed_login_count // LOCK_AFTER_FAILURES
@@ -558,7 +558,7 @@ async def mfa_setup(session: AsyncSession, user_id: uuid.UUID) -> tuple[str, str
 
 MFA_MAX_FAILURES = 5
 MFA_LOCK_MINUTES = 15
-LOCK_MAX_MINUTES = 24 * 60
+LOCK_MAX_MINUTES = 60  # bounded: a lock is also a denial-of-service lever (DEC-058)
 
 
 def _totp_ok(user: User, code: str) -> bool:

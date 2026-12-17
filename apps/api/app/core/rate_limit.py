@@ -30,20 +30,5 @@ async def hit(bucket: str, identifier: str, *, limit: int, window_seconds: int) 
         )
 
 
-async def check(bucket: str, identifier: str, *, limit: int) -> None:
-    """Raise 429 if the bucket is already exhausted, without counting a hit."""
-    key = f"rl:{bucket}:{hash_identifier(identifier)}"
-    redis = get_redis()
-    count = int(await redis.get(key) or 0)
-    if count >= limit:
-        ttl = await redis.ttl(key)
-        raise AppError(
-            429,
-            "rate_limited",
-            "Trop de tentatives. Réessayez plus tard.",
-            headers={"Retry-After": str(max(ttl, 1))},
-        )
-
-
 async def reset(bucket: str, identifier: str) -> None:
     await get_redis().delete(f"rl:{bucket}:{hash_identifier(identifier)}")

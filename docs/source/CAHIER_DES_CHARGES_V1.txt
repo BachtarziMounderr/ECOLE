@@ -1,0 +1,883 @@
+CAHIER DES CHARGES
+
+Application intelligente d'apprentissage des langues
+
+Version consolidée -- septembre 2026
+
+1. Présentation du projet
+
+L'application est une plateforme intelligente d'apprentissage des langues destinée à deux
+publics principaux :
+
+     les élèves inscrits dans des écoles de langues ;
+     les apprenants autonomes souhaitant apprendre une langue principalement à travers la
+
+         communication et la pratique.
+
+L'application repose sur trois piliers pédagogiques :
+
+Apprendre  Pratiquer  Mémoriser
+
+auxquels s'ajoute un objectif essentiel :
+
+Réutiliser les connaissances au bon moment.
+
+La courbe de l'oubli d'Ebbinghaus et la répétition espacée constituent le moteur central de
+l'application.
+
+2. Objectifs du projet
+
+L'application doit permettre de :
+
+     proposer un apprentissage structuré ;
+     développer la communication réelle ;
+     adapter les activités au niveau de l'utilisateur ;
+     identifier les difficultés et erreurs récurrentes ;
+     organiser automatiquement les révisions ;
+     favoriser la mémorisation à long terme ;
+     permettre la réutilisation des connaissances en communication ;
+     offrir aux écoles un outil complémentaire à leurs cours présentiels ;
+     permettre aux enseignants de suivre les progrès de leurs élèves ;
+     permettre à un même utilisateur d'apprendre plusieurs langues.
+3. Les deux parcours
+
+3.1 Parcours 1 -- École
+
+Le Parcours 1 est destiné aux élèves inscrits dans une école partenaire.
+
+Les enseignants continuent à dispenser leurs cours en présentiel.
+
+L'application ne remplace donc pas le professeur.
+
+Elle sert de complément pédagogique pour :
+
+     revoir les notions étudiées en classe ;
+     pratiquer ;
+     réaliser des exercices ;
+     mémoriser ;
+     réviser selon la courbe de l'oubli ;
+     suivre les progrès ;
+     identifier les difficultés.
+
+Le professeur dispose d'un espace lui permettant de suivre ses classes et ses élèves.
+
+3.2 Parcours 2 -- Communication
+
+Le Parcours 2 est principalement destiné :
+
+     aux apprenants autonomes ;
+     aux utilisateurs souhaitant améliorer leur communication ;
+     aux utilisateurs souhaitant pratiquer une langue en complément d'un programme
+
+         scolaire.
+
+Ce parcours n'est pas un réseau social.
+
+Il ne permet pas aux utilisateurs de communiquer entre eux.
+
+La communication se fait principalement avec l'intelligence artificielle.
+
+Les activités peuvent concerner :
+
+     se présenter ;
+     rencontrer quelqu'un ;
+     voyager ;
+     réserver un hôtel ;
+     aller au restaurant ;
+     faire des achats ;
+     parler du travail ;
+     parler de ses loisirs ;
+     raconter une expérience ;
+     donner son opinion ;
+     comprendre et poursuivre une conversation ;
+     gérer des situations de la vie quotidienne.
+
+4. Utilisation simultanée des deux parcours
+
+Un utilisateur peut utiliser les deux parcours pour une même langue.
+Exemple :
+
+ Anglais B1
+ Parcours École
+ Parcours Communication
+
+Un élève peut donc suivre son programme scolaire tout en activant le module de
+communication avec l'IA.
+Cette possibilité constitue un élément important du concept de l'application.
+Le Parcours 1 permet notamment :
+Apprendre  pratiquer  mémoriser
+et le Parcours 2 permet :
+Réutiliser  communiquer  renforcer
+
+5. Le pont entre les deux parcours
+
+Les parcours restent distincts mais peuvent communiquer entre eux.
+L'application peut utiliser les connaissances récemment étudiées dans le Parcours 1 pour créer
+des activités dans le Parcours 2.
+
+Exemple
+
+L'élève étudie :
+Past Simple
+dans son cours d'anglais.
+L'application peut ensuite proposer :
+
+Tell me about your last weekend.
+
+L'objectif est de faire réutiliser naturellement la notion étudiée.
+
+Le système doit progressivement créer une boucle :
+
+Cours  Mémorisation  Communication  Réutilisation  Renforcement
+
+6. Rôle de l'intelligence artificielle
+
+L'IA est particulièrement importante dans le Parcours 2.
+
+Elle peut :
+
+     converser avec l'utilisateur ;
+     proposer des situations ;
+     poser des questions ;
+     adapter les activités ;
+     corriger les réponses ;
+     expliquer les erreurs ;
+     proposer des formulations plus naturelles ;
+     identifier les mots et expressions difficiles ;
+     détecter les erreurs récurrentes ;
+     adapter les exercices ;
+     contribuer au suivi de progression.
+
+6.1 Adaptation au niveau
+
+L'IA calibre sa propre complexité lexicale et syntaxique en fonction du niveau estimé de
+l'utilisateur dans la langue.
+
+Par exemple, avec un utilisateur A2, l'IA doit privilégier :
+
+     un vocabulaire adapté ;
+     des phrases relativement simples ;
+     une vitesse et une longueur de réponse appropriées ;
+     des structures correspondant au niveau travaillé.
+
+Avec un utilisateur B2 ou C1, elle peut progressivement utiliser :
+
+     un vocabulaire plus riche ;
+     des structures plus complexes ;
+     des expressions idiomatiques ;
+     des conversations plus nuancées.
+L'objectif est de créer une communication accessible mais suffisamment stimulante.
+
+7. Correction des réponses ouvertes
+
+Pour les exercices à réponse libre, l'IA est chargée de l'analyse et de la correction.
+Elle peut :
+
+     déterminer si la réponse est correcte ;
+     identifier les erreurs ;
+     expliquer pourquoi ;
+     distinguer une erreur grammaticale d'une formulation simplement moins naturelle ;
+     proposer une formulation plus naturelle ;
+     identifier les notions à mémoriser.
+Exemple :
+Utilisateur :
+I go to the beach yesterday.
+IA :
+La forme correcte est I went... car l'action est terminée et située dans le passé.
+La correction peut ensuite alimenter le système de mémorisation.
+
+8. Audio et synthèse vocale -- MVP
+
+Le MVP inclut une première fonctionnalité audio légère.
+L'utilisateur peut écouter les réponses de l'IA grâce à une technologie TTS (Text-to-Speech).
+L'utilisateur peut donc :
+
+    1. lire la réponse ;
+    2. écouter la réponse de l'IA ;
+    3. continuer la conversation par écrit.
+La réponse vocale de l'utilisateur n'est pas obligatoire dans le MVP.
+La reconnaissance vocale et l'analyse avancée de la prononciation pourront être ajoutées
+ultérieurement.
+9. Contenu pédagogique
+
+La plateforme dispose d'une bibliothèque générique de contenus allant de :
+A1  A2  B1  B2  C1  C2
+Elle peut contenir :
+
+     cours ;
+     vocabulaire ;
+     grammaire ;
+     expressions ;
+     exercices ;
+     situations de communication.
+
+10. Contenus spécifiques aux écoles
+
+Chaque école peut disposer de contenus spécifiques.
+L'école peut :
+
+     utiliser la bibliothèque générique ;
+     ajouter ses propres contenus ;
+     modifier certains contenus selon ses droits ;
+     créer des cours ;
+     créer des exercices ;
+     organiser les contenus selon ses classes.
+Une école peut donc utiliser :
+Contenu générique + contenu personnalisé de l'école.
+
+11. Création de contenu par les professeurs
+
+Le professeur peut créer ou ajouter du contenu selon les permissions qui lui sont attribuées.
+
+Par défaut
+
+Le contenu créé par un professeur est destiné à ses classes affectées.
+
+Selon les droits accordés
+L'administrateur peut permettre au professeur de publier un contenu au niveau de l'école.
+Dans ce cas, le contenu peut devenir disponible pour :
+
+     plusieurs classes ;
+     plusieurs groupes ;
+     d'autres enseignants autorisés.
+Le système doit donc distinguer :
+Contenu personnel/classe
+et
+Contenu partagé au niveau de l'école.
+
+12. Structure du Parcours 1
+
+Le Parcours 1 suit une logique :
+Cours  Exercices  Évaluation  Révision  Mémorisation  Progression
+Chaque leçon peut être composée de :
+
+     objectif ;
+     contenu pédagogique ;
+     exemples ;
+     exercices ;
+     évaluation ;
+     révision programmée.
+
+13. Seuil de validation d'une leçon
+
+Une règle de 70 % peut être utilisée pour déterminer si une leçon est suffisamment maîtrisée
+pour débloquer la suivante.
+
+Si score  70 %
+
+La leçon est considérée comme validée.
+La prochaine leçon peut être débloquée.
+
+Si score < 70 %
+L'application propose un renforcement ciblé.
+
+Elle identifie les notions problématiques et propose des exercices supplémentaires.
+
+Le seuil de 70 % est distinct des règles utilisées pour l'évolution globale du niveau.
+
+14. Parcours 2 -- Fonctionnement
+
+Le Parcours 2 est organisé autour de la communication.
+
+L'utilisateur peut :
+
+     choisir une situation ;
+     accepter une situation recommandée ;
+     discuter avec l'IA ;
+     répondre à des questions ;
+     recevoir des corrections ;
+     apprendre de nouvelles expressions ;
+     réutiliser des notions étudiées précédemment.
+
+L'IA adapte progressivement les situations aux besoins et au niveau de l'utilisateur.
+
+15. Situations de communication
+
+Exemples :
+
+Vie quotidienne
+
+     se présenter ;
+     parler de sa famille ;
+     parler de ses habitudes ;
+     raconter sa journée.
+
+Voyage
+
+     aéroport ;
+     hôtel ;
+     restaurant ;
+     transport ;
+     demander son chemin.
+
+Travail
+
+     entretien ;
+     réunion ;
+     présentation ;
+     discussion avec un collègue.
+
+Communication générale
+
+     donner son opinion ;
+     être d'accord ou en désaccord ;
+     raconter une expérience ;
+     expliquer un problème ;
+     demander des informations.
+
+16. Courbe de l'oubli
+
+La courbe de l'oubli est l'un des fondements pédagogiques de l'application.
+Le système doit identifier les notions susceptibles d'être oubliées et programmer leur révision
+au moment approprié.
+Le principe général est :
+Apprentissage
+
+Première révision
+
+Évaluation de la mémorisation
+
+Intervalle plus long si maîtrisé
+
+Intervalle plus court si oublié ou fragile
+
+17. Algorithme de répétition espacée -- SRS
+
+Le moteur de répétition espacée sera basé sur le principe des algorithmes de type
+SuperMemo / SM-2, largement utilisés dans les systèmes de flashcards et de mémorisation.
+Il pourra être adapté progressivement aux spécificités de l'application.
+
+Le système prendra notamment en compte :
+
+     réussite ;
+     échec ;
+     hésitation ;
+     fréquence des erreurs ;
+     historique des révisions ;
+     délai depuis la dernière révision ;
+     difficulté estimée de la notion.
+
+L'objectif est de ne pas appliquer le même calendrier à tous les utilisateurs.
+
+18. Éléments mémorisables
+
+Le système peut suivre séparément :
+
+Parcours 1
+
+     vocabulaire ;
+     expressions ;
+     règles grammaticales ;
+     concepts ;
+     notions étudiées ;
+     erreurs.
+
+Parcours 2
+
+     vocabulaire rencontré ;
+     expressions ;
+     structures de phrases ;
+     formulations naturelles ;
+     concepts utilisés ;
+     erreurs répétées.
+
+L'objectif final est que l'utilisateur puisse réutiliser activement les connaissances et pas
+seulement les reconnaître.
+
+19. Test de niveau initial
+
+L'application peut proposer un test de niveau au début de l'apprentissage.
+
+Le test peut évaluer :
+     vocabulaire ;
+     grammaire ;
+     compréhension ;
+     phrases ;
+     situations ;
+     compréhension orale lorsque disponible.
+Le système estime ensuite le niveau :
+A1 / A2 / B1 / B2 / C1 / C2
+
+20. Cas du débutant complet
+
+Un utilisateur qui ne connaît absolument pas la langue ne doit pas être obligé de passer un test
+long.
+L'écran du test comporte donc une option explicite :
+« Je suis débutant complet (A1) »
+En sélectionnant cette option :
+
+     le test est ignoré ;
+     le niveau initial est défini sur A1 ;
+     l'utilisateur commence directement son apprentissage.
+Cette option évite la frustration d'un utilisateur qui ne connaît encore aucune notion.
+
+21. Adaptation dynamique du niveau
+
+Le niveau initial n'est pas considéré comme définitif.
+L'application observe les performances dans le temps.
+L'analyse repose sur une fenêtre de plusieurs activités, et non sur un seul exercice.
+Exemple :
+
+Parcours 1
+
+Analyse des dernières 5 leçons.
+
+Parcours 2
+Analyse des dernières 3 conversations IA.
+Ces valeurs pourront être ajustées lors des tests du produit.
+
+Performances élevées
+
+Lorsque les résultats sont régulièrement supérieurs à 90 %, l'application peut proposer :
+Passer au niveau supérieur ?
+
+Performances faibles
+
+Lorsque les résultats sont régulièrement inférieurs à 50 %, l'application peut proposer :
+Renforcer le niveau inférieur ?
+L'application ne change pas automatiquement le niveau sans contrôle de l'utilisateur.
+
+22. Plusieurs langues
+
+Un même utilisateur peut apprendre plusieurs langues simultanément.
+Exemple :
+
+ Anglais -- B1
+ Allemand -- A2
+ Espagnol -- A1
+
+Chaque langue possède :
+     son propre niveau ;
+     sa propre progression ;
+     son propre historique ;
+     ses propres notions ;
+     ses propres révisions ;
+     sa propre courbe de mémorisation.
+
+23. Inscription et intégration des élèves --
+Parcours 1
+
+Pour les élèves d'une école, l'inscription est gérée directement par l'établissement.
+L'administrateur ou le professeur autorisé peut :
+     créer un élève manuellement ;
+     importer une liste d'élèves via CSV ;
+     affecter directement l'élève à une école ;
+     affecter une classe ;
+     affecter un groupe ;
+     sélectionner une langue ;
+     définir le niveau de départ.
+
+L'élève n'a donc pas besoin de créer lui-même son compte.
+
+24. Première connexion d'un élève
+
+Après création du compte, l'élève reçoit un e-mail de bienvenue contenant :
+
+     son identifiant ;
+     son mot de passe temporaire ;
+     les informations nécessaires à sa connexion.
+
+Lors de la première connexion :
+
+    1. l'élève utilise ses identifiants temporaires ;
+    2. la plateforme lui demande de créer son mot de passe personnel ;
+    3. il vérifie ses informations ;
+    4. il accède directement à son espace.
+
+Le niveau attribué par l'école est utilisé comme niveau initial.
+
+Le test de niveau n'est donc pas obligatoire dans ce cas.
+
+25. Import CSV
+
+L'administrateur ou le professeur autorisé peut importer une liste d'élèves.
+
+Le système doit :
+
+     vérifier les colonnes obligatoires ;
+     détecter les doublons ;
+     vérifier les e-mails ;
+     vérifier les classes ;
+     vérifier les groupes ;
+     vérifier les langues ;
+     vérifier les niveaux ;
+     afficher les erreurs avant validation.
+Après confirmation :
+les comptes sont créés en masse.
+
+26. Inscription des apprenants autonomes
+
+Les apprenants autonomes peuvent créer leur compte directement.
+Ils peuvent :
+
+     choisir leur identifiant ;
+     utiliser leur adresse e-mail ;
+     créer leur mot de passe ;
+     choisir une ou plusieurs langues ;
+     choisir le Parcours 2 ;
+     choisir également le Parcours 1 lorsque celui-ci est disponible pour leur situation ;
+     passer un test de niveau ou sélectionner « Je suis débutant complet (A1) ».
+
+27. Codes d'invitation
+
+Les codes d'invitation sont destinés principalement aux cas particuliers nécessitant un
+rattachement à une organisation, une classe ou un dispositif.
+Chaque code possède des paramètres de sécurité :
+
+     durée de validité ;
+     nombre maximal d'utilisations ;
+     statut actif/inactif.
+L'administrateur peut :
+     créer ;
+     copier ;
+     désactiver ;
+     régénérer un code.
+Un code expiré ou ayant atteint sa limite d'utilisation ne peut plus permettre l'intégration d'un
+nouvel utilisateur.
+
+28. Organisation multi-écoles
+La plateforme fonctionne comme un système multi-écoles.
+
+Chaque école possède un espace isolé.
+
+École A
+
+     élèves ;
+     enseignants ;
+     classes ;
+     résultats ;
+     contenus.
+
+École B
+
+     élèves ;
+     enseignants ;
+     classes ;
+     résultats ;
+     contenus.
+
+Les utilisateurs d'une école ne peuvent pas accéder aux données privées d'une autre école.
+
+29. Rôles utilisateurs
+
+Étudiant
+
+     apprendre ;
+     pratiquer ;
+     réviser ;
+     utiliser l'IA ;
+     consulter ses résultats ;
+     consulter son historique ;
+     suivre sa progression.
+
+Professeur
+
+     consulter ses classes ;
+     consulter ses élèves ;
+     suivre les résultats ;
+     identifier les erreurs fréquentes ;
+     identifier les notions difficiles ;
+     suivre les révisions ;
+     créer du contenu selon ses droits.
+
+Administrateur d'école
+     gérer les élèves ;
+     gérer les enseignants ;
+     gérer les classes ;
+     affecter les utilisateurs ;
+     gérer les niveaux ;
+     gérer les langues ;
+     gérer les contenus ;
+     gérer les codes d'invitation.
+
+Super-Admin
+
+     gérer les écoles partenaires ;
+     créer les espaces écoles ;
+     associer les administrateurs ;
+     gérer la bibliothèque globale ;
+     gérer les paramètres de la plateforme ;
+     disposer d'une vision globale de la plateforme.
+
+30. Suivi du professeur
+
+Le professeur peut consulter :
+
+     progression de la classe ;
+     résultats ;
+     activité ;
+     erreurs fréquentes ;
+     notions difficiles ;
+     notions à revoir ;
+     évolution individuelle.
+
+Le professeur ne peut accéder qu'aux élèves et classes qui lui sont attribués.
+
+31. Progression de l'élève
+
+L'élève peut consulter :
+
+     progression générale ;
+     progression par langue ;
+     progression par compétence ;
+     notions maîtrisées ;
+     notions à revoir ;
+     résultats ;
+     régularité des révisions ;
+     évolution dans le temps.
+32. Historique
+
+L'historique peut contenir :
+
+     cours suivis ;
+     exercices ;
+     résultats ;
+     révisions ;
+     erreurs ;
+     notions apprises ;
+     notions oubliées ;
+     corrections ;
+     conversations IA ;
+     progression.
+
+Cet historique alimente la personnalisation future.
+
+33. Notifications
+
+Le MVP doit intégrer des notifications push locales.
+
+Exemples :
+
+Tes révisions du jour sont disponibles.
+
+10 notions t'attendent aujourd'hui.
+
+Une nouvelle activité de communication t'attend.
+
+Les notifications sont notamment liées au système de répétition espacée.
+
+34. Mode hors ligne
+
+Certaines fonctions doivent être disponibles sans connexion.
+
+L'utilisateur peut télécharger notamment :
+
+     flashcards ;
+     vocabulaire ;
+     révisions programmées ;
+     certains exercices.
+Les fonctions nécessitant l'IA nécessitent une connexion Internet.
+
+Les résultats obtenus hors ligne sont enregistrés localement puis synchronisés dès que la
+connexion revient.
+
+35. Super-Admin et bibliothèque globale
+
+Le Super-Admin peut gérer :
+
+     les écoles partenaires ;
+     les espaces écoles ;
+     les administrateurs ;
+     la bibliothèque générique ;
+     les langues ;
+     les niveaux ;
+     les paramètres globaux.
+
+La bibliothèque générique couvre par défaut :
+
+A1  C2
+
+Le Super-Admin peut mettre à disposition ces contenus dans les espaces des écoles.
+
+36. MVP -- Fonctionnalités étudiant
+
+Le MVP comprend :
+
+     création/connexion ;
+     gestion de plusieurs langues ;
+     choix des parcours ;
+     possibilité d'utiliser les deux parcours pour une même langue ;
+     test de niveau ;
+     option débutant complet A1 ;
+     Parcours 1 ;
+     Parcours 2 ;
+     IA textuelle ;
+     adaptation du niveau de langage de l'IA ;
+     correction des réponses ouvertes ;
+     TTS pour écouter les réponses de l'IA ;
+     exercices ;
+     révisions ;
+     répétition espacée ;
+     courbe de l'oubli ;
+     progression ;
+     historique ;
+     notifications ;
+     mode hors ligne pour les révisions ;
+     synchronisation ;
+     proposition d'ajustement du niveau.
+
+37. MVP -- Parcours 1
+
+Le MVP comprend :
+
+     bibliothèque générique A1-C2 ;
+     contenus propres aux écoles ;
+     cours ;
+     exercices ;
+     évaluation ;
+     seuil de 70 % ;
+     renforcement sous 70 % ;
+     suivi professeur ;
+     gestion des classes.
+
+38. MVP -- Parcours 2
+
+Le MVP comprend :
+
+     situations de communication ;
+     conversations textuelles avec l'IA ;
+     IA adaptée au niveau ;
+     corrections ;
+     explications ;
+     formulations naturelles ;
+     identification des difficultés ;
+     mémorisation des éléments importants ;
+     pont avec les notions du Parcours 1 ;
+     synthèse vocale des réponses de l'IA.
+
+39. MVP -- Professeur
+
+Le professeur peut :
+
+     se connecter ;
+     consulter ses classes ;
+     consulter ses élèves ;
+     suivre les résultats ;
+     suivre la progression ;
+     consulter les erreurs fréquentes ;
+     consulter les notions à revoir ;
+     consulter l'historique ;
+     créer du contenu selon ses droits ;
+     ajouter des élèves selon les permissions qui lui sont accordées.
+
+40. MVP -- Administrateur d'école
+
+L'administrateur peut :
+
+     créer des élèves ;
+     importer des élèves par CSV ;
+     gérer les élèves ;
+     gérer les enseignants ;
+     créer les classes ;
+     affecter les élèves ;
+     définir les langues ;
+     définir les niveaux ;
+     gérer les contenus ;
+     gérer les codes d'invitation.
+
+41. MVP -- Super-Admin
+
+Le Super-Admin peut :
+
+     créer les écoles ;
+     créer les espaces écoles ;
+     associer les administrateurs ;
+     gérer les écoles partenaires ;
+     gérer la bibliothèque globale ;
+     gérer les paramètres de plateforme.
+
+42. Fonctionnalités futures
+
+Après le MVP, les fonctionnalités suivantes pourront être développées :
+
+     reconnaissance vocale ;
+     réponses vocales de l'utilisateur ;
+     analyse de prononciation ;
+     conversation vocale complète avec l'IA ;
+     exercices encore plus adaptatifs ;
+     recommandations personnalisées avancées ;
+     gamification ;
+     badges ;
+     statistiques avancées ;
+     rapports pédagogiques ;
+     personnalisation approfondie ;
+     fonctionnalités hors ligne supplémentaires ;
+     système de niveaux plus détaillé.
+
+43. Architecture pédagogique globale
+
+L'application repose sur une boucle continue :
+
+APPRENDRE
+
+
+
+PRATIQUER
+
+
+
+ÉVALUER
+
+
+
+MÉMORISER
+
+
+
+RÉVISER AU BON MOMENT
+
+
+
+RÉUTILISER EN COMMUNICATION
+
+
+
+IDENTIFIER LES DIFFICULTÉS
+
+
+
+ADAPTER L'APPRENTISSAGE
+
+
+RECOMMENCER
+Cette boucle constitue le coeur pédagogique du produit.
+
+44. Principe directeur
+
+L'application ne doit pas seulement permettre à l'utilisateur de voir et de reconnaître une
+information.
+Elle doit progressivement l'amener à :
+comprendre  retenir  récupérer  utiliser  réutiliser naturellement.
+Le principe fondamental du projet est donc :
+« Ne pas seulement apprendre une information, mais faire en sorte que l'utilisateur
+puisse la retenir et la réutiliser au bon moment. »
+
+45. Résumé fonctionnel
+
+Parcours 1
+
+École  Cours en présentiel  Application  Exercices  Évaluation 
+Mémorisation  Révisions  Progression
+
+Parcours 2
+
+Communication  Situation  IA  Pratique  Correction  Mémorisation 
+Réutilisation  Progression
+
+Pont
+
+Parcours 1  notions étudiées  Parcours 2  réutilisation en communication
+
+Moteur central
+
+Courbe de l'oubli + répétition espacée + historique des performances
+
+Vision finale
+
+L'application doit devenir un système qui ne se contente pas de dire :
+« Voici ton cours. »
+mais qui comprend progressivement :
+
+« Voici ce que tu dois apprendre, voici ce que tu risques d'oublier, voici ce que tu dois
+revoir aujourd'hui et voici comment tu peux réellement l'utiliser. »
+

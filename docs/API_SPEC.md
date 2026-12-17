@@ -1,0 +1,411 @@
+# Spécification de l'API — Lingua AI (v1)
+
+> Références : `docs/ARCHITECTURE.md` (§4 préfixes, §5 chaîne d'autorisation), `docs/DATABASE_SCHEMA.md`, `docs/RBAC_MATRIX.md`, `docs/DECISIONS.md`.
+> Cette spécification est la **conception cible** ; la source exécutable sera le schéma OpenAPI généré par FastAPI, dont est dérivé `packages/api-client` (client TypeScript généré — aucun type d'API écrit à la main côté frontend).
+
+## 1. Conventions globales
+
+### 1.1 Base, versionnement, format
+- Base : `/api/v1` (même origine que la SPA, servie par Caddy). Rupture de contrat → `/api/v2` ; les ajouts rétrocompatibles restent en v1.
+- JSON UTF-8, `snake_case`. Dates ISO 8601 UTC (`2026-12-17T10:00:00Z`). Identifiants UUID v7.
+- Toutes les entrées/sorties sont des modèles Pydantic v2 ; champs inconnus en entrée → `422` (`extra="forbid"`).
+- Abréviations des tableaux : **SA** super_admin, **AD** school_admin, **PR** teacher, **ÉL** student, **P:x** permission déléguée requise (DEC-035), **pub** public (non authentifié).
+
+### 1.2 Authentification et CSRF (DEC-033)
+- Cookies `__Host-access` (JWT, 15 min) et `__Host-refresh` (opaque, rotatif, path `/api/v1/auth`), `HttpOnly; Secure; SameSite=Strict`.
+- CSRF double-submit : cookie `__Host-csrf` (lisible JS) + en-tête `X-CSRF-Token` obligatoire sur `POST/PUT/PATCH/DELETE` (sauf `login`, `signup`, `join`, `forgot-password`, `reset-password`, `verify-email`, protégés par rate limit).
+- Compte `must_change_password` : seules les routes `first-login/password`, `logout`, `GET /me` sont permises (→ `403 password_change_required`).
+- Super-admin : jeton marqué `mfa=true` requis hors routes MFA (→ `403 mfa_required`).
+
+### 1.3 Erreurs — RFC 9457 `application/problem+json`
+```json
+{ "type": "https://lingua.app/errors/invitation_code_invalid",
+  "title": "Code d'invitation invalide", "status": 410,
+  "code": "invitation_code_invalid", "detail": "…",
+  "instance": "/api/v1/auth/join", "request_id": "01J…",
+  "errors": [ { "field": "email", "code": "invalid_email", "message": "…" } ] }
+```
+Codes HTTP : `400` requête mal formée · `401 unauthenticated|invalid_credentials|token_expired` · `403 permission_denied|csrf_failed|mfa_required|password_change_required` · `404 resource_not_found` · `409 conflict|already_exists` · `410` ressource expirée · `413 file_too_large` · `415 unsupported_media_type` · `422 validation_error` · `423 account_locked` · `429 rate_limited` (+ `Retry-After`) · `502/503 ai_provider_unavailable|tts_unavailable` · `500 internal_error` (sans détail interne).
+**Hors périmètre tenant / affectation / propriété → toujours `404`**, jamais `403` (RBAC_MATRIX §5).
+
+### 1.4 Pagination, tri, filtres
+- Pagination par curseur : `?limit=20&cursor=<opaque>` (limit max 100). Réponse : `{ "items": [...], "next_cursor": "…" | null }`.
+- Tri `?sort=created_at:desc` sur une liste blanche par endpoint ; filtres explicites (`?class_id=`, `?status=`, `?q=` recherche texte).
+
+### 1.5 Idempotence
+- Événements hors-ligne : `client_event_id` (UUID v7 généré client) unique en base → rejouer = sans effet (DEC-039).
+- Mutations coûteuses ou non naturellement idempotentes (création en masse, envoi de message IA, confirmation CSV, génération IA) : en-tête `Idempotency-Key` (UUID) conservé 24 h dans Redis ; même clé + même corps → même réponse ; même clé + corps différent → `409`.
+
+### 1.6 Limitation de débit (Redis, par IP et par compte)
+| Groupe | Limite indicative |
+|---|---|
+| `login`, `first-login`, `mfa/verify` | 5 / 15 min / compte + 20 / 15 min / IP ; verrouillage progressif (`423`) |
+| `signup`, `join`, `forgot-password`, `verify-email/resend` | 5 / h / IP |
+| Messages IA (conversation, correction libre, entraînement IA) | quota `ai_daily_messages_per_user` (60/j) + 10 / min |
+| TTS | 60 / h / utilisateur (cache non compté) |
+| Uploads (PDF, CSV) | 20 / h / utilisateur |
+| Autres | 300 / min / utilisateur |
+
+### 1.7 Divers
+- `X-Request-ID` renvoyé sur chaque réponse. Logs sans secrets ni contenu de conversation.
+- Fichiers : jamais servis par l'API directement ; URL **présignées** courtes (5 min) vers le stockage objet après contrôle d'accès.
+- Les sorties du LLM ne sont jamais renvoyées brutes : elles passent par des schémas validés (DEC-036).
+
+## 2. Diagrammes de séquence
+
+### 2.1 Connexion, première connexion et rotation du refresh token
+```mermaid
+sequenceDiagram
+  participant B as SPA
+  participant A as API /auth
+  participant R as Redis
+  participant DB as PostgreSQL
+  B->>A: POST /auth/login {login, password}
+  A->>R: rate limit (IP, compte)
+  A->>DB: user by email|username
+  A->>A: Argon2id verify (password_hash ou temp_password_hash non expiré)
+  alt temp password
+    A-->>B: 200 {user, must_change_password:true} + cookies (access restreint)
+    B->>A: POST /auth/first-login/password {new_password, confirm_profile}
+    A->>DB: password_hash=…, temp_password_hash=NULL, must_change_password=false, status=active
+  else super_admin
+    A-->>B: 200 {mfa_required:true} + cookie mfa_pending
+    B->>A: POST /auth/mfa/verify {totp}
+  end
+  A->>DB: INSERT refresh_tokens(family_id, token_hash)
+  A-->>B: 200 Set-Cookie access + refresh + csrf
+  Note over B,A: 15 min plus tard
+  B->>A: GET /... (access expiré) → 401 token_expired
+  B->>A: POST /auth/refresh (cookie refresh)
+  A->>DB: token_hash trouvé, non révoqué ?
+  alt valide
+    A->>DB: revoke ancien, INSERT nouveau (même family, replaced_by)
+    A-->>B: 200 nouveaux cookies
+    B->>A: rejoue la requête initiale
+  else déjà utilisé (réutilisation)
+    A->>DB: revoke toute la family + audit
+    A-->>B: 401 → écran de connexion
+  end
+```
+
+### 2.2 Synchronisation hors-ligne (DEC-039)
+```mermaid
+sequenceDiagram
+  participant SW as SPA / IndexedDB
+  participant A as API /sync
+  participant D as domain.srs (pur)
+  participant DB as PostgreSQL
+  SW->>A: GET /memory/en/offline-package
+  A-->>SW: paquet (cartes dues+7j, vocabulaire, exercices déterministes, package_version)
+  Note over SW: hors-ligne : révisions et exercices → événements {client_event_id, reviewed_at}
+  SW->>A: POST /sync {device_id, last_sync_at, events:[…≤500]}
+  loop par événement, trié par occurred_at
+    A->>DB: client_event_id déjà présent ? → statut duplicate
+    A->>A: contrôle propriété (learner_notion/exercise accessible ?) sinon rejected
+    A->>DB: INSERT review_events / exercise_attempts
+  end
+  A->>D: rejouer les événements de chaque learner_notion touchée (ordre reviewed_at)
+  D-->>A: nouvel état SRS déterministe
+  A->>DB: UPDATE learner_notions (state_version+1), lesson_progress recalculé
+  A-->>SW: {results:[{client_event_id, status}], updated_notions:[…], server_time}
+  SW->>SW: purge des événements acceptés/dupliqués, mise à jour du cache
+```
+
+## 3. Endpoints
+
+Notation des corps : `{champ: type}` ; `?` = optionnel ; `[T]` = liste ; `Page[T]` = `{items:[T], next_cursor}`.
+
+### 3.1 `auth` — `/api/v1/auth` (§24, §26, §27, DEC-033/034)
+| Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
+|---|---|---|---|---|
+| POST | `/login` | pub | `{login: email\|username, password}` → `{user: Me, must_change_password, mfa_required}` + cookies | 401 invalid_credentials, 401 temp_password_expired, 423, 429 |
+| POST | `/logout` | tous | — → 204 (révoque la famille courante) | |
+| POST | `/refresh` | cookie | — → 204 + cookies | 401 token_expired / reuse_detected |
+| POST | `/first-login/password` | compte `must_change_password` | `{new_password, confirm: {first_name, last_name}}` → `Me` | 422 weak_password |
+| POST | `/signup` | pub | `{email, username?, password, first_name, last_name, birth_date, guardian_consent?, guardian_email?, accept_terms: true}` → 201 `{pending_verification: true}` | 409 already_exists (message neutre), 422 guardian_consent_required |
+| POST | `/join` | pub | `{code, email, username?, password, first_name, last_name, birth_date, guardian_consent?}` → 201 `{pending_verification: true, school_name, class_name}` | 410 invitation_code_invalid, 409 |
+| POST | `/verify-email` | pub | `{token}` → 204 | 410 token_invalid |
+| POST | `/verify-email/resend` | pub | `{email}` → 202 (toujours) | 429 |
+| POST | `/forgot-password` | pub | `{email}` → 202 (toujours) | 429 |
+| POST | `/reset-password` | pub | `{token, new_password}` → 204 (révoque tous les refresh) | 410, 422 |
+| POST | `/change-password` | tous | `{current_password, new_password}` → 204 | 401, 422 |
+| POST | `/mfa/setup` | SA, AD | — → `{otpauth_uri, secret_masked}` | |
+| POST | `/mfa/enable` | SA, AD | `{totp}` → `{recovery_codes: [str]}` (affichés une fois) | 422 invalid_totp |
+| POST | `/mfa/verify` | SA, AD (mfa_pending) | `{totp \| recovery_code}` → cookies complets | 401, 429 |
+| POST | `/mfa/disable` | AD | `{password, totp}` → 204 (interdit pour SA) | 403 |
+
+`Me` = `{id, role, email, username, first_name, last_name, school: {id,name}?, memberships: [{school_id, school_name}]?, ui_locale, timezone, must_change_password, mfa_enabled, permissions: [str]}`.
+
+### 3.2 `me` — `/api/v1/me`
+| Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
+|---|---|---|---|---|
+| GET | `/me` | tous | → `Me` | |
+| PATCH | `/me` | tous | `{first_name?, last_name?, username?, ui_locale?, timezone?}` → `Me` | 409 username |
+| POST | `/me/join-class` | ÉL | `{code}` + `Idempotency-Key` → `{school, class, group?}` (crée appartenance + inscription) (DEC-005) | 410 invitation_code_invalid, 409 already_enrolled |
+| GET | `/me/memberships` | ÉL | → `[{school, classes:[{id,name,language_code,cefr_level,teachers:[name]}], status}]` | |
+| GET | `/me/data-export` | ÉL | → 202 job, lien envoyé par e-mail (loi 18-07) | |
+| DELETE | `/me` | ÉL | `{password}` → 202 (suppression planifiée, DEC-042) | 401 |
+
+### 3.3 `platform` — `/api/v1/platform` (SA ; §35, §41)
+| Méthode | Chemin | Requête → Réponse | Erreurs |
+|---|---|---|---|
+| GET | `/dashboard` | → `{schools: {active, suspended}, students_active_30d, teachers, conversations_30d, ai_cost_month_micros, reviews_30d}` (agrégé) | |
+| GET/POST | `/languages` | POST `{code, name_fr, native_name, tts_voice_default?}` → `Language` | 409 |
+| PATCH | `/languages/{code}` | `{name_fr?, native_name?, is_active?, tts_voice_default?}` | 404 |
+| GET | `/levels` | → `[CefrLevel]` | |
+| PATCH | `/levels/{code}` | `{label_fr?, description_fr?}` | |
+| GET | `/settings` | → `{key: value}` | |
+| PATCH | `/settings` | `{lesson_pass_threshold?: 1..100, level_up_threshold?, level_down_threshold?, level_window_lessons?, level_window_conversations?, bridge_lookback_days?, ai_daily_messages_per_user?, conversation_retention_months?, …}` → settings (validation de cohérence : down < pass < up) | 422 |
+| GET | `/ai-usage` | `?from&to&school_id&feature` → agrégats | |
+| GET | `/audit-logs` | `?school_id&action&actor_id&cursor` → `Page[AuditLog]` | |
+| GET/POST | `/situations` | POST `{category, slug, title_fr, objective_fr, min_level, max_level, scenario_prompt, starter_questions}` | 409 slug |
+| PATCH/DELETE | `/situations/{id}` | | |
+| GET/POST | `/placement-items` | POST `{language_code, cefr_level, skill, exercise: ExerciseIn}` | |
+| PATCH | `/placement-items/{id}` | `{is_active?, validated?: bool, exercise?}` | |
+
+### 3.4 `schools` — `/api/v1/platform/schools` (SA)
+| Méthode | Chemin | Requête → Réponse | Erreurs |
+|---|---|---|---|
+| GET | `/schools` | `?status&q&cursor` → `Page[SchoolSummary{id,name,slug,status,students_count,teachers_count,created_at}]` | |
+| POST | `/schools` | `{name, slug, contact_email, timezone?, languages: [code]}` → 201 `School` (crée l'espace isolé §41) | 409 slug |
+| GET | `/schools/{id}` | → `School + stats` | 404 |
+| PATCH | `/schools/{id}` | `{name?, contact_email?, status?: active\|suspended\|archived, settings?}` | 404 |
+| GET | `/schools/{id}/admins` | → `[UserSummary]` | |
+| POST | `/schools/{id}/admins` | `{email, first_name, last_name}` → 201 (compte `school_admin`, e-mail de bienvenue + mot de passe temporaire) | 409 email existant |
+| PATCH | `/schools/{id}/admins/{user_id}` | `{status: active\|suspended}` | 404 |
+| GET/PUT | `/schools/{id}/library` | PUT `{course_ids: [uuid]}` → cours globaux mis à disposition | 404 |
+
+### 3.5 `school` (admin d'école) — `/api/v1/school` (AD ; §29, §40)
+| Méthode | Chemin | Requête → Réponse | Erreurs |
+|---|---|---|---|
+| GET | `/dashboard` | → `{students_active, students_total, teachers, classes, lessons_validated_7d, reviews_7d, avg_assessment_score_30d, pending_imports, active_codes}` (P1 uniquement) | |
+| GET | `/` | → `School` (la sienne) | |
+| PATCH | `/settings` | `{contact_email?, settings?}` | 422 |
+| GET/PUT | `/languages` | PUT `[{language_code, is_active}]` (parmi les langues actives plateforme) | 422 |
+| GET | `/teachers` | `?q&status&cursor` → `Page[Teacher{…, permissions, classes}]` | |
+| POST | `/teachers` | `{email, first_name, last_name}` → 201 (bienvenue + mot de passe temporaire) | 409 |
+| PATCH | `/teachers/{id}` | `{first_name?, last_name?, status?}` | 404 |
+| PUT | `/teachers/{id}/permissions` | `{permissions: [students.create\|students.import_csv\|students.invite\|content.publish_school]}` | 404, 422 |
+| GET | `/audit-logs` | `?cursor` → `Page[AuditLog]` (son école) | |
+
+### 3.6 `organization` — classes, groupes, affectations
+| Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
+|---|---|---|---|---|
+| GET | `/school/classes` | AD | `?language&level&status&cursor` → `Page[Class{id,name,language_code,cefr_level,teachers,students_count,groups}]` | |
+| POST | `/school/classes` | AD | `{name, language_code, cefr_level, description?, academic_year?, teacher_ids?}` → 201 | 422 langue non activée |
+| GET/PATCH | `/school/classes/{id}` | AD | PATCH `{name?, cefr_level?, description?, status?}` | 404 |
+| PUT | `/school/classes/{id}/teachers` | AD | `{teacher_ids: [uuid]}` (même école) | 404, 422 |
+| GET | `/school/classes/{id}/students` | AD | → `Page[StudentInClass]` | |
+| POST | `/school/classes/{id}/students` | AD ; PR P:students.create (sa classe) | `{user_ids: [uuid], group_id?}` (membres actifs de l'école) | 404 |
+| DELETE | `/school/classes/{id}/students/{user_id}` | AD | → 204 (`status=left`) | 404 |
+| POST | `/school/classes/{id}/groups` | AD | `{name}` → 201 | |
+| PATCH/DELETE | `/school/groups/{id}` | AD | | 404 |
+| PUT | `/school/groups/{id}/members` | AD | `{user_ids}` (inscrits à la classe) | 422 not_enrolled |
+
+### 3.7 `students` — `/api/v1/school/students` (§23, DEC-006/008/034)
+| Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
+|---|---|---|---|---|
+| GET | `/school/students` | AD | `?q&class_id&status&cursor` → `Page[StudentSummary{id, name, email, status, classes, last_activity_at}]` | |
+| POST | `/school/students` | AD ; PR P:students.create | `{email, first_name, last_name, class_id, group_id?, language_code, start_level, student_number?, guardian_consent_attested: bool}` → 201 `{student, account: created\|linked}` (e-mail de bienvenue si créé) | 404 class (PR hors classe), 422 |
+| GET | `/school/students/{id}` | AD | → `StudentDetail` (identité, classes de **cette** école, statut) | 404 |
+| PATCH | `/school/students/{id}` | AD | `{first_name?, last_name?, email?}` uniquement si `pending_activation` ; `{student_number?}` toujours | 403 profile_owned_by_student |
+| POST | `/school/students/{id}/resend-welcome` | AD | → 202 (nouveau mot de passe temporaire, `pending_activation` seulement) | 409 already_active |
+| POST | `/school/students/{id}/send-password-reset` | AD | → 202 | |
+| POST | `/school/students/{id}/leave` | AD | `{reason?}` → 204 (appartenance + inscriptions `left`, DEC-008) | 404 |
+
+### 3.8 `csv imports` — `/api/v1/school/imports` (§25)
+| Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
+|---|---|---|---|---|
+| GET | `/school/imports/template` | AD, PR P:students.import_csv | → `text/csv` (colonnes : `email,first_name,last_name,class,group,language,level,student_number`) | |
+| POST | `/school/imports` | idem | multipart `file` (CSV UTF-8, ≤ 2 Mo, ≤ 2 000 lignes) → 202 `{import_id, status: uploaded}` | 413, 415, 422 encoding |
+| GET | `/school/imports/{id}` | idem (auteur ou AD) | → `{status, total_rows, valid_rows, error_rows, rows_preview: [{line, data, status: valid\|error\|duplicate_in_file\|existing_account_will_link, errors:[{column, code}]}]}` | 404 |
+| POST | `/school/imports/{id}/confirm` | idem + `Idempotency-Key` | `{skip_error_rows: bool}` → 202 (création en masse asynchrone) | 409 has_errors (si `skip_error_rows=false`), 409 already_confirmed |
+| GET | `/school/imports` | idem | → `Page[ImportSummary]` | |
+
+Validation : colonnes obligatoires, e-mails (syntaxe + MX optionnel), doublons fichier et base, classe/groupe existants dans l'école (et affectés au professeur si PR), langue activée, niveau ∈ A1…C2. Neutralisation des injections de formules CSV (`=`, `+`, `-`, `@`) dans le rapport téléchargeable.
+
+### 3.9 `invitations` — codes d'invitation (§27, DEC-005)
+| Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
+|---|---|---|---|---|
+| GET | `/school/invitation-codes` | AD ; PR P:students.invite (ses classes) | `?class_id&active` → `Page[InvitationCode{id, code, class, group?, expires_at, max_uses, use_count, is_active, status: active\|expired\|exhausted\|inactive}]` | |
+| POST | `/school/invitation-codes` | idem | `{class_id, group_id?, expires_at (≤ 180 j), max_uses (1..1000)}` → 201 | 404 class, 422 |
+| POST | `/school/invitation-codes/{id}/deactivate` | idem | → 200 | 404 |
+| POST | `/school/invitation-codes/{id}/regenerate` | idem | `{expires_at?, max_uses?}` → 201 nouveau code (ancien désactivé, `replaced_by_id`) | 404 |
+| GET | `/auth/invitation-codes/{code}/preview` | pub (rate limit) | → `{valid: bool, school_name?, class_name?, language_code?}` (aucun détail si invalide) | 429 |
+
+« Copier » = action UI (presse-papiers) sur le champ `code`.
+
+### 3.10 `content` — cours, leçons, blocs, exercices (§9–§12, DEC-004/010/025/026)
+Rôles : SA (scope `global`), AD (scope `school`/`class` de son école), PR (scope `class` propre ; `school` si P:content.publish_school). Les élèves utilisent les routes `learning` (§3.13).
+| Méthode | Chemin | Requête → Réponse | Erreurs |
+|---|---|---|---|
+| GET | `/content/courses` | `?scope&language&level&status&mine&cursor` → `Page[CourseSummary]` (seulement les cours visibles par l'appelant) | |
+| POST | `/content/courses` | `{scope, language_code, cefr_level, title, description?, sequential_unlock?}` → 201 `Course(draft)` | 403 scope non permis |
+| GET/PATCH/DELETE | `/content/courses/{id}` | PATCH `{title?, description?, sequential_unlock?, cefr_level?}` ; DELETE = archive | 404 |
+| POST | `/content/courses/{id}/publish` | → `Course(published)` (contrôle : ≥ 1 leçon, évaluations publiées) | 409 not_publishable |
+| POST | `/content/courses/{id}/copy-to-school` | AD, PR P:content.publish_school → 201 copie `scope=school\|class`, `source_course_id` | 404 si non mis à disposition |
+| GET/POST | `/content/courses/{id}/assignments` | POST `{class_id, group_id?}` (classe de l'école ; PR : ses classes) | 404 |
+| DELETE | `/content/assignments/{id}` | → 204 | 404 |
+| POST | `/content/courses/{id}/lessons` | `{title, objective, estimated_minutes?, position?}` → 201 | |
+| PATCH/DELETE | `/content/lessons/{id}` | | 404 |
+| PUT | `/content/courses/{id}/lessons/order` | `{lesson_ids: [uuid]}` | 422 |
+| GET | `/content/lessons/{id}` | → `Lesson{blocks, exercises (avec answer_key)}` (auteurs) | 404 |
+| POST | `/content/lessons/{id}/blocks` | `{kind: text\|example\|vocabulary_list\|document\|audio_tts, body}` (texte riche sanitisé côté serveur) | 422 |
+| PATCH/DELETE | `/content/blocks/{id}` ; PUT `/content/lessons/{id}/blocks/order` | | |
+| POST | `/content/lessons/{id}/exercises` | `ExerciseIn{usage: practice\|assessment\|reinforcement, type, skill, prompt, answer_key, difficulty, points, notion_ids?}` → 201 (`origin=manual`, `review_status=draft`) ; validation du couple `prompt/answer_key` par type | 422 |
+| PATCH/DELETE | `/content/exercises/{id}` | | 404 |
+| POST | `/content/exercises/{id}/publish` ; POST `/content/lessons/{id}/exercises/publish` `{exercise_ids}` | → publiés (DEC-026) | |
+| GET/POST | `/content/notions` | `?language&q` ; POST `{language_code, kind, front, back, explanation?, examples?, cefr_level?, base_difficulty}` (scope selon rôle ; dédoublonnage sur `normalized_key` → renvoie l'existante) | |
+| PUT | `/content/exercises/{id}/notions` | `{notion_ids}` | |
+
+### 3.11 `documents` — PDF (DEC-003)
+| Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
+|---|---|---|---|---|
+| POST | `/content/documents` | SA, AD, PR | multipart `file` (PDF, ≤ 20 Mo, ≤ 100 pages ; type vérifié par signature, pas par extension) → 202 `{document_id, extraction_status: pending}` | 413, 415 |
+| GET | `/content/documents/{id}` | propriétaire, AD école, accès via leçon | → `{id, original_filename, page_count, extraction_status, size_bytes}` | 404 |
+| GET | `/content/documents/{id}/download-url` | idem + élève ayant accès à la leçon | → `{url, expires_at}` (présignée 5 min) | 404 |
+| GET | `/content/documents/{id}/text` | auteurs | → `{extracted_text}` | 404, 409 no_text |
+| DELETE | `/content/documents/{id}` | propriétaire, AD | → 204 (refus si référencé : 409) | |
+
+### 3.12 `ai generation` — `/api/v1/content/ai-jobs` (DEC-026, DEC-036)
+| Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
+|---|---|---|---|---|
+| POST | `/content/lessons/{id}/ai-jobs` | auteurs du cours | `{kind: exercises\|flashcards\|notions, source: lesson_text\|document, document_id?, params: {count 1..20, types?: [exercise_type], usage?: practice\|assessment, skill?}}` + `Idempotency-Key` → 202 `AIJob` | 404, 409 no_text, 429 quota école, 503 |
+| GET | `/content/ai-jobs/{id}` | demandeur, AD | → `{status, result_summary: {created_exercise_ids, created_notion_ids, rejected_items}, error_code?}` | 404 |
+| GET | `/content/ai-jobs` | idem | `?lesson_id` → `Page[AIJob]` | |
+
+Les éléments générés sont créés en `draft` (`origin=ai_generated`) et n'apparaissent aux élèves qu'après publication.
+
+### 3.13 `learning` — langues, parcours, Parcours 1 (§12, §13, §22, §26, §36, §37)
+| Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
+|---|---|---|---|---|
+| GET | `/learning/languages` | ÉL | → `[LearnerLanguage{language_code, level, level_source, path_school_enabled, path_communication_enabled, path_school_available, due_reviews_count}]` | |
+| POST | `/learning/languages` | ÉL | `{language_code, path_school: bool, path_communication: bool}` → 201 (niveau à définir : test ou A1, sauf niveau fourni par l'école) | 409, 422 |
+| PATCH | `/learning/languages/{code}` | ÉL | `{path_school_enabled?, path_communication_enabled?}` (P1 refusé si indisponible, DEC-009) | 409 path_unavailable |
+| DELETE | `/learning/languages/{code}` | ÉL | archivage (données conservées) | |
+| GET | `/learning/{lang}/courses` | ÉL | → cours accessibles : affectés à ses classes actives + globaux publiés (DEC-009) `[{course, progress_pct, next_lesson_id}]` | |
+| GET | `/learning/courses/{id}` | ÉL | → `{course, lessons: [{id, title, position, status: locked\|available\|in_progress\|validated\|needs_reinforcement, best_score}]}` | 404 |
+| GET | `/learning/lessons/{id}` | ÉL | → `{lesson, blocks, practice_exercises (sans answer_key), has_assessment}` | 404, 423 lesson_locked |
+| POST | `/learning/exercises/{id}/answer` | ÉL | `{answer, response_time_ms, hint_used, context: practice\|reinforcement, client_event_id}` → `{is_correct, score, correct_answer, explanation?, feedback?: AIFeedback (free_text), notions_updated}` | 404, 503 (free_text, IA indisponible → `pending_ai_correction`) |
+| POST | `/learning/lessons/{id}/assessment` | ÉL | → 201 `{attempt_id, exercises (sans answer_key)}` | 423, 409 attempt_in_progress |
+| POST | `/learning/assessment-attempts/{id}/submit` | ÉL | `{answers: [{exercise_id, answer, response_time_ms}], client_event_id}` → `{score, passed, threshold, lesson_status, next_lesson_unlocked?, failed_notions: [Notion], reinforcement_available}` (score calculé serveur, DEC-020) | 404, 409 already_submitted |
+| GET | `/learning/lessons/{id}/reinforcement` | ÉL | → `{failed_notions, exercises}` (renforcement ciblé < 70 %) | 404 |
+| POST | `/learning/lessons/{id}/ai-practice` | ÉL | `{count?: 5..10}` + `Idempotency-Key` → `{exercises: [AIPracticeExercise]}` (non compté, DEC-026) | 429, 503 |
+
+### 3.14 `placement` — test de niveau (§19, §20, DEC-027)
+| Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
+|---|---|---|---|---|
+| POST | `/learning/{lang}/placement` | ÉL | `{mode: test\|complete_beginner}` → `complete_beginner` : `{result_level: A1}` immédiat ; `test` : 201 `{session_id, item}` | 409 session_in_progress |
+| POST | `/learning/placement/{session_id}/answer` | ÉL (propriétaire) | `{item_id, answer, response_time_ms}` → `{next_item?, finished, result_level?}` | 404, 409 |
+| POST | `/learning/placement/{session_id}/abandon` | ÉL | → 204 | |
+| POST | `/learning/placement/{session_id}/accept` | ÉL | → `LearnerLanguage` (niveau appliqué, `level_source=placement`) | 409 not_finished |
+
+### 3.15 `memory` — notions, SRS, flashcards (§16–§18, DEC-023/024)
+| Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
+|---|---|---|---|---|
+| GET | `/memory/{lang}/due` | ÉL | `?limit=20` → `{due_count, new_count, cards: [Card{learner_notion_id, kind, front, back, examples, status, due_at}]}` | |
+| POST | `/memory/reviews` | ÉL | `{learner_notion_id, self_rating?: again\|hard\|good\|easy, outcome?, response_time_ms, hint_used, reviewed_at, client_event_id}` → `{learner_notion: {status, due_at, interval_days, easiness}}` | 404, 409 duplicate (renvoie l'état) |
+| GET | `/memory/{lang}/notions` | ÉL | `?status&kind&q&cursor` → `Page[LearnerNotion{…, sources: [{source_type, path, label}]}]` | |
+| GET | `/memory/notions/{id}` | ÉL | → détail + historique des révisions | 404 |
+| PATCH | `/memory/notions/{id}` | ÉL | `{status: suspended\|active}` | 404 |
+| GET | `/memory/{lang}/forgetting-curve` | ÉL | → `{points: [{date, retention_estimate, reviews}], upcoming: [{date, count}]}` (§16, §31) | |
+| GET | `/memory/{lang}/offline-package` | ÉL | → `{package_version, generated_at, cards, vocabulary, exercises (déterministes, exercices d’entraînement uniquement — jamais d’évaluation —, answer_key en clair pour correction locale, recorrigés par le serveur), expires_at}` (§34) | |
+
+### 3.16 `sync` — `/api/v1/sync` (§34, DEC-039)
+| Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
+|---|---|---|---|---|
+| POST | `/sync` | ÉL | `{device_id, last_sync_at?, events: [≤500 {client_event_id, type: review\|exercise_answer (entraînement uniquement ; les évaluations sont en ligne, DEC-056), occurred_at, payload}]}` → `{results: [{client_event_id, status: accepted\|duplicate\|rejected, error_code?}], updated_notions: [LearnerNotionState], updated_lessons: [LessonProgress], server_time}` | 413 (> 500), 422 |
+| GET | `/sync/changes?since=<cursor>&language=<code>` | ÉL | → `{notions: [LearnerNotionState] (state_version > cursor, ≤ 500), next_cursor, server_time}` — changements faits ailleurs (autre appareil, conversation, leçon en ligne) ; voir OFFLINE_SYNC §6.2 | 422 cursor invalide |
+
+`occurred_at` borné : refus si > `server_time + 5 min` ou plus ancien que 30 jours (`rejected: stale_event`).
+
+### 3.17 `communication` — Parcours 2 (§14, §15, §6, §7, DEC-022/028/037)
+| Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
+|---|---|---|---|---|
+| GET | `/communication/{lang}/situations` | ÉL (P2 activé) | `?category` → `[Situation{id, category, title_fr, objective_fr, min_level, max_level}]` filtrées par niveau | 409 path_disabled |
+| GET | `/communication/{lang}/recommendation` | ÉL | → `{situation, target_notions: [Notion], reason: bridge\|recurring_errors\|level}` (pont P1→P2, DEC-028) | |
+| POST | `/communication/{lang}/conversations` | ÉL | `{situation_id?, use_recommendation?: bool}` → 201 `{conversation, opening_message: Message}` | 429, 503 |
+| GET | `/communication/{lang}/conversations` | ÉL | `?status&cursor` → `Page[ConversationSummary{id, situation, score, started_at, status}]` | |
+| GET | `/communication/conversations/{id}` | ÉL (propriétaire) | → `{conversation, messages: [Message{id, role, content, feedback?: [Feedback], created_at}]}` | 404 |
+| POST | `/communication/conversations/{id}/messages` | ÉL + `Idempotency-Key` | `{content (≤ 1 000 car.)}` → `{user_message: {id, feedback: [Feedback{category: correct\|grammar\|lexical\|syntax\|less_natural, original_span, correction, explanation_fr, natural_alternative?}]}, assistant_message: Message, new_notions: [Notion], quota_remaining}` | 404, 409 conversation_closed, 429 quota_exceeded, 503 ai_provider_unavailable |
+| POST | `/communication/conversations/{id}/end` | ÉL | → `{score?, evaluated_utterances, summary_fr, notions_to_review, target_notions_usage: [{notion, used, correct}]}` (score calculé serveur, DEC-022) | 404 |
+| DELETE | `/communication/conversations/{id}` | ÉL | → 204 (messages supprimés, notions extraites conservées, DEC-042) | 404 |
+
+### 3.18 `tts` — synthèse vocale (§8, DEC-038)
+| Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
+|---|---|---|---|---|
+| POST | `/tts/messages/{message_id}` | ÉL (propriétaire du message assistant) | → `{audio_url (présignée), cached: bool}` | 404, 503 tts_unavailable (le client bascule sur Web Speech API) |
+| POST | `/tts/blocks/{block_id}` | utilisateur ayant accès à la leçon | → `{audio_url}` (blocs `audio_tts`, items d'écoute) | 404, 503 |
+
+### 3.19 `progress` et propositions de niveau (§21, §31, DEC-012/021)
+| Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
+|---|---|---|---|---|
+| GET | `/progress/overview` | ÉL | → `{languages: [{language_code, level, p1: {lessons_validated, avg_score}, p2: {conversations, avg_score}, notions: {mastered, to_review}, streak_days, review_regularity_pct}]}` | |
+| GET | `/progress/{lang}` | ÉL | → `{by_skill: [{skill, score_pct}], mastered_notions, notions_to_review, results_timeline: [{date, path, score}], review_regularity}` | |
+| GET | `/progress/level-proposals` | ÉL | → `[LevelProposal{id, language_code, path, direction, window_avg, created_at}]` (pending) | |
+| POST | `/progress/level-proposals/{id}/accept` | ÉL | `{lower_level_change?: bool}` (pour `reinforce_lower` : renforcement seul par défaut) → `LearnerLanguage` | 404, 409 not_pending |
+| POST | `/progress/level-proposals/{id}/decline` | ÉL | → 204 | 404 |
+
+### 3.20 `history` — historique (§32)
+| Méthode | Chemin | Rôle | Requête → Réponse |
+|---|---|---|---|
+| GET | `/history` | ÉL | `?language&type: lesson\|exercise\|assessment\|review\|conversation\|correction\|level_change&from&to&cursor` → `Page[HistoryEntry{id, type, occurred_at, language_code, title, score?, link}]` |
+
+### 3.21 `teach` — espace professeur (§30, §39 ; P1 uniquement, DEC-007)
+Toutes les routes vérifient que la classe/l'élève appartient à **ses** classes ; sinon `404`.
+| Méthode | Chemin | Requête → Réponse |
+|---|---|---|
+| GET | `/teach/dashboard` | → `{classes: [{id, name, students, avg_score_30d, active_students_7d, lessons_needing_attention}], alerts: [{student, type: low_score\|inactive\|many_failures}]}` |
+| GET | `/teach/classes` | → `[ClassSummary]` (affectées) |
+| GET | `/teach/classes/{id}` | → `{class, students_count, courses, progress: [{lesson, validated_pct, avg_score}]}` |
+| GET | `/teach/classes/{id}/students` | → `[{student, lessons_validated, avg_score, last_activity_at, due_reviews, level}]` |
+| GET | `/teach/classes/{id}/results` | `?course_id&lesson_id` → résultats collectifs (distribution des scores, taux de validation) |
+| GET | `/teach/classes/{id}/activity` | `?from&to` → `[{date, active_students, exercises, reviews}]` |
+| GET | `/teach/classes/{id}/frequent-errors` | → `[{notion, occurrences, students_affected}]` (issues des `exercise_attempts` de la classe) |
+| GET | `/teach/classes/{id}/difficult-notions` | → `[{notion, failure_rate, students_affected}]` |
+| GET | `/teach/classes/{id}/notions-to-review` | → `[{notion, students_due, fragile_count}]` (notions issues des contenus de la classe) |
+| GET | `/teach/students/{id}` | `?class_id` → `{student, level, lessons: [{lesson, status, best_score, attempts}], frequent_errors, notions_to_review, level_proposals (P1), progression_timeline}` |
+| GET | `/teach/students/{id}/history` | `?cursor` → `Page[HistoryEntry]` restreint aux activités P1 de ses classes (« historique autorisé ») |
+| POST | `/teach/classes/{id}/students` | P:students.create — même corps que §3.7 (classe forcée) |
+| GET/POST | `/teach/classes/{id}/invitation-codes` | P:students.invite — alias restreint de §3.9 |
+
+### 3.22 `notifications` — (§33, DEC-039)
+| Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
+|---|---|---|---|---|
+| GET | `/notifications/vapid-public-key` | tous | → `{public_key}` | |
+| POST | `/notifications/push-subscriptions` | tous | `{endpoint, keys: {p256dh, auth}, user_agent?}` → 201 | 422 |
+| DELETE | `/notifications/push-subscriptions` | tous | `{endpoint}` → 204 | |
+| GET/PUT | `/notifications/preferences` | tous | `{daily_reminder_enabled, reminder_local_time: "HH:MM", channels: {push, in_app}}` | 422 |
+| GET | `/notifications` | tous | `?unread&cursor` → `Page[Notification]` | |
+| POST | `/notifications/{id}/read` ; POST `/notifications/read-all` | tous | → 204 | 404 |
+
+### 3.23 `health`
+| Méthode | Chemin | Rôle | Réponse |
+|---|---|---|---|
+| GET | `/api/health` | pub | `{status: ok}` (liveness, sans dépendances) |
+| GET | `/api/ready` | pub (ou réseau interne) | `{db, redis, storage}` → 200/503 (readiness ; aucun détail de version ni secret) |
+
+## 4. Schémas partagés (extraits)
+
+```text
+AIFeedback   = {category: correct|grammar|lexical|syntax|less_natural, original_span: str,
+                correction: str, explanation_fr: str, natural_alternative: str|null,
+                notion: {id, front}|null}
+ExerciseIn   = {usage, type, skill, prompt: PromptByType, answer_key: AnswerKeyByType,
+                difficulty: 1..5, points: 1..10, notion_ids?: [uuid]}
+PromptByType = mcq: {question, options:[{id,text}], multiple: bool}
+             | fill_blank: {text_with_gaps: "I ___ to school", gaps:[{id}]}
+             | matching: {left:[{id,text}], right:[{id,text}]}
+             | ordering: {items:[{id,text}]}
+             | short_answer: {question}
+             | free_text: {instruction, min_words?, target_notion_ids?}
+             | listening_mcq: {tts_text_ref, question, options}
+             | flashcard: {front, back}
+Card         = {learner_notion_id, kind, front, back, examples, status, due_at}
+HistoryEntry = {id, type, occurred_at, language_code, title, score: number|null, link: str}
+```
+
+## 5. Génération du client
+- FastAPI expose `/api/v1/openapi.json` (désactivé en production publique, exporté au build).
+- `pnpm --filter api-client generate` → `packages/api-client` (types + fonctions), consommé par `apps/web` via TanStack Query.
+- La CI échoue si le client généré diffère du client committé (contrat synchronisé).

@@ -1,0 +1,33 @@
+# Lingua AI
+
+Plateforme intelligente d'apprentissage des langues pour les **écoles de langues** et les **apprenants autonomes** : apprendre, pratiquer, mémoriser et **réutiliser au bon moment**, grâce à la répétition espacée et à un partenaire de conversation IA adapté au niveau CECRL.
+
+> **Statut : Phase 0 — conception.** Aucun code applicatif n'est encore écrit. Voir [`docs/PROGRESS.md`](docs/PROGRESS.md).
+
+## Concepts clés
+- **Parcours 1 — École** : cours, exercices, évaluations (seuil de validation 70 %), renforcement ciblé, suivi par le professeur.
+- **Parcours 2 — Communication** : situations de la vie réelle, conversations écrites avec l'IA, corrections expliquées, synthèse vocale.
+- **Pont** : les notions récemment étudiées en Parcours 1 sont réutilisées dans les conversations du Parcours 2.
+- **Moteur de mémorisation** : répétition espacée dérivée de SM-2, par élève et par langue, disponible hors-ligne.
+- **Multi-écoles** : chaque école dispose d'un espace isolé (élèves, professeurs, classes, contenus, résultats).
+
+## Espaces
+Élève · Professeur · Administrateur d'école · Super-Admin.
+
+## Stack
+FastAPI · PostgreSQL (RLS) · Redis · React/Vite PWA · Tailwind/shadcn · Docker Compose. Détails : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+## Démarrage local
+_Disponible à partir de la Phase 1_ (prérequis prévus : Docker Desktop, Node LTS + pnpm, Python 3.12+ + uv).
+
+## Documentation
+| Document | Contenu |
+|---|---|
+| [Cahier des charges](docs/source/) | Source fonctionnelle de référence |
+| [DECISIONS](docs/DECISIONS.md) | Décisions validées |
+| [PRODUCT_SPEC](docs/PRODUCT_SPEC.md) · [USER_FLOWS](docs/USER_FLOWS.md) | Spécifications et parcours |
+| [REQUIREMENTS_MATRIX](docs/REQUIREMENTS_MATRIX.md) | Traçabilité des exigences |
+| [ARCHITECTURE](docs/ARCHITECTURE.md) · [DATABASE_SCHEMA](docs/DATABASE_SCHEMA.md) · [API_SPEC](docs/API_SPEC.md) · [RBAC_MATRIX](docs/RBAC_MATRIX.md) | Technique |
+| [AI_ARCHITECTURE](docs/AI_ARCHITECTURE.md) · [SRS_ALGORITHM](docs/SRS_ALGORITHM.md) · [OFFLINE_SYNC](docs/OFFLINE_SYNC.md) | Moteurs |
+| [SECURITY](docs/SECURITY.md) · [TEST_PLAN](docs/TEST_PLAN.md) · [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) | Qualité |
+| [ROADMAP](docs/ROADMAP.md) · [PROGRESS](docs/PROGRESS.md) · [KNOWN_ISSUES](docs/KNOWN_ISSUES.md) | Pilotage |

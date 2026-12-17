@@ -1,0 +1,170 @@
+# Registre des décisions — Lingua AI
+
+> Source de vérité n°1 : [`docs/source/CAHIER DES CHARGES V1.docx.pdf`](source/) (texte UTF-8 : `docs/source/CAHIER_DES_CHARGES_V1.txt`).
+> Source de vérité n°2 : ce registre. Une décision « **Validée (PO)** » vient du Product Owner ; « **Proposée (CTO)** » est une décision d'expert prise par délégation du PO (« pour toute autre question floue, réfléchis logiquement et trouve une solution professionnelle ») — elle reste contestable lors de la revue de la Phase 0.
+> Toute modification d'une décision validée passe par une nouvelle entrée datée (on ne réécrit pas l'historique).
+
+Statuts : `Validée (PO)` · `Proposée (CTO)` · `À confirmer` · `Remplacée par DEC-xxx`
+
+---
+
+## 1. Produit et périmètre
+
+### DEC-001 — Pays de lancement et public — Validée (PO) — 2026-12-17
+Lancement en **Algérie**. Des **mineurs** sont potentiellement concernés.
+**Conséquences** : conformité à la **loi algérienne n° 18-07** (protection des données à caractère personnel, autorité ANPDP) ; consentement du représentant légal pour les mineurs ; minimisation des données envoyées aux fournisseurs IA ; fuseau horaire par défaut `Africa/Algiers`. Voir DEC-040 à DEC-043.
+
+### DEC-002 — Langues au lancement — Validée (PO) — 2026-12-17
+**Anglais (`en`) et allemand (`de`)** uniquement au lancement, avec peu de contenu. L'architecture reste multi-langues (une langue = une ligne de référentiel activable par le Super-Admin, sans code).
+
+### DEC-003 — Origine du contenu pédagogique — Validée (PO) — 2026-12-17
+Chaque école alimente sa propre bibliothèque. **Les enseignants déposent leurs cours (PDF) et leurs exercices**, visibles par défaut **uniquement par leurs élèves** (conforme §11). **L'IA peut générer des QCM, flashcards et notions à mémoriser à partir des cours suivis**. Le PO fournira ultérieurement quelques PDF de test.
+
+### DEC-004 — Maintien de la bibliothèque générique globale — Proposée (CTO) — 2026-12-17
+Le CDC (§9, §35, §37, §41) exige une bibliothèque générique A1→C2 gérée par le Super-Admin. DEC-003 ne la supprime pas : **la fonctionnalité est conservée intégralement** (création, publication, mise à disposition des écoles, copie par l'école), mais elle démarre **quasi vide** (contenus de démonstration en/de A1–A2 + situations de communication §15 + banque du test de niveau). Le remplissage réel est une activité éditoriale, hors développement.
+**À confirmer par le PO** lors de la revue Phase 0 (aucune fonctionnalité supprimée).
+
+### DEC-005 — Code d'invitation = création de compte élève rattaché — Validée (PO) + Proposée (CTO) — 2026-12-17
+PO : le code d'invitation sert à **créer un compte étudiant**, et doit permettre de **lier chaque étudiant à son professeur / son cours**.
+CTO : un code est **toujours rattaché à une école et à une classe** (optionnellement à un groupe de cette classe). L'utilisation du code (à l'inscription, ou plus tard depuis un compte existant) crée l'appartenance à l'école + l'inscription à la classe → le lien au(x) professeur(s) est implicite via la classe. Paramètres §27 : expiration, nombre max d'utilisations, actif/inactif ; actions : créer, copier, désactiver, régénérer. Créés par l'administrateur, ou par un professeur ayant la permission `students.invite` pour ses propres classes.
+
+### DEC-006 — Comptes et rattachements — Validée (PO) + Proposée (CTO) — 2026-12-17
+PO : **un compte = un rôle** ; **un professeur appartient à une seule école** et enseigne plusieurs cours (classes) dans cette école ; **une personne (élève) peut suivre plusieurs cours**.
+CTO :
+- Rôles exclusifs : `super_admin`, `school_admin`, `teacher`, `student`.
+- `school_admin` et `teacher` portent un `school_id` obligatoire et immuable.
+- Un `student` a un compte **global** (son apprentissage, ses langues, son SRS et son Parcours 2 lui appartiennent) et des **appartenances** (`school_memberships`) à 0..n écoles, plus des **inscriptions** (`class_enrollments`) à 0..n classes. Un élève peut donc suivre l'anglais dans l'école A et l'allemand dans l'école B. Chaque école ne voit que les données produites dans **ses** classes (isolation, DEC-030).
+- Un **apprenant autonome** est simplement un `student` sans appartenance active.
+- Une même adresse e-mail = un seul compte. Un import CSV d'une adresse déjà existante **rattache** le compte existant (sans révéler à l'école l'existence d'autres rattachements).
+
+### DEC-007 — Visibilité du Parcours 2 par le professeur — Validée (PO) — 2026-12-17
+**Non.** Le professeur ne voit ni les conversations IA ni leur contenu.
+CTO : par extension et prudence (mineurs), le suivi professeur repose **uniquement sur les données du Parcours 1** issues de ses classes (résultats, activité, erreurs fréquentes, notions difficiles/à revoir, révisions des notions issues de ses contenus). Aucune statistique dérivée des conversations n'est exposée au professeur.
+
+### DEC-008 — Départ d'un élève — Validée (PO) — 2026-12-17
+L'élève **garde son compte et perd l'accès aux cours** de l'école.
+CTO : désactivation de l'appartenance et des inscriptions (`status = left`, date) ; l'élève conserve ses données personnelles (Parcours 2, SRS, historique, notions déjà mémorisées — y compris celles issues des cours, qui sont *ses* connaissances) mais perd l'accès aux leçons, exercices, documents et évaluations de l'école. L'école conserve les résultats historiques produits dans ses classes (nécessaires au suivi pédagogique), sous forme nominative tant que la politique de conservation de l'école le prévoit (DEC-042).
+
+### DEC-009 — Parcours 1 pour un apprenant autonome — Proposée (CTO) — 2026-12-17
+Interprétation de §26 « lorsque celui-ci est disponible pour leur situation » : le Parcours 1 est disponible pour un autonome **si la bibliothèque générique contient des cours publiés pour sa langue et son niveau**, ou dès qu'il rejoint une classe via un code d'invitation. Sinon, l'option est affichée comme « indisponible pour le moment » (jamais un bouton mort).
+
+### DEC-010 — Classes, cours et groupes (A6) — Proposée (CTO) — 2026-12-17
+- **Classe** (`class`) : unité d'enseignement d'une école = une langue + un niveau CECRL + 1..n professeurs + 0..n élèves (ce que l'école appelle souvent « le cours » d'un professeur).
+- **Groupe** (`group`) : sous-ensemble d'élèves **d'une classe** (ex. groupe TD, groupe de soutien). Sert à cibler des contenus/codes d'invitation.
+- **Cours** (`course`) : **contenu pédagogique** = suite ordonnée de leçons (CDC §9, §12). Un cours est affecté à des classes/groupes.
+Libellés UI : « Classe », « Groupe », « Cours », « Leçon ».
+
+### DEC-011 — Niveaux (A8) — Proposée (CTO) — 2026-12-17
+Les 6 niveaux CECRL (A1…C2) sont **fixes** au MVP (les sous-niveaux sont une fonctionnalité future §42). « Gérer les niveaux » = pour le Super-Admin : libellés/descriptions et activation par langue ; pour l'école : niveaux proposés dans l'école, niveau des classes et niveau de départ des élèves.
+
+### DEC-012 — Niveau personnel vs niveau de classe (A5) — Proposée (CTO) — 2026-12-17
+Chaque élève a un **niveau personnel par langue** (`learner_languages.level`) qui pilote l'IA, le test et les recommandations. Il est initialisé par : le niveau de la classe (élève d'école, §24), le test de niveau, ou l'option débutant complet A1 (§20). Le niveau de la **classe** reste géré par l'école. Les propositions d'ajustement (§21) modifient uniquement le niveau personnel, **après confirmation de l'élève** ; le professeur en voit l'historique (P1 uniquement, DEC-007). « Renforcer le niveau inférieur ? » = activer un renforcement ciblé du niveau inférieur ; le niveau n'est abaissé que si l'élève le choisit explicitement.
+
+### DEC-013 — Compétences suivies (A10) — Proposée (CTO) — 2026-12-17
+Compétences : `vocabulary`, `grammar`, `reading` (compréhension écrite), `listening` (compréhension orale via TTS), `writing` (expression écrite). Chaque exercice/question est étiqueté avec une compétence principale.
+
+## 2. Pédagogie
+
+### DEC-020 — Seuil de validation 70 % (A3) — Proposée (CTO)
+Le déblocage séquentiel des leçons d'un cours est **activé par défaut**. Score de leçon = score de l'évaluation de la leçon (0–100 %). `score ≥ 70 %` → leçon validée, suivante débloquée. `< 70 %` → statut `needs_reinforcement` : les notions échouées sont identifiées et des exercices de renforcement (existants ou générés) sont proposés ; l'élève peut repasser l'évaluation. Le seuil est un **paramètre global** (Super-Admin) ; un cours peut désactiver le verrouillage séquentiel (option de l'auteur) mais pas le seuil de validation.
+
+### DEC-021 — Adaptation dynamique du niveau (A4) — Proposée (CTO)
+Fenêtres configurables : 5 dernières leçons évaluées (P1), 3 dernières conversations notées (P2). Règle : proposition « niveau supérieur » si la fenêtre est **complète** et la **moyenne > 90 %** et **aucune activité < 70 %** ; proposition « renforcer le niveau inférieur » si fenêtre complète et **moyenne < 50 %**. Évaluée séparément par parcours ; une proposition refusée n'est pas reproposée avant que la fenêtre soit entièrement renouvelée. Tous les seuils sont dans `platform_settings`.
+
+### DEC-022 — Score d'une conversation — Proposée (CTO)
+Score = énoncés sans erreur `grammar`/`lexical`/`syntax` ÷ énoncés évalués de l'utilisateur (les formulations `less_natural` ne pénalisent pas). Calculé **par le backend** à partir de la classification structurée produite par l'IA. Une conversation compte dans la fenêtre si elle a au moins 4 énoncés utilisateur.
+
+### DEC-023 — Moteur SRS — Proposée (CTO)
+SM-2 adapté, module Python pur, déterministe (horloge injectée). Détails : `docs/SRS_ALGORITHM.md`. Note 0–5 dérivée (succès/échec, temps de réponse → hésitation, indice utilisé, auto-évaluation des flashcards Again/Hard/Good/Easy). Ajouts : pénalité de fréquence d'erreurs, difficulté initiale de la notion, plafond d'intervalle, fuzz déterministe (seedé).
+
+### DEC-024 — Notions mémorisables sans doublon — Proposée (CTO)
+`notions` (catalogue par langue, clé normalisée unique par portée) + `learner_notions` (état SRS par élève × notion) + `notion_sources` (provenance : leçon, exercice, conversation, correction). Une même notion rencontrée en P1 et P2 = **un seul** état SRS, plusieurs provenances.
+
+### DEC-025 — Types d'exercices — Proposée (CTO)
+`mcq` (choix unique/multiple), `fill_blank`, `matching`, `ordering`, `short_answer` (réponses acceptées), `free_text` (correction IA), `listening_mcq` (TTS + QCM), `flashcard`. Correction déterministe pour tous sauf `free_text`.
+
+### DEC-026 — Génération IA de contenu à partir des cours — Proposée (CTO)
+À partir du texte d'une leçon (saisi ou extrait d'un PDF), l'IA propose des **brouillons** : QCM/exercices, flashcards, notions à mémoriser. Règle de confiance :
+- Les exercices d'**évaluation** (qui comptent pour le seuil de 70 %) et les notions rattachées à un cours doivent être **relus et publiés par l'enseignant** (statut `draft` → `published`).
+- L'élève peut demander un **entraînement IA à la volée** (« m'entraîner sur cette leçon ») : exercices générés, validés par schéma, marqués « générés par IA », **non comptés** dans la validation de leçon ni dans le suivi professeur ; ils alimentent le SRS de l'élève.
+
+### DEC-027 — Test de niveau — Proposée (CTO)
+Test adaptatif par paliers : départ A2, blocs de 5 items par niveau (vocabulaire, grammaire, compréhension, phrases, situations, écoute via TTS) ; ≥ 70 % → palier supérieur, < 50 % → palier inférieur, arrêt quand le niveau est encadré ; maximum 30 items (~10 min). Option « Je suis débutant complet (A1) » sur l'écran d'accueil du test (§20). Banque initiale réduite en/de A1–C1, marquée « à valider par un pédagogue ».
+
+### DEC-028 — Pont P1 → P2 — Proposée (CTO)
+Récupération en base (pas de RAG vectoriel au MVP) des notions P1 étudiées dans les 14 derniers jours (configurable), priorisées par fragilité × récence (max 5). Elles servent à recommander une situation et sont injectées comme « notions cibles » dans le prompt. L'IA rapporte (sortie structurée) l'usage correct/incorrect de chaque notion cible ; le backend convertit cet usage en événements de révision SRS.
+
+## 3. Architecture et technique
+
+### DEC-030 — Multi-tenant — Proposée (CTO)
+Base PostgreSQL unique, `school_id` sur toutes les données d'école ; filtrage obligatoire via une couche d'accès centrale + **Row-Level Security PostgreSQL** en défense en profondeur (variables de session `app.user_id`, `app.role`, `app.school_ids` fixées par transaction ; rôle applicatif sans `BYPASSRLS`). Tests automatisés de non-accès inter-écoles (IDOR) obligatoires.
+
+### DEC-031 — Stack — Proposée (CTO)
+- **Backend** : Python 3.12+, FastAPI, SQLAlchemy 2 (async, asyncpg), Alembic, Pydantic v2, arq (jobs Redis), Argon2id (argon2-cffi), uv, Ruff, mypy strict, Pytest.
+- **Frontend** : **React + TypeScript + Vite (SPA PWA)**, TanStack Router + TanStack Query, Tailwind CSS, shadcn/ui (Radix), react-hook-form + Zod, vite-plugin-pwa (Workbox), Dexie (IndexedDB), i18next, Recharts ; Vitest, Testing Library, Playwright, axe-core ; pnpm, ESLint.
+- **Infra** : PostgreSQL 16+, Redis 7+, stockage objet S3-compatible (MinIO en local), Mailpit (e-mails en dev), Caddy (reverse proxy, même origine `/` + `/api`), Docker Compose, GitHub Actions.
+- **Écart assumé vs stack indicative** : **Vite SPA au lieu de Next.js**. Raison : application 100 % authentifiée et *offline-first* — aucun besoin de SSR/SEO ; une SPA statique simplifie fortement le service worker, le hors-ligne, l'auth par cookies même origine et l'hébergement (fichiers statiques). Next.js n'apporterait que de la complexité (serveur Node, hydratation, double couche d'auth). Réversible : la page vitrine éventuelle peut être faite à part.
+- Versions : dernières versions stables vérifiées dans la documentation officielle à l'initialisation (Phase 1) et figées par lockfiles.
+
+### DEC-032 — Monorepo — Proposée (CTO)
+`apps/api`, `apps/web`, `packages/api-client` (client TypeScript **généré** depuis l'OpenAPI FastAPI), `infra/`, `docs/`. Monolithe modulaire côté backend (un module par domaine), pas de microservices.
+
+### DEC-033 — Authentification — Proposée (CTO)
+JWT d'accès 15 min + refresh token opaque rotatif (stocké haché, détection de réutilisation → révocation de la famille), tous deux en **cookies httpOnly Secure SameSite=Strict** même origine ; jeton CSRF double-submit pour les requêtes mutantes. Argon2id. Vérification e-mail pour l'inscription autonome. Réinitialisation par lien à usage unique (30 min). **TOTP obligatoire pour `super_admin`**, optionnel pour `school_admin`. Verrouillage progressif et limitation de débit (Redis).
+
+### DEC-034 — Première connexion par mot de passe temporaire (§24) — Proposée (CTO)
+Le fonctionnement du CDC est **conservé** (e-mail de bienvenue avec identifiant + mot de passe temporaire) mais durci : mot de passe aléatoire 12+ caractères, haché, **expiration 7 jours**, changement **obligatoire** à la première connexion (aucune autre API accessible avant), invalidé après usage, réémission par l'admin. Alternative recommandée documentée (lien d'activation) dans `docs/SECURITY.md`, non implémentée sans validation du PO. L'inscription par code d'invitation (DEC-005) n'utilise pas de mot de passe temporaire.
+
+### DEC-035 — RBAC + permissions fines — Proposée (CTO)
+Refus par défaut. Contrôle systématique : rôle → permission → tenant → affectation/propriété. Permissions déléguables aux professeurs par l'admin d'école : `students.create`, `students.import_csv`, `students.invite`, `content.publish_school`. Matrice : `docs/RBAC_MATRIX.md`.
+
+### DEC-036 — Couche IA — Proposée (CTO)
+Interface `LLMProvider` + adaptateurs (OpenAI, Anthropic, Google, Mistral possibles) + `MockProvider` déterministe pour dev/tests. Prompts versionnés en fichiers, sorties JSON validées par Pydantic, timeout, 1–2 retries, bascule vers un fournisseur de secours, quotas par utilisateur/jour et plafonds par école/mois, journal d'usage (tokens, coût estimé). **Le choix du fournisseur réel et des modèles est reporté à la Phase 10** (décision financière du PO) ; tout le développement se fait avec `MockProvider`.
+
+### DEC-037 — Mémoire de conversation — Proposée (CTO)
+Fenêtre glissante des N derniers tours + résumé roulant généré lorsque la conversation dépasse le seuil ; contexte apprenant compact (langue, niveau, notions cibles, erreurs récurrentes) ; jamais d'e-mail ni de nom de famille.
+
+### DEC-038 — TTS — Proposée (CTO)
+Interface `TTSProvider` : fournisseur cloud (choisi en Phase 10) avec **cache** des fichiers audio (clé = hash texte+voix+langue) dans le stockage objet, et **repli** sur la synthèse du navigateur (Web Speech API) si indisponible.
+
+### DEC-039 — Hors-ligne, synchronisation et notifications — Proposée (CTO)
+- PWA installable. Données téléchargeables : flashcards dues + 7 jours, vocabulaire, exercices à correction déterministe des leçons en cours.
+- Les résultats hors-ligne sont des **événements append-only** à identifiant client (UUID v7) ; le serveur les **rejoue** dans l'ordre chronologique → pas de conflit, multi-appareils natif, idempotence.
+- Notifications : **Web Push (VAPID)** planifié côté serveur selon l'heure préférée de l'utilisateur + centre de notifications in-app. Interprétation de §33 « push locales » : notifications système de l'appareil, fonctionnant application fermée (Android/desktop ; iOS ≥ 16.4 si la PWA est installée). Une enveloppe **Capacitor** (notifications locales natives) est l'évolution prévue si nécessaire.
+
+## 4. Sécurité, données personnelles, conformité
+
+### DEC-040 — Mineurs — Proposée (CTO)
+Comptes créés par l'école : l'école est responsable du recueil du consentement parental (attestation lors de la création/import, horodatée). Inscription autonome : date de naissance demandée ; si mineur (< 19 ans, majorité civile algérienne — **à confirmer par un juriste**), case de consentement du représentant légal obligatoire + e-mail du représentant (optionnel au MVP). Aucune fonctionnalité sociale (§3.2).
+
+### DEC-041 — Données envoyées aux fournisseurs IA/TTS — Proposée (CTO)
+Uniquement : texte de l'activité, langue, niveau, notions cibles, identifiant pseudonyme. Jamais : e-mail, nom, école, âge précis. Choix d'un fournisseur avec engagement de non-entraînement et rétention minimale.
+
+### DEC-042 — Conservation — Proposée (CTO)
+Messages bruts de conversation : 12 mois puis suppression automatique (erreurs/notions extraites conservées). L'élève peut supprimer ses conversations et demander la suppression de son compte. Journaux d'audit : 12 mois. Fichiers des cours : tant que le cours existe.
+
+### DEC-043 — Transferts hors d'Algérie — À confirmer (PO + juriste)
+La loi 18-07 encadre les transferts de données personnelles à l'étranger (hébergement, fournisseurs IA/TTS/e-mail). L'application est **portable** (Docker) et peut être hébergée en Algérie ou à l'étranger. Décision d'hébergement de production et de fournisseurs = Phase 15, après avis juridique. **Ne bloque pas le développement.**
+
+## 5. Interface
+
+### DEC-050 — Langue de l'interface — Proposée (CTO)
+Français au lancement ; i18n prête (i18next, clés) ; CSS en **propriétés logiques** pour permettre l'arabe RTL sans refonte (traduction arabe recommandée juste après le MVP).
+
+### DEC-051 — Nom et identité — Proposée (CTO)
+Nom de travail « Lingua AI » (à confirmer). Pas de charte existante : création d'une identité propre (voir `docs/DESIGN_SYSTEM.md`). Thèmes clair et sombre. Responsive mobile-first pour l'élève ; desktop-first (responsive) pour professeur/admin/super-admin. WCAG 2.2 AA.
+
+### DEC-053 — Suppression de compte — Proposée (CTO)
+Sur demande de l'utilisateur (ou de l'admin pour un compte créé par l'école et jamais activé) : anonymisation immédiate de l'identité, purge des conversations/P2 et des abonnements push ; résultats P1 conservés sous identifiant anonymisé. Journalisé.
+
+### DEC-054 — École suspendue — Proposée (CTO)
+Super-Admin suspend une école : son personnel (admin, professeurs) ne peut plus se connecter (message explicite) ; ses élèves conservent leur espace personnel (P2, SRS, autres écoles) mais perdent l'accès aux cours de cette école. Réactivation réversible. Archivage = suspension définitive.
+
+### DEC-055 — Limites opérationnelles par défaut — Proposée (CTO)
+Codes d'invitation : expiration ≤ 90 jours, 1–500 utilisations. CSV : ≤ 2 Mo, ≤ 2 000 lignes, UTF-8 (BOM toléré), séparateur `,` ou `;`. Mot de passe : ≥ 10 caractères + vérification contre une liste de mots de passe compromis courants. Lien de vérification e-mail : 24 h. Un rappel de révision par jour maximum. PDF : ≤ 20 Mo, ≤ 100 pages. Un cours n'est modifiable que par son auteur (et par l'admin d'école pour les cours de portée `school`) — pas de co-auteurs au MVP.
+
+### DEC-056 — Évaluations en ligne uniquement — Proposée (CTO)
+Hors-ligne (§34 « certains exercices ») = flashcards, vocabulaire, révisions et **exercices d'entraînement** à correction déterministe. Les **évaluations de leçon** (seuil 70 %) exigent une connexion : leurs clés de réponse ne quittent jamais le serveur (sinon lisibles sur l'appareil). Toute réponse hors-ligne est **recorrigée par le serveur** à la synchronisation.
+
+### DEC-052 — Exigence de l'élève sans e-mail — À confirmer
+Le CDC impose la vérification des e-mails à l'import (§25). Au MVP l'e-mail est **obligatoire** pour tout compte. Si des écoles ont des élèves sans e-mail, une évolution (identifiant + mot de passe remis par l'école) sera à valider.

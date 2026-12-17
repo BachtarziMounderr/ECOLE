@@ -7,14 +7,19 @@ from fastapi import FastAPI
 
 from app.core.config import get_settings
 from app.core.db import dispose_engine
+from app.core.errors import install_error_handlers
 from app.core.health import router as health_router
 from app.core.logging import configure_logging
+from app.core.middleware import CsrfMiddleware, RequestIdMiddleware
+from app.core.redis import close_redis
+from app.modules.identity.router import auth_router, me_router
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
     await dispose_engine()
+    await close_redis()
 
 
 def create_app() -> FastAPI:
@@ -28,7 +33,12 @@ def create_app() -> FastAPI:
         redoc_url=None,
         openapi_url=None if settings.is_production else "/api/openapi.json",
     )
+    install_error_handlers(app)
+    app.add_middleware(CsrfMiddleware)
+    app.add_middleware(RequestIdMiddleware)  # outermost: runs first
     app.include_router(health_router, prefix="/api")
+    for router in (auth_router, me_router):
+        app.include_router(router, prefix="/api/v1")
     return app
 
 

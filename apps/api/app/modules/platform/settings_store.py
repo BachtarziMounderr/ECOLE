@@ -1,0 +1,37 @@
+"""Typed access to platform_settings (thresholds and windows are never hard-coded)."""
+
+from dataclasses import dataclass
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.modules.platform.models import PlatformSetting
+
+
+@dataclass(frozen=True)
+class PedagogySettings:
+    lesson_pass_threshold: float = 70
+    level_up_threshold: float = 90
+    level_down_threshold: float = 50
+    level_window_lessons: int = 5
+    level_window_conversations: int = 3
+    bridge_lookback_days: int = 14
+    ai_daily_messages_per_user: int = 60
+    conversation_retention_months: int = 12
+
+
+async def load_raw_settings(session: AsyncSession) -> dict[str, Any]:
+    rows = await session.execute(select(PlatformSetting.key, PlatformSetting.value))
+    return {k: v for k, v in rows.all()}
+
+
+async def load_pedagogy_settings(session: AsyncSession) -> PedagogySettings:
+    raw = await load_raw_settings(session)
+    defaults = PedagogySettings()
+    values = {
+        field: type(getattr(defaults, field))(raw[field])
+        for field in PedagogySettings.__dataclass_fields__
+        if field in raw
+    }
+    return PedagogySettings(**values)

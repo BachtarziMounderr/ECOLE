@@ -520,7 +520,8 @@ async def change_password(
 
 async def mfa_setup(session: AsyncSession, user_id: uuid.UUID) -> tuple[str, str]:
     await _system(session)
-    user = await session.get(User, user_id)
+    # Row lock: concurrent verifications of one code are serialised (anti-replay).
+    user = await session.get(User, user_id, with_for_update=True)
     if user is None or user.role not in (UserRole.SUPER_ADMIN, UserRole.SCHOOL_ADMIN):
         raise AppError(403, "permission_denied")
     if user.mfa_enabled_at is not None:
@@ -564,7 +565,8 @@ async def _mfa_failure(session: AsyncSession, user: User) -> AppError:
 
 async def mfa_enable(session: AsyncSession, user_id: uuid.UUID, code: str) -> list[str]:
     await _system(session)
-    user = await session.get(User, user_id)
+    # Row lock: concurrent verifications of one code are serialised (anti-replay).
+    user = await session.get(User, user_id, with_for_update=True)
     if user is None or user.mfa_enabled_at is not None:
         raise AppError(422, "invalid_totp", "Code de vérification invalide.")
     if not _totp_ok(user, code):
@@ -584,7 +586,8 @@ async def mfa_verify(
     session: AsyncSession, user_id: uuid.UUID, totp: str | None, recovery_code: str | None
 ) -> User:
     await _system(session)
-    user = await session.get(User, user_id)
+    # Row lock: concurrent verifications of one code are serialised (anti-replay).
+    user = await session.get(User, user_id, with_for_update=True)
     if user is None or user.mfa_enabled_at is None:
         raise AppError(401, "unauthenticated")
     if user.locked_until and user.locked_until > utcnow():
@@ -612,7 +615,8 @@ async def mfa_verify(
 
 async def mfa_disable(session: AsyncSession, user_id: uuid.UUID, password: str, code: str) -> None:
     await _system(session)
-    user = await session.get(User, user_id)
+    # Row lock: concurrent verifications of one code are serialised (anti-replay).
+    user = await session.get(User, user_id, with_for_update=True)
     if user is None or user.role != UserRole.SCHOOL_ADMIN:
         raise AppError(403, "permission_denied", "La double authentification est obligatoire.")
     if not verify_password(user.password_hash, password) or not _totp_ok(user, code):

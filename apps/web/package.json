@@ -14,16 +14,26 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/readex-pro": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@hookform/resolvers": "^7.0.21",
+    "@lingua/api-client": "workspace:*",
     "@tanstack/react-query": "5.108.8",
     "@tanstack/react-router": "1.171.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "i18next": "27.2.13",
     "lucide-react": "^1.93.0",
+    "openapi-fetch": "0.17.0",
+    "radix-ui": "1.9.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-hook-form": "7.93.0",
     "react-i18next": "18.0.3",
-    "tailwind-merge": "^3.7.3"
+    "sonner": "2.0.8",
+    "tailwind-merge": "^3.7.3",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -42,6 +52,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
     "jsdom": "^31.3.0",
+    "openapi-typescript": "7.13.0",
     "tailwindcss": "4.3.5",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0",

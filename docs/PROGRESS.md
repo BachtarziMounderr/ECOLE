@@ -4,15 +4,17 @@
 > Statuts : Non commencé · En cours · Implémenté · Testé · Validé · Bloqué.
 
 ## Phase courante
-**Phase 0 — Analyse et conception** : En cours (documentation rédigée, en attente de validation PO).
+**Phase 2 — Base de données, multi-tenant, authentification, RBAC, SRS** : En cours.
 
 | Phase | Statut | Notes |
 |---|---|---|
-| 0 | En cours | Analyse CDC (23 p., 45 §) ; réponses PO du 2026-12-17 intégrées (DEC-001→008) ; docs de conception rédigés |
-| 1–15 | Non commencé | |
+| 0 | Validé | Docs validés par le PO le 2026-12-17 |
+| 1 | Testé | Monorepo, compose (Postgres 17 + rôles owner/app, Redis, SeaweedFS S3, Mailpit, API, worker, Caddy), squelettes API/SPA, CI écrite (non exécutée : pas de remote) |
+| 2–15 | Non commencé | |
 
 ## Progression MVP
 Exigences MVP validées : 0 / 293 (275 Must + 18 Should ; 13 Futur hors MVP) — **0 %**.
 
 ## Journal
+- **2026-12-17** — Phase 1 terminée. Tests exécutés : API pytest 1/1 ; ruff + mypy strict OK ; web vitest 2/2, eslint + tsc OK, build OK ; Playwright 6/6 (desktop + mobile, smoke + axe WCAG + /api/ready) sur la pile Docker complète. Écarts : SeaweedFS au lieu de MinIO, TS 6.0, redis-py 5, ports 8088/55432 (DEC-057). CI GitHub Actions non exécutée (aucun remote configuré).
 - **2026-12-17** — Phase 0 : lecture intégrale du CDC (extraction pdftotext, 23 pages lisibles) ; dépôt vide (branche `master` sans commit, PDF non suivi, dossier `.qodo` vide). Questions posées ; réponses PO reçues ; décisions consignées dans `docs/DECISIONS.md` ; documentation de conception produite.

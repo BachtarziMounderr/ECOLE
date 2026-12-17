@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/api } }
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: lingua
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      ENVIRONMENT: test
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Create database roles
+        run: |
+          POSTGRES_USER=postgres POSTGRES_DB=lingua DB_OWNER_USER=lingua_owner DB_OWNER_PASSWORD=lingua_owner \
+          DB_APP_USER=lingua_app DB_APP_PASSWORD=lingua_app \
+          sh -c 'sed "s/psql /psql -h localhost /g" ../../infra/postgres/init.sh | sh'
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy app
+      - run: uv run pytest --cov=app --cov-report=term-missing
+        env:
+          DATABASE_URL: postgresql+asyncpg://lingua_app:lingua_app@localhost:5432/lingua_test
+          MIGRATION_DATABASE_URL: postgresql+asyncpg://lingua_owner:lingua_owner@localhost:5432/lingua_test
+          REDIS_URL: redis://localhost:6379/0
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint:web
+      - run: pnpm typecheck:web
+      - run: pnpm test:web
+      - run: pnpm build:web
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [api, web]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - name: Prepare env
+        run: |
+          cp .env.example .env
+          sed -i 's/change-me-[a-z-]*/ci-secret-value/g' .env
+      - run: docker compose --profile app up -d --build --wait
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @lingua/web exec playwright install --with-deps chromium
+      - run: pnpm e2e
+        env: { CI: "true", E2E_BASE_URL: "http://localhost:8088" }
+      - if: failure()
+        run: docker compose --profile app logs --tail 200

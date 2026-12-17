@@ -27,14 +27,18 @@ Read this file → `docs/PROGRESS.md` → latest `docs/DECISIONS.md` entries →
 
 ## Stack (DEC-031)
 API: Python 3.12+, FastAPI, SQLAlchemy 2 async, Alembic, Pydantic v2, arq/Redis, Argon2id, uv, Ruff, mypy strict, Pytest.
-Web: React + TS + Vite SPA/PWA, TanStack Router/Query, Tailwind, shadcn/ui, Zod, Dexie, Workbox, i18next, Vitest, Playwright.
-Infra: PostgreSQL 16+, Redis, MinIO, Mailpit, Caddy, Docker Compose, GitHub Actions.
+Web: React 19 + TS 6.0 (not 7: typescript-eslint) + Vite 8 SPA/PWA, TanStack Router/Query, Tailwind, shadcn/ui, Zod, Dexie, Workbox, i18next, Vitest, Playwright.
+Infra: PostgreSQL 17, Redis 7, SeaweedFS (S3), Mailpit, Caddy, Docker Compose, GitHub Actions.
 
 ## Layout
 `apps/api` (core/, domain/, integrations/, modules/<domain>/{models,schemas,repository,service,router,policies}.py, prompts/, workers/, migrations/, seeds/, tests/) · `apps/web/src` (routes/{student,teacher,admin,superadmin,auth}, features/, components/ui/, lib/) · `packages/api-client` (generated) · `infra/` · `docs/`.
 
 ## Commands
-_To be filled in Phase 1 (compose up, migrations, seeds, tests, lint, typecheck, e2e)._
+Host ports: web 8088, Postgres 55432 (8080/5432 are used by the PO's local Apache/Postgres — never stop them).
+- Infra only: `docker compose up -d` · full stack: `docker compose --profile app up -d --build` → http://localhost:8088 (Mailpit UI :8025, S3 :8333)
+- API (in `apps/api`): `uv run pytest` · `uv run ruff check . && uv run ruff format --check .` · `uv run mypy app` · migrations `uv run alembic upgrade head`
+- Web (root): `pnpm lint:web` · `pnpm typecheck:web` · `pnpm test:web` · `pnpm build:web` · `pnpm e2e` (needs full stack)
+- Local `.env` is generated from `.env.example` with random secrets; never commit it.
 
 ## Docs map
 PRODUCT_SPEC · USER_FLOWS · ARCHITECTURE · DATABASE_SCHEMA · RBAC_MATRIX · API_SPEC · AI_ARCHITECTURE · SRS_ALGORITHM · OFFLINE_SYNC · SECURITY · DESIGN_SYSTEM · TEST_PLAN · ROADMAP · PROGRESS · DECISIONS · KNOWN_ISSUES (all in `docs/`).

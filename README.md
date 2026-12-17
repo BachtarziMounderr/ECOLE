@@ -2,7 +2,7 @@
 
 Plateforme intelligente d'apprentissage des langues pour les **écoles de langues** et les **apprenants autonomes** : apprendre, pratiquer, mémoriser et **réutiliser au bon moment**, grâce à la répétition espacée et à un partenaire de conversation IA adapté au niveau CECRL.
 
-> **Statut : Phase 0 — conception.** Aucun code applicatif n'est encore écrit. Voir [`docs/PROGRESS.md`](docs/PROGRESS.md).
+> **Statut :** voir [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ## Concepts clés
 - **Parcours 1 — École** : cours, exercices, évaluations (seuil de validation 70 %), renforcement ciblé, suivi par le professeur.
@@ -18,7 +18,17 @@ Plateforme intelligente d'apprentissage des langues pour les **écoles de langue
 FastAPI · PostgreSQL (RLS) · Redis · React/Vite PWA · Tailwind/shadcn · Docker Compose. Détails : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Démarrage local
-_Disponible à partir de la Phase 1_ (prérequis prévus : Docker Desktop, Node LTS + pnpm, Python 3.12+ + uv).
+Prérequis : Docker Desktop, Node 22 + pnpm 11, Python 3.13 + uv.
+
+```bash
+cp .env.example .env          # puis remplacer chaque valeur change-me-*
+docker compose --profile app up -d --build
+# Application : http://localhost:8088   ·   E-mails de dev (Mailpit) : http://localhost:8025
+```
+
+Développement avec rechargement à chaud : `docker compose up -d` (infrastructure seule), puis `uv run uvicorn app.main:app --reload` dans `apps/api` et `pnpm dev:web` (Vite sur :5173, proxy `/api`).
+
+Tests : `cd apps/api && uv run pytest` · `pnpm test:web` · `pnpm e2e` (pile complète démarrée).
 
 ## Documentation
 | Document | Contenu |

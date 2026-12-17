@@ -1,0 +1,14 @@
+{
+  "name": "lingua",
+  "private": true,
+  "packageManager": "pnpm@11.19.0",
+  "scripts": {
+    "dev:web": "pnpm --filter @lingua/web dev",
+    "build:web": "pnpm --filter @lingua/web build",
+    "lint:web": "pnpm --filter @lingua/web lint",
+    "typecheck:web": "pnpm --filter @lingua/web typecheck",
+    "test:web": "pnpm --filter @lingua/web test",
+    "e2e": "pnpm --filter @lingua/web e2e",
+    "gen:api": "pnpm --filter @lingua/api-client generate"
+  }
+}

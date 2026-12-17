@@ -24,7 +24,7 @@ flowchart LR
     Worker["Worker arq\n(e-mails, CSV, IA génération,\nextraction PDF, push, purges)"]
     PG[("PostgreSQL\n+ RLS")]
     Redis[("Redis\nfile de jobs, rate limit, cache")]
-    S3[("Stockage objet S3\n(MinIO en local)\nPDF, audio TTS, CSV")]
+    S3[("Stockage objet S3\n(SeaweedFS en local, DEC-057)\nPDF, audio TTS, CSV")]
   end
   LLM["Fournisseur LLM\n(+ secours)"]
   TTS["Fournisseur TTS"]

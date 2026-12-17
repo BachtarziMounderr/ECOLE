@@ -446,20 +446,20 @@ Chemins de tests : `api/…` = `apps/api/tests/…` ; `web/…` = `apps/web/src/
 
 | ID | Source | Description | Rôle(s) | Priorité | Dépendances | Critères d'acceptation | Statut | Fichiers | Tests |
 |---|---|---|---|---|---|---|---|---|---|
-| REQ-NFR-001 | Mission §3 | Exécutable localement (Docker Compose, une commande) | Dev | MVP-Must | — | `make up` (ou équivalent) démarre l'ensemble ; README à jour | Non commencé | — | CI : job compose-smoke |
+| REQ-NFR-001 | Mission §3 | Exécutable localement (Docker Compose, une commande) | Dev | MVP-Must | — | `make up` (ou équivalent) démarre l'ensemble ; README à jour | Testé | docker-compose.yml, infra/, .env.example, README.md | apps/web/e2e/smoke.spec.ts (6/6 OK en local) |
 | REQ-NFR-002 | Mission §3, §19 | Préparé pour la production : images, migrations, procédure de déploiement, sauvegardes | DevOps | MVP-Must | — | `docs/DEPLOYMENT` (dans le README ou ARCHITECTURE) testé sur un environnement de préproduction local | Non commencé | — | recette |
 | REQ-NFR-003 | Mission §15 | Tests unitaires, d'intégration, API, frontend, E2E, autorisation, multi-tenant, sync, SRS, IA, régression, accessibilité | QA | MVP-Must | — | CI verte ; couverture `domain/` ≥ 90 % | Non commencé | — | .github/workflows/ci.yml |
 | REQ-NFR-004 | Mission §15 | Données de démo : au moins 2 écoles, des administrateurs, plusieurs professeurs, des classes et des élèves | Dev, QA | MVP-Must | — | Seeds idempotents ; comptes de démo documentés | Non commencé | — | api/seeds/test_seed_integrity.py |
 | REQ-NFR-005 | DEC-050 | i18n (français au lancement), CSS en propriétés logiques prêtes pour le RTL | Tous | MVP-Must | — | Aucun texte en dur dans les composants (lint i18n) | Non commencé | — | web/i18n/no-hardcoded-strings lint |
 | REQ-NFR-006 | Implicite | Performance : API p95 < 300 ms hors IA ; premier affichage élève < 2,5 s en 4G | Tous | MVP-Should | — | Mesures Lighthouse et k6 léger documentées | Non commencé | — | perf/ |
-| REQ-NFR-007 | ARCHITECTURE §7 | Observabilité : logs JSON structurés, `/api/health`, `/api/ready` | DevOps | MVP-Must | — | Endpoints testés | Non commencé | — | api/test_health.py |
-| REQ-NFR-008 | Mission §6 | CI (lint, types, tests, build, E2E) | DevOps | MVP-Must | — | Workflow GitHub Actions présent et vert | Non commencé | — | .github/workflows/ci.yml |
+| REQ-NFR-007 | ARCHITECTURE §7 | Observabilité : logs JSON structurés, `/api/health`, `/api/ready` | DevOps | MVP-Must | — | Endpoints testés | Testé | apps/api/app/core/health.py, apps/api/app/core/logging.py | apps/api/tests/unit/test_health.py, e2e smoke /api/ready |
+| REQ-NFR-008 | Mission §6 | CI (lint, types, tests, build, E2E) | DevOps | MVP-Must | — | Workflow GitHub Actions présent et vert | Implémenté | .github/workflows/ci.yml | Non exécuté : dépôt sans remote GitHub |
 | REQ-NFR-009 | Mission §6, §19 | Documentation complète et tenue à jour (docs/*) | Tous | MVP-Must | — | Revue finale section par section du CDC | Non commencé | — | revue documentaire |
 | REQ-NFR-010 | ARCHITECTURE §8 | Capacité cible : ~50 écoles / 10 000 élèves actifs | Système | MVP-Should | — | API sans état, index présents, test de charge léger | Non commencé | — | perf/ |
 | REQ-NFR-011 | Mission §15 | Aucun appel IA payant dans les tests automatisés standards | QA | MVP-Must | REQ-AI-004 | La CI échoue si une clé de fournisseur réelle est configurée en mode test | Non commencé | — | api/conftest.py guard |
-| REQ-NFR-012 | Mission §16 | Code typé, lint strict (mypy strict, `tsc` strict, Ruff, ESLint) | Dev | MVP-Must | — | CI bloquante | Non commencé | — | .github/workflows/ci.yml |
+| REQ-NFR-012 | Mission §16 | Code typé, lint strict (mypy strict, `tsc` strict, Ruff, ESLint) | Dev | MVP-Must | — | CI bloquante | Implémenté | apps/api/pyproject.toml, apps/web/eslint.config.js, apps/web/tsconfig.app.json | ruff/mypy/eslint/tsc OK en local |
 | REQ-NFR-013 | §24, DEC-033 | Service d'envoi d'e-mails abstrait (Mailpit en dev, fournisseur en production) avec gabarits FR | Système | MVP-Must | — | Interface `EmailSender` ; e-mails capturés dans les tests | Non commencé | — | api/integrations/test_email.py |
-| REQ-NFR-014 | ARCHITECTURE | Stockage objet abstrait (MinIO en local, S3-compatible en production) | Système | MVP-Must | — | Interface `ObjectStorage` ; URL signées | Non commencé | — | api/integrations/test_storage.py |
+| REQ-NFR-014 | ARCHITECTURE | Stockage objet abstrait (SeaweedFS en local, S3-compatible en production) | Système | MVP-Must | — | Interface `ObjectStorage` ; URL signées | Non commencé | — | api/integrations/test_storage.py |
 
 ---
 

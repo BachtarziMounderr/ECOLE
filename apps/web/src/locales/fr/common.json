@@ -1,0 +1,4 @@
+{
+  "app": { "name": "Lingua AI", "tagline": "Apprendre, pratiquer, mémoriser — et réutiliser au bon moment." },
+  "status": { "checking": "Vérification du service…", "ok": "Service disponible", "down": "Service indisponible" }
+}

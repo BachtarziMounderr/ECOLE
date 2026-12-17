@@ -102,7 +102,7 @@ Base PostgreSQL unique, `school_id` sur toutes les données d'école ; filtrage 
 ### DEC-031 — Stack — Proposée (CTO)
 - **Backend** : Python 3.12+, FastAPI, SQLAlchemy 2 (async, asyncpg), Alembic, Pydantic v2, arq (jobs Redis), Argon2id (argon2-cffi), uv, Ruff, mypy strict, Pytest.
 - **Frontend** : **React + TypeScript + Vite (SPA PWA)**, TanStack Router + TanStack Query, Tailwind CSS, shadcn/ui (Radix), react-hook-form + Zod, vite-plugin-pwa (Workbox), Dexie (IndexedDB), i18next, Recharts ; Vitest, Testing Library, Playwright, axe-core ; pnpm, ESLint.
-- **Infra** : PostgreSQL 16+, Redis 7+, stockage objet S3-compatible (MinIO en local), Mailpit (e-mails en dev), Caddy (reverse proxy, même origine `/` + `/api`), Docker Compose, GitHub Actions.
+- **Infra** : PostgreSQL 17, Redis 7, stockage objet S3-compatible (SeaweedFS en local, DEC-057), Mailpit (e-mails en dev), Caddy (reverse proxy, même origine `/` + `/api`), Docker Compose, GitHub Actions.
 - **Écart assumé vs stack indicative** : **Vite SPA au lieu de Next.js**. Raison : application 100 % authentifiée et *offline-first* — aucun besoin de SSR/SEO ; une SPA statique simplifie fortement le service worker, le hors-ligne, l'auth par cookies même origine et l'hébergement (fichiers statiques). Next.js n'apporterait que de la complexité (serveur Node, hydratation, double couche d'auth). Réversible : la page vitrine éventuelle peut être faite à part.
 - Versions : dernières versions stables vérifiées dans la documentation officielle à l'initialisation (Phase 1) et figées par lockfiles.
 
@@ -165,6 +165,13 @@ Codes d'invitation : expiration ≤ 90 jours, 1–500 utilisations. CSV : ≤ 2 
 
 ### DEC-056 — Évaluations en ligne uniquement — Proposée (CTO)
 Hors-ligne (§34 « certains exercices ») = flashcards, vocabulaire, révisions et **exercices d'entraînement** à correction déterministe. Les **évaluations de leçon** (seuil 70 %) exigent une connexion : leurs clés de réponse ne quittent jamais le serveur (sinon lisibles sur l'appareil). Toute réponse hors-ligne est **recorrigée par le serveur** à la synchronisation.
+
+### DEC-057 — Ajustements d'outillage Phase 1 — Proposée (CTO) — 2026-12-17
+- **SeaweedFS** (Apache 2.0) remplace MinIO comme stockage S3 local : les images communautaires MinIO ne sont plus publiées (échec de `docker pull`). Le code n'utilise que l'API S3 → tout service S3 compatible en production.
+- **TypeScript 6.0** (et non 7.0) : typescript-eslint 8.x exige TS < 6.1.
+- **redis-py 5.x** : arq 0.28 l'exige (< 6).
+- **Ports hôte** : web 8088 et Postgres 55432, car 8080 (Apache) et 5432 (PostgreSQL) sont occupés sur le poste du PO. Configurables (`WEB_HOST_PORT`, `POSTGRES_HOST_PORT`).
+- PostgreSQL 17 et Redis 7.
 
 ### DEC-052 — Exigence de l'élève sans e-mail — À confirmer
 Le CDC impose la vérification des e-mails à l'import (§25). Au MVP l'e-mail est **obligatoire** pour tout compte. Si des écoles ont des élèves sans e-mail, une évolution (identifiant + mot de passe remis par l'école) sera à valider.

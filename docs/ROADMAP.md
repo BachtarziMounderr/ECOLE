@@ -13,7 +13,7 @@
 | Phase | Contenu | Résultat vérifiable | Dépendances externes |
 |---|---|---|---|
 | **0** | Analyse, questions, conception, documentation | Docs validées par le PO | — |
-| **1** | Monorepo, Docker Compose (Postgres, Redis, MinIO, Mailpit, Caddy), squelettes API/SPA, lint/typecheck/tests, CI GitHub Actions, `.env.example`, health checks | `docker compose up` → SPA + `/api/health` OK ; CI verte | — |
+| **1** | Monorepo, Docker Compose (Postgres, Redis, SeaweedFS S3, Mailpit, Caddy), squelettes API/SPA, lint/typecheck/tests, CI GitHub Actions, `.env.example`, health checks | `docker compose up` → SPA + `/api/health` OK ; CI verte | — |
 | **2** | Schéma de base (identité, écoles, org), RLS, auth complète (login, refresh rotatif, logout, première connexion/mot de passe temporaire, reset, vérification e-mail, TOTP super-admin), RBAC + permissions, audit, rate limiting, paramètres globaux ; **module SRS pur (TDD)** | Tests auth/RBAC/tenancy/SRS verts ; tentative IDOR inter-écoles = 404 | — |
 | **3** | Design system (tokens, thèmes clair/sombre, composants), shells de navigation des 4 espaces, écrans d'auth, i18n FR, client API généré | Parcours de connexion E2E + audit axe sans violation critique | — |
 | **4** | Super-Admin : écoles, espaces, administrateurs, langues, niveaux, paramètres, tableau de bord global, bibliothèque globale (squelette éditeur) | E2E : créer école + admin → l'admin se connecte | E-mail (Mailpit en local) |

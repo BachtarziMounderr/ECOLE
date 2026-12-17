@@ -5,7 +5,8 @@
 
 Two schools, their staff, classes in English and German, students (one shared by both schools),
 and autonomous learners. All demo accounts share DEMO_PASSWORD (documented in README).
-The super-admin has no MFA yet: the first login walks through the mandatory TOTP setup.
+The super-admin `superadmin` has no MFA yet (first login walks through the mandatory TOTP
+setup); `ops` is a super-admin with TOTP already enrolled on DEMO_TOTP_SECRET.
 """
 
 import argparse
@@ -20,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from app.core.clock import utcnow
 from app.core.config import get_settings
 from app.core.ids import uuid7
+from app.core.security import crypto
 from app.core.security.passwords import hash_password
 from app.modules import models_registry  # noqa: F401  (registers every mapper)
 from app.modules.identity.models import User, UserRole, UserStatus
@@ -38,6 +40,8 @@ from app.modules.schools.models import School, SchoolLanguage
 
 DEMO_PASSWORD = "Lingua-Demo-2026"  # noqa: S105 — public demo credential, refused in production
 DOMAIN = "demo.example.com"
+# TOTP secret of the pre-enrolled demo super-admin `ops` (dev/E2E only, documented in README).
+DEMO_TOTP_SECRET = "LINGUADEMOTOTPSECRETQ2W3E4R5T6Y7"  # noqa: S105
 REFERENCE_TABLES = {"languages", "cefr_levels", "platform_settings", "alembic_version"}
 
 
@@ -88,6 +92,7 @@ async def seed(session: AsyncSession) -> Seeded:
 
     people = [
         ("superadmin", UserRole.SUPER_ADMIN, "Nadia", "Benali", None, None),
+        ("ops", UserRole.SUPER_ADMIN, "Omar", "Saidi", None, None),  # TOTP already enrolled
         ("admin.horizon", UserRole.SCHOOL_ADMIN, "Karim", "Haddad", horizon, None),
         ("admin.tassili", UserRole.SCHOOL_ADMIN, "Lydia", "Meziane", tassili, None),
         ("prof.anglais", UserRole.TEACHER, "Samir", "Ouali", horizon, None),
@@ -102,6 +107,9 @@ async def seed(session: AsyncSession) -> Seeded:
     ]
     for key, role, first, last, school, year in people:
         out.users[key] = _user(key, role, first, last, school, year)
+    ops = out.users["ops"]
+    ops.mfa_totp_secret_enc = crypto.encrypt(DEMO_TOTP_SECRET)
+    ops.mfa_enabled_at = utcnow()
     session.add_all(out.users.values())
     await session.flush()
     u = out.users

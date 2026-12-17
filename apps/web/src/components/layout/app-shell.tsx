@@ -49,7 +49,8 @@ function NavEntry({ item, compact }: { item: NavItem; compact?: boolean }) {
     <li className={compact ? 'flex flex-1' : undefined}>
       <Link
         to={item.to}
-        activeOptions={{ exact: true }}
+        // The space's home is active only on itself; other entries also cover their sub-pages.
+        activeOptions={{ exact: item.to.split('/').length <= 2 }}
         className={cn(
           base,
           'text-fg hover:bg-sunken',

@@ -37,3 +37,15 @@ export function Badge({ children, className }: { children: ReactNode; className?
     </span>
   )
 }
+
+const STATUS_STYLES: Record<string, string> = {
+  active: 'border-success/50 bg-success/10',
+  pending_activation: 'border-info/50 bg-info/10',
+  suspended: 'border-danger/50 bg-danger/10',
+  archived: 'border-line-strong bg-sunken',
+}
+
+/** Status label always spelled out (never colour alone). */
+export function StatusBadge({ status, label }: { status: string; label: string }) {
+  return <Badge className={STATUS_STYLES[status]}>{label}</Badge>
+}

@@ -21,7 +21,7 @@ function Root() {
         {t('app.skipToContent')}
       </a>
       <Outlet />
-      <Toaster position="top-center" richColors closeButton />
+      <Toaster position="top-center" closeButton />
     </>
   )
 }

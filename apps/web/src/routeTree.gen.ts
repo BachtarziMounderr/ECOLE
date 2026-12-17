@@ -23,8 +23,13 @@ import { Route as TeachRouteImport } from './routes/teach'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as PlatformIndexRouteImport } from './routes/platform/index'
+import { Route as PlatformAuditRouteImport } from './routes/platform/audit'
+import { Route as PlatformLanguagesRouteImport } from './routes/platform/languages'
+import { Route as PlatformSettingsRouteImport } from './routes/platform/settings'
 import { Route as SchoolIndexRouteImport } from './routes/school/index'
 import { Route as TeachIndexRouteImport } from './routes/teach/index'
+import { Route as PlatformSchoolsIndexRouteImport } from './routes/platform/schools/index'
+import { Route as PlatformSchoolsSchoolIdRouteImport } from './routes/platform/schools/$schoolId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -96,6 +101,21 @@ const PlatformIndexRoute = PlatformIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PlatformRoute,
 } as any)
+const PlatformAuditRoute = PlatformAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => PlatformRoute,
+} as any)
+const PlatformLanguagesRoute = PlatformLanguagesRouteImport.update({
+  id: '/languages',
+  path: '/languages',
+  getParentRoute: () => PlatformRoute,
+} as any)
+const PlatformSettingsRoute = PlatformSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => PlatformRoute,
+} as any)
 const SchoolIndexRoute = SchoolIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -105,6 +125,16 @@ const TeachIndexRoute = TeachIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => TeachRoute,
+} as any)
+const PlatformSchoolsIndexRoute = PlatformSchoolsIndexRouteImport.update({
+  id: '/schools/',
+  path: '/schools/',
+  getParentRoute: () => PlatformRoute,
+} as any)
+const PlatformSchoolsSchoolIdRoute = PlatformSchoolsSchoolIdRouteImport.update({
+  id: '/schools/$schoolId',
+  path: '/schools/$schoolId',
+  getParentRoute: () => PlatformRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -120,10 +150,15 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/teach': typeof TeachRouteWithChildren
   '/verify-email': typeof VerifyEmailRoute
+  '/platform/audit': typeof PlatformAuditRoute
+  '/platform/languages': typeof PlatformLanguagesRoute
+  '/platform/settings': typeof PlatformSettingsRoute
   '/app/': typeof AppIndexRoute
   '/platform/': typeof PlatformIndexRoute
   '/school/': typeof SchoolIndexRoute
   '/teach/': typeof TeachIndexRoute
+  '/platform/schools/$schoolId': typeof PlatformSchoolsSchoolIdRoute
+  '/platform/schools/': typeof PlatformSchoolsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -134,10 +169,15 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/platform/audit': typeof PlatformAuditRoute
+  '/platform/languages': typeof PlatformLanguagesRoute
+  '/platform/settings': typeof PlatformSettingsRoute
   '/app': typeof AppIndexRoute
   '/platform': typeof PlatformIndexRoute
   '/school': typeof SchoolIndexRoute
   '/teach': typeof TeachIndexRoute
+  '/platform/schools/$schoolId': typeof PlatformSchoolsSchoolIdRoute
+  '/platform/schools': typeof PlatformSchoolsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -153,10 +193,15 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/teach': typeof TeachRouteWithChildren
   '/verify-email': typeof VerifyEmailRoute
+  '/platform/audit': typeof PlatformAuditRoute
+  '/platform/languages': typeof PlatformLanguagesRoute
+  '/platform/settings': typeof PlatformSettingsRoute
   '/app/': typeof AppIndexRoute
   '/platform/': typeof PlatformIndexRoute
   '/school/': typeof SchoolIndexRoute
   '/teach/': typeof TeachIndexRoute
+  '/platform/schools/$schoolId': typeof PlatformSchoolsSchoolIdRoute
+  '/platform/schools/': typeof PlatformSchoolsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -173,10 +218,15 @@ export interface FileRouteTypes {
     | '/signup'
     | '/teach'
     | '/verify-email'
+    | '/platform/audit'
+    | '/platform/languages'
+    | '/platform/settings'
     | '/app/'
     | '/platform/'
     | '/school/'
     | '/teach/'
+    | '/platform/schools/$schoolId'
+    | '/platform/schools/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -187,10 +237,15 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/verify-email'
+    | '/platform/audit'
+    | '/platform/languages'
+    | '/platform/settings'
     | '/app'
     | '/platform'
     | '/school'
     | '/teach'
+    | '/platform/schools/$schoolId'
+    | '/platform/schools'
   id:
     | '__root__'
     | '/'
@@ -205,10 +260,15 @@ export interface FileRouteTypes {
     | '/signup'
     | '/teach'
     | '/verify-email'
+    | '/platform/audit'
+    | '/platform/languages'
+    | '/platform/settings'
     | '/app/'
     | '/platform/'
     | '/school/'
     | '/teach/'
+    | '/platform/schools/$schoolId'
+    | '/platform/schools/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -326,6 +386,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformIndexRouteImport
       parentRoute: typeof PlatformRoute
     }
+    '/platform/audit': {
+      id: '/platform/audit'
+      path: '/audit'
+      fullPath: '/platform/audit'
+      preLoaderRoute: typeof PlatformAuditRouteImport
+      parentRoute: typeof PlatformRoute
+    }
+    '/platform/languages': {
+      id: '/platform/languages'
+      path: '/languages'
+      fullPath: '/platform/languages'
+      preLoaderRoute: typeof PlatformLanguagesRouteImport
+      parentRoute: typeof PlatformRoute
+    }
+    '/platform/settings': {
+      id: '/platform/settings'
+      path: '/settings'
+      fullPath: '/platform/settings'
+      preLoaderRoute: typeof PlatformSettingsRouteImport
+      parentRoute: typeof PlatformRoute
+    }
     '/school/': {
       id: '/school/'
       path: '/'
@@ -339,6 +420,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/teach/'
       preLoaderRoute: typeof TeachIndexRouteImport
       parentRoute: typeof TeachRoute
+    }
+    '/platform/schools/': {
+      id: '/platform/schools/'
+      path: '/schools'
+      fullPath: '/platform/schools/'
+      preLoaderRoute: typeof PlatformSchoolsIndexRouteImport
+      parentRoute: typeof PlatformRoute
+    }
+    '/platform/schools/$schoolId': {
+      id: '/platform/schools/$schoolId'
+      path: '/schools/$schoolId'
+      fullPath: '/platform/schools/$schoolId'
+      preLoaderRoute: typeof PlatformSchoolsSchoolIdRouteImport
+      parentRoute: typeof PlatformRoute
     }
   }
 }
@@ -354,11 +449,21 @@ const AppRouteChildren: AppRouteChildren = {
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface PlatformRouteChildren {
+  PlatformAuditRoute: typeof PlatformAuditRoute
+  PlatformLanguagesRoute: typeof PlatformLanguagesRoute
+  PlatformSettingsRoute: typeof PlatformSettingsRoute
   PlatformIndexRoute: typeof PlatformIndexRoute
+  PlatformSchoolsSchoolIdRoute: typeof PlatformSchoolsSchoolIdRoute
+  PlatformSchoolsIndexRoute: typeof PlatformSchoolsIndexRoute
 }
 
 const PlatformRouteChildren: PlatformRouteChildren = {
+  PlatformAuditRoute: PlatformAuditRoute,
+  PlatformLanguagesRoute: PlatformLanguagesRoute,
+  PlatformSettingsRoute: PlatformSettingsRoute,
   PlatformIndexRoute: PlatformIndexRoute,
+  PlatformSchoolsSchoolIdRoute: PlatformSchoolsSchoolIdRoute,
+  PlatformSchoolsIndexRoute: PlatformSchoolsIndexRoute,
 }
 
 const PlatformRouteWithChildren = PlatformRoute._addFileChildren(

@@ -51,3 +51,17 @@ export async function lastMailTo(to: string): Promise<string> {
   }
   throw new Error(`no e-mail for ${to}`)
 }
+
+/** Pre-enrolled demo super-admin (apps/api/app/seeds/demo.py, dev only). */
+export const OPS_TOTP_SECRET = 'LINGUADEMOTOTPSECRETQ2W3E4R5T6Y7'
+
+/** Wait for a TOTP step that has not been used yet (the server refuses replays). */
+export async function freshTotp(secret: string, usedSteps: Set<number>): Promise<string> {
+  let step = Math.floor(Date.now() / 30_000)
+  while (usedSteps.has(step)) {
+    await new Promise((r) => setTimeout(r, 30_000 - (Date.now() % 30_000) + 200))
+    step = Math.floor(Date.now() / 30_000)
+  }
+  usedSteps.add(step)
+  return totp(secret)
+}

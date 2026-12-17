@@ -13,6 +13,7 @@ from app.core.logging import configure_logging
 from app.core.middleware import CsrfMiddleware, RequestIdMiddleware
 from app.core.redis import close_redis
 from app.modules.identity.router import auth_router, me_router
+from app.modules.platform.router import platform_router
 
 
 @asynccontextmanager
@@ -37,7 +38,7 @@ def create_app() -> FastAPI:
     app.add_middleware(CsrfMiddleware)
     app.add_middleware(RequestIdMiddleware)  # outermost: runs first
     app.include_router(health_router, prefix="/api")
-    for router in (auth_router, me_router):
+    for router in (auth_router, me_router, platform_router):
         app.include_router(router, prefix="/api/v1")
     return app
 

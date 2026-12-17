@@ -32,11 +32,12 @@ Développement avec rechargement à chaud : `docker compose up -d` (infrastructu
 ```bash
 cd apps/api && uv run python -m app.seeds.demo --reset   # refusé si ENVIRONMENT=production
 ```
-Deux écoles (École Horizon : anglais + allemand ; Institut Tassili : anglais), 12 comptes `<clé>@demo.example.com`, mot de passe commun **`Lingua-Demo-2026`** :
+Deux écoles (École Horizon : anglais + allemand ; Institut Tassili : anglais), 13 comptes `<clé>@demo.example.com`, mot de passe commun **`Lingua-Demo-2026`** :
 
 | Rôle | Comptes |
 |---|---|
 | Super-admin (TOTP à enrôler à la 1re connexion) | `superadmin` |
+| Super-admin (TOTP déjà enrôlé, secret de dev `LINGUADEMOTOTPSECRETQ2W3E4R5T6Y7` à saisir dans une app d'authentification) | `ops` |
 | Admins d'école | `admin.horizon`, `admin.tassili` |
 | Professeurs | `prof.anglais`, `prof.allemand` (Horizon), `prof.tassili` |
 | Élèves d'école | `amel`, `yanis` (Horizon), `rania` (Tassili), `ines` (**les deux écoles**) |

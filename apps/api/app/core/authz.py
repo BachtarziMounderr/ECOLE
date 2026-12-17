@@ -137,7 +137,7 @@ async def load_principal(
 
 
 async def get_principal(
-    request: Request, session: Annotated[AsyncSession, Depends(get_db)]
+    request: Request, session: Annotated[AsyncSession, Depends(get_db, scope="function")]
 ) -> Principal:
     token = request.cookies.get(ACCESS_COOKIE)
     if not token:
@@ -162,7 +162,9 @@ async def get_principal(
 
 
 CurrentPrincipal = Annotated[Principal, Depends(get_principal)]
-DbSession = Annotated[AsyncSession, Depends(get_db)]
+# scope="function": commit/rollback BEFORE the response is sent (never report success for a
+# write that has not been committed; no race between a response and the next request).
+DbSession = Annotated[AsyncSession, Depends(get_db, scope="function")]
 
 
 def require_roles(*roles: UserRole) -> Callable[[Principal], Awaitable[Principal]]:

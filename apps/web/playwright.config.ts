@@ -14,6 +14,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile-chromium', use: { ...devices['Pixel 7'] } },
+    // Staff spaces are desktop-first: their E2E run on desktop only.
+    { name: 'mobile-chromium', use: { ...devices['Pixel 7'] }, testIgnore: /platform\.spec\.ts/ },
   ],
 })

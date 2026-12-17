@@ -55,9 +55,12 @@ async def test_account_locks_after_five_failures(
     student = await make_user(owner_db, UserRole.STUDENT)
     for _ in range(5):
         assert (await login(client, student.email, "Bad-Password-123"))["status"] == 401
-    locked = await login(client, student.email)  # even the right password
-    assert locked["status"] == 423
-    assert locked["json"]["code"] == "account_locked"
+    # Even the right password gets the generic 401 while locked: no password oracle.
+    locked = await login(client, student.email)
+    assert locked["status"] == 401
+    assert locked["json"]["code"] == "invalid_credentials"
+    fresh = await owner_db.get(User, student.id, populate_existing=True)
+    assert fresh is not None and fresh.locked_until is not None
 
 
 async def test_unauthenticated_me_is_401(client: AsyncClient) -> None:

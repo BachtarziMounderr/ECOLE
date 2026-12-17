@@ -33,7 +33,29 @@ async def test_locked_account_answers_like_unknown_account_to_wrong_passwords(
     assert fresh is not None and fresh.failed_login_count == 5
 
 
-async def test_expired_lock_starts_a_fresh_window(
+async def test_locks_escalate_per_batch_of_failures(
+    client: AsyncClient, owner_db: AsyncSession
+) -> None:
+    student = await make_user(owner_db, UserRole.STUDENT)
+    await owner_db.execute(
+        update(User)
+        .where(User.id == student.id)
+        .values(failed_login_count=9, locked_until=utcnow() - timedelta(seconds=1))
+    )
+    await owner_db.commit()
+    assert await _login(client, student.email, BAD) == 401  # 10th failure: 2nd lock, 30 min
+    fresh = await owner_db.get(User, student.id, populate_existing=True)
+    assert fresh is not None and fresh.locked_until is not None
+    remaining = fresh.locked_until - utcnow()
+    assert timedelta(minutes=29) < remaining <= timedelta(minutes=30)
+
+
+async def test_failed_logins_per_ip_are_capped(client: AsyncClient, owner_db: AsyncSession) -> None:
+    codes = [await _login(client, f"ghost{i}@example.com", BAD) for i in range(31)]
+    assert codes[:30] == [401] * 30 and codes[30] == 429
+
+
+async def test_expired_lock_does_not_relock_on_a_single_failure(
     client: AsyncClient, owner_db: AsyncSession
 ) -> None:
     student = await make_user(owner_db, UserRole.STUDENT)

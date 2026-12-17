@@ -43,6 +43,7 @@ from app.modules.schools.models import School, SchoolStatus
 
 LOCK_AFTER_FAILURES = 5
 LOCK_MINUTES = 15
+LOCK_MAX_MINUTES = 24 * 60
 EMAIL_VERIFICATION_TTL = timedelta(hours=24)
 PASSWORD_RESET_TTL = timedelta(minutes=30)
 REFRESH_REUSE_GRACE = timedelta(seconds=30)
@@ -144,12 +145,12 @@ async def login(
     user = await find_user_by_login(session, login_value)
     if user is None or user.status == UserStatus.DELETED:
         verify_password(None, password)  # constant-ish time
-        raise AppError(401, "invalid_credentials", "Identifiant ou mot de passe incorrect.")
-    locked = user.locked_until is not None and user.locked_until > now
-    if not locked and user.locked_until is not None:
-        # The lock expired: start a fresh failure window (a lock must not be renewable forever).
-        user.failed_login_count = 0
-        user.locked_until = None
+        raise _invalid_credentials()
+    if user.locked_until is not None and user.locked_until > now:
+        # During a lock every answer is the generic 401, right password or not: no password
+        # oracle and no account enumeration. Same Argon2 work as a normal attempt.
+        verify_password(user.password_hash, password)
+        raise _invalid_credentials()
 
     temp_login = False
     if verify_password(user.password_hash, password):
@@ -164,19 +165,9 @@ async def login(
             )
         temp_login = True
     else:
-        # A wrong password always gets the generic answer, locked or not (no enumeration),
-        # and failures during a lock do not extend it.
-        if not locked:
-            await _register_failure(session, user, now, ip_hash)
-            await session.commit()  # persist the failure counter before raising
-        raise AppError(401, "invalid_credentials", "Identifiant ou mot de passe incorrect.")
-
-    if locked:  # only revealed to someone who knows the password
-        raise AppError(
-            423,
-            "account_locked",
-            "Compte temporairement verrouillé après plusieurs échecs. Réessayez plus tard.",
-        )
+        await _register_failure(session, user, now, ip_hash)
+        await session.commit()  # persist the failure counter before raising
+        raise _invalid_credentials()
 
     if user.status == UserStatus.SUSPENDED:
         raise AppError(403, "account_suspended", "Ce compte est suspendu.")
@@ -228,12 +219,26 @@ async def login(
     return LoginResult(user, issued, None, False)
 
 
+def _invalid_credentials() -> AppError:
+    return AppError(
+        401,
+        "invalid_credentials",
+        "Identifiant ou mot de passe incorrect. Après plusieurs échecs, le compte est "
+        "temporairement bloqué : utilisez « Mot de passe oublié » si besoin.",
+    )
+
+
 async def _register_failure(
     session: AsyncSession, user: User, now: datetime, ip_hash: str | None
 ) -> None:
     user.failed_login_count += 1
-    if user.failed_login_count >= LOCK_AFTER_FAILURES:
-        user.locked_until = now + timedelta(minutes=LOCK_MINUTES)
+    if user.failed_login_count % LOCK_AFTER_FAILURES == 0:
+        # Each new batch of 5 failures locks again, twice as long (15 min, 30, 1 h … 24 h max).
+        # The counter only resets on a successful login or a password reset, which is also
+        # the owner's way out of a lock (forgot-password e-mail).
+        rounds = user.failed_login_count // LOCK_AFTER_FAILURES
+        minutes = min(LOCK_MINUTES * 2 ** (rounds - 1), LOCK_MAX_MINUTES)
+        user.locked_until = now + timedelta(minutes=minutes)
     await audit(
         session,
         "auth.login_failed",
@@ -553,6 +558,7 @@ async def mfa_setup(session: AsyncSession, user_id: uuid.UUID) -> tuple[str, str
 
 MFA_MAX_FAILURES = 5
 MFA_LOCK_MINUTES = 15
+LOCK_MAX_MINUTES = 24 * 60
 
 
 def _totp_ok(user: User, code: str) -> bool:

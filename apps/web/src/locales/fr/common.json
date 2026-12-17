@@ -1,4 +1,199 @@
 {
-  "app": { "name": "Lingua AI", "tagline": "Apprendre, pratiquer, mémoriser — et réutiliser au bon moment." },
-  "status": { "checking": "Vérification du service…", "ok": "Service disponible", "down": "Service indisponible" }
+  "app": {
+    "name": "Lingua AI",
+    "tagline": "Apprendre, pratiquer, mémoriser — et réutiliser au bon moment.",
+    "skipToContent": "Aller au contenu",
+    "loading": "Chargement…"
+  },
+  "brand": {
+    "promise": "Ce que tu révises au bon moment, tu le gardes.",
+    "curveAlt": "Courbe de l'oubli : sans révision, le souvenir s'efface ; chaque révision au bon moment le remonte et ralentit l'oubli.",
+    "curveWithout": "Sans révision, on oublie vite",
+    "curveWith": "Avec révisions, le souvenir tient",
+    "footer": "Anglais et allemand, de A1 à C2. Pour les écoles et les apprenants autonomes."
+  },
+  "theme": {
+    "toDark": "Passer en thème sombre",
+    "toLight": "Passer en thème clair"
+  },
+  "form": {
+    "optional": "facultatif",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "required": "Ce champ est obligatoire.",
+    "invalidEmail": "Saisissez une adresse e-mail valide.",
+    "passwordsDiffer": "Les deux mots de passe ne correspondent pas.",
+    "passwordHint": "Au moins 10 caractères. Évitez votre nom et les mots de passe courants."
+  },
+  "errors": {
+    "generic": "Une erreur est survenue. Réessayez dans un instant.",
+    "network": "Impossible de joindre le serveur. Vérifiez votre connexion.",
+    "rate_limited": "Trop de tentatives. Patientez quelques minutes avant de réessayer.",
+    "password_too_short": "Le mot de passe doit contenir au moins 10 caractères.",
+    "password_too_long": "Le mot de passe est trop long.",
+    "password_too_common": "Ce mot de passe est trop courant, choisissez-en un autre.",
+    "password_contains_personal_info": "Le mot de passe ne doit pas contenir votre nom ou votre identifiant.",
+    "terms_not_accepted": "Vous devez accepter les conditions d'utilisation.",
+    "guardian_consent_required": "L'accord d'un représentant légal est requis pour les moins de 19 ans."
+  },
+  "auth": {
+    "login": {
+      "title": "Connexion",
+      "intro": "Élèves, professeurs et administrateurs : un seul accès.",
+      "login": "E-mail ou identifiant",
+      "password": "Mot de passe",
+      "submit": "Se connecter",
+      "forgot": "Mot de passe oublié ?",
+      "noAccount": "Pas encore de compte ?",
+      "signup": "Créer un compte apprenant",
+      "verified": "Adresse confirmée. Vous pouvez vous connecter.",
+      "resetDone": "Mot de passe modifié. Connectez-vous avec le nouveau.",
+      "loggedOut": "Vous êtes déconnecté."
+    },
+    "signup": {
+      "title": "Créer un compte apprenant",
+      "intro": "Pour apprendre en autonomie. Si votre école vous a donné un code d'invitation, utilisez-le plutôt : votre professeur vous retrouvera directement.",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "email": "Adresse e-mail",
+      "username": "Identifiant",
+      "usernameHint": "3 à 30 caractères : lettres, chiffres, point, tiret.",
+      "password": "Mot de passe",
+      "confirm": "Confirmer le mot de passe",
+      "birthDate": "Date de naissance",
+      "minorNotice": "Vous avez moins de 19 ans : l'accord d'un parent ou représentant légal est nécessaire.",
+      "guardianConsent": "Mon représentant légal a lu les conditions et accepte que j'utilise Lingua AI.",
+      "guardianEmail": "E-mail du représentant légal",
+      "terms": "J'accepte les conditions d'utilisation et la politique de confidentialité.",
+      "submit": "Créer mon compte",
+      "haveAccount": "Déjà un compte ?",
+      "doneTitle": "Vérifiez votre boîte mail",
+      "doneBody": "Si cette adresse peut être utilisée, un e-mail de confirmation vient d'y être envoyé. Le lien est valable 24 heures.",
+      "resend": "Renvoyer l'e-mail",
+      "resent": "E-mail renvoyé, s'il y a lieu."
+    },
+    "verify": {
+      "title": "Confirmation de l'adresse",
+      "pending": "Confirmation en cours…",
+      "invalid": "Ce lien n'est plus valide. Il a peut-être déjà servi ou expiré : connectez-vous, ou demandez un nouvel e-mail.",
+      "missing": "Lien incomplet : ouvrez le lien reçu par e-mail."
+    },
+    "forgot": {
+      "title": "Mot de passe oublié",
+      "intro": "Indiquez l'adresse de votre compte : nous y enverrons un lien pour choisir un nouveau mot de passe.",
+      "email": "Adresse e-mail",
+      "submit": "Envoyer le lien",
+      "done": "Si un compte correspond à cette adresse, un e-mail vient d'être envoyé. Le lien est valable 30 minutes.",
+      "back": "Retour à la connexion"
+    },
+    "reset": {
+      "title": "Nouveau mot de passe",
+      "password": "Nouveau mot de passe",
+      "confirm": "Confirmer le mot de passe",
+      "submit": "Enregistrer le mot de passe",
+      "invalid": "Ce lien n'est plus valide. Demandez-en un nouveau."
+    },
+    "firstLogin": {
+      "title": "Bienvenue sur Lingua AI",
+      "intro": "Votre école vous a créé un compte. Vérifiez vos informations et choisissez votre mot de passe personnel.",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "password": "Nouveau mot de passe",
+      "confirm": "Confirmer le mot de passe",
+      "submit": "Enregistrer et continuer"
+    },
+    "mfa": {
+      "title": "Double authentification",
+      "intro": "Saisissez le code à 6 chiffres affiché par votre application d'authentification.",
+      "code": "Code de vérification",
+      "submit": "Vérifier",
+      "useRecovery": "Utiliser un code de secours",
+      "useTotp": "Utiliser l'application d'authentification",
+      "recovery": "Code de secours",
+      "setupTitle": "Activez la double authentification",
+      "setupIntro": "Elle est obligatoire pour votre rôle. Scannez ce QR code avec une application d'authentification (Google Authenticator, Aegis, Microsoft Authenticator…), puis saisissez le code affiché.",
+      "qrAlt": "QR code de configuration de l'application d'authentification",
+      "manual": "Saisie manuelle de la clé",
+      "enable": "Activer",
+      "codesTitle": "Vos codes de secours",
+      "codesIntro": "Chaque code permet une connexion si vous perdez votre téléphone. Ils ne seront plus affichés : conservez-les en lieu sûr.",
+      "copy": "Copier les codes",
+      "copied": "Codes copiés.",
+      "continue": "J'ai conservé mes codes, continuer",
+      "expired": "Votre étape de connexion a expiré. Reconnectez-vous."
+    },
+    "logout": "Se déconnecter"
+  },
+  "nav": {
+    "main": "Navigation principale",
+    "soon": "Bientôt",
+    "soonLong": "Disponible dans une prochaine version",
+    "account": "Mon compte",
+    "student": {
+      "today": "Aujourd'hui",
+      "learn": "Apprendre",
+      "speak": "Parler",
+      "review": "Réviser",
+      "progress": "Progrès"
+    },
+    "teacher": {
+      "home": "Accueil",
+      "classes": "Classes",
+      "courses": "Cours",
+      "exercises": "Exercices",
+      "tracking": "Suivi des élèves"
+    },
+    "school": {
+      "home": "Tableau de bord",
+      "teachers": "Professeurs",
+      "students": "Élèves",
+      "classes": "Classes et groupes",
+      "invitations": "Codes d'invitation",
+      "settings": "Établissement"
+    },
+    "platform": {
+      "home": "Vue d'ensemble",
+      "schools": "Écoles",
+      "library": "Bibliothèque générique",
+      "settings": "Paramètres pédagogiques",
+      "ai": "IA et coûts",
+      "audit": "Journal d'audit"
+    }
+  },
+  "roles": {
+    "student": "Élève",
+    "teacher": "Professeur",
+    "school_admin": "Administration de l'école",
+    "super_admin": "Super-administration"
+  },
+  "home": {
+    "student": {
+      "hello": "Bonjour {{name}}",
+      "schools_one": "Ton école : {{list}}",
+      "schools_other": "Tes écoles : {{list}}",
+      "autonomous": "Tu apprends en autonomie.",
+      "emptyTitle": "Ton parcours se construit",
+      "emptyBody": "Les leçons, conversations et révisions arrivent dans les prochaines étapes du produit. Ton compte est prêt."
+    },
+    "staff": {
+      "hello": "Bonjour {{name}}",
+      "emptyTitle": "Votre espace est prêt",
+      "emptyBody": "Les outils de cet espace sont livrés étape par étape. Les éléments marqués « Bientôt » ne sont pas encore actifs."
+    }
+  },
+  "crash": {
+    "title": "Cette page a rencontré un problème",
+    "body": "L'erreur a été enregistrée. Rechargez la page ; si cela persiste, revenez plus tard.",
+    "reload": "Recharger la page"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "body": "Cette page n'existe pas ou vous n'y avez pas accès.",
+    "back": "Retour à l'accueil"
+  },
+  "status": {
+    "checking": "Vérification du service…",
+    "ok": "Service disponible",
+    "down": "Service indisponible"
+  }
 }

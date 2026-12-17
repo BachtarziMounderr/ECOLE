@@ -3,6 +3,7 @@
 import secrets
 import string
 
+import anyio.to_thread
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
 
@@ -73,3 +74,13 @@ _TEMP_ALPHABET = "".join(c for c in string.ascii_letters + string.digits if c no
 def generate_temporary_password(length: int = 14) -> str:
     """Random temporary password (DEC-034): unambiguous characters, ≥ 12 chars."""
     return "".join(secrets.choice(_TEMP_ALPHABET) for _ in range(length))
+
+
+# Argon2 is deliberately CPU/memory heavy (~50-100 ms): never run it on the event loop, or one
+# class logging in at once would stall every other request. argon2-cffi releases the GIL.
+async def hash_password_async(password: str) -> str:
+    return await anyio.to_thread.run_sync(hash_password, password)
+
+
+async def verify_password_async(password_hash: str | None, password: str) -> bool:
+    return await anyio.to_thread.run_sync(verify_password, password_hash, password)

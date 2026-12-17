@@ -4,6 +4,7 @@ Auth flows run under the explicit 'system' RLS context: they must look users up 
 principal exists. Every branch keeps responses uniform to avoid user enumeration."""
 
 import secrets
+import unicodedata
 import uuid
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -20,10 +21,10 @@ from app.core.ids import uuid7
 from app.core.rls import set_rls_context
 from app.core.security import crypto
 from app.core.security.passwords import (
-    hash_password,
+    hash_password_async,
     needs_rehash,
     password_policy_errors,
-    verify_password,
+    verify_password_async,
 )
 from app.core.security.tokens import encode_access_token, hash_token, new_opaque_token
 from app.integrations.email import templates
@@ -144,19 +145,19 @@ async def login(
     now = utcnow()
     user = await find_user_by_login(session, login_value)
     if user is None or user.status == UserStatus.DELETED:
-        verify_password(None, password)  # constant-ish time
+        await verify_password_async(None, password)  # constant-ish time
         raise _invalid_credentials()
     if user.locked_until is not None and user.locked_until > now:
         # During a lock every answer is the generic 401, right password or not: no password
         # oracle and no account enumeration. Same Argon2 work as a normal attempt.
-        verify_password(user.password_hash, password)
+        await verify_password_async(user.password_hash, password)
         raise _invalid_credentials()
 
     temp_login = False
-    if verify_password(user.password_hash, password):
+    if await verify_password_async(user.password_hash, password):
         if user.password_hash and needs_rehash(user.password_hash):
-            user.password_hash = hash_password(password)
-    elif user.temp_password_hash and verify_password(user.temp_password_hash, password):
+            user.password_hash = await hash_password_async(password)
+    elif user.temp_password_hash and await verify_password_async(user.temp_password_hash, password):
         if not user.temp_password_expires_at or user.temp_password_expires_at <= now:
             raise AppError(
                 401,
@@ -357,10 +358,12 @@ async def complete_first_login(
         raise AppError(409, "conflict", "Aucun changement de mot de passe n'est attendu.")
     user.first_name, user.last_name = first_name, last_name
     _weak_password(new_password, user, user.email)
-    if user.temp_password_hash and verify_password(user.temp_password_hash, new_password):
+    if user.temp_password_hash and await verify_password_async(
+        user.temp_password_hash, new_password
+    ):
         raise AppError(422, "weak_password", "Choisissez un mot de passe différent du temporaire.")
     now = utcnow()
-    user.password_hash = hash_password(new_password)
+    user.password_hash = await hash_password_async(new_password)
     user.temp_password_hash = None
     user.temp_password_expires_at = None
     user.must_change_password = False
@@ -403,7 +406,8 @@ async def signup_autonomous(session: AsyncSession, data: SignupIn) -> None:
     existing = await find_user_by_login(session, str(data.email))
     if existing is not None:
         # Do not reveal the account exists; the owner gets a password-reset hint instead.
-        hash_password(data.password)  # same Argon2 cost as the creation branch (timing)
+        # Same Argon2 cost as the creation branch (timing).
+        await hash_password_async(data.password)
         await create_and_send_password_reset(session, existing)
         return
     user = User(
@@ -411,7 +415,7 @@ async def signup_autonomous(session: AsyncSession, data: SignupIn) -> None:
         role=UserRole.STUDENT,
         email=str(data.email),
         username=data.username,
-        password_hash=hash_password(data.password),
+        password_hash=await hash_password_async(data.password),
         status=UserStatus.PENDING_ACTIVATION,
         first_name=data.first_name,
         last_name=data.last_name,
@@ -513,7 +517,7 @@ async def reset_password(session: AsyncSession, raw: str, new_password: str) -> 
     await _system(session)
     user = await _consume_token(session, raw, OneTimeTokenPurpose.PASSWORD_RESET)
     _weak_password(new_password, user, user.email)
-    user.password_hash = hash_password(new_password)
+    user.password_hash = await hash_password_async(new_password)
     user.temp_password_hash = None
     user.temp_password_expires_at = None
     user.must_change_password = False
@@ -531,10 +535,10 @@ async def change_password(
 ) -> None:
     await _system(session)
     user = await session.get(User, user_id)
-    if user is None or not verify_password(user.password_hash, current):
+    if user is None or not await verify_password_async(user.password_hash, current):
         raise AppError(401, "invalid_credentials", "Mot de passe actuel incorrect.")
     _weak_password(new, user, user.email)
-    user.password_hash = hash_password(new)
+    user.password_hash = await hash_password_async(new)
     await revoke_other_sessions(session, user.id, keep_family)
     await audit(session, "auth.password_changed", actor_id=user.id, school_id=user.school_id)
 
@@ -644,7 +648,7 @@ async def mfa_disable(session: AsyncSession, user_id: uuid.UUID, password: str, 
     user = await session.get(User, user_id, with_for_update=True, populate_existing=True)
     if user is None or user.role != UserRole.SCHOOL_ADMIN:
         raise AppError(403, "permission_denied", "La double authentification est obligatoire.")
-    if not verify_password(user.password_hash, password) or not _totp_ok(user, code):
+    if not await verify_password_async(user.password_hash, password) or not _totp_ok(user, code):
         raise AppError(401, "invalid_credentials")
     user.mfa_enabled_at = None
     user.mfa_totp_secret_enc = None
@@ -657,6 +661,12 @@ async def mfa_disable(session: AsyncSession, user_id: uuid.UUID, password: str, 
 
 
 # --- /me ---------------------------------------------------------------------------------------
+
+
+def _collation_key(text: str) -> str:
+    """French-friendly ordering independent of the database collation (É sorts with E)."""
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in decomposed if not unicodedata.combining(c)).casefold()
 
 
 async def build_me(session: AsyncSession, user: User, permissions: frozenset[str]) -> MeOut:
@@ -675,9 +685,11 @@ async def build_me(session: AsyncSession, user: User, permissions: frozenset[str
                 SchoolMembership.status == MembershipStatus.ACTIVE,
                 School.status == SchoolStatus.ACTIVE,
             )
-            .order_by(School.name)
         )
-        memberships = [MembershipRef(school_id=r.id, school_name=r.name) for r in rows]
+        memberships = sorted(
+            (MembershipRef(school_id=r.id, school_name=r.name) for r in rows),
+            key=lambda m: _collation_key(m.school_name),
+        )
     return MeOut(
         id=user.id,
         role=user.role.value,

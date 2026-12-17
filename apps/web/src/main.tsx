@@ -4,7 +4,10 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@/index.css'
 import '@/lib/i18n'
+import { applyStoredTheme } from '@/components/layout/theme-toggle'
 import { routeTree } from '@/routeTree.gen'
+
+applyStoredTheme()
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000 } } })
 const router = createRouter({ routeTree, context: { queryClient } })

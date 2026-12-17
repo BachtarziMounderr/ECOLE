@@ -1,0 +1,222 @@
+"""Demo data for local development and E2E tests (never for production).
+
+    uv run python -m app.seeds.demo            # seed if the database has no school yet
+    uv run python -m app.seeds.demo --reset    # wipe tenant data (dev/test only) and reseed
+
+Two schools, their staff, classes in English and German, students (one shared by both schools),
+and autonomous learners. All demo accounts share DEMO_PASSWORD (documented in README).
+The super-admin has no MFA yet: the first login walks through the mandatory TOTP setup.
+"""
+
+import argparse
+import asyncio
+import sys
+from dataclasses import dataclass, field
+from datetime import timedelta
+
+from sqlalchemy import func, select, text
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+
+from app.core.clock import utcnow
+from app.core.config import get_settings
+from app.core.ids import uuid7
+from app.core.security.passwords import hash_password
+from app.modules import models_registry  # noqa: F401  (registers every mapper)
+from app.modules.identity.models import User, UserRole, UserStatus
+from app.modules.organization.models import (
+    ClassEnrollment,
+    ClassTeacher,
+    InvitationCode,
+    JoinedVia,
+    MembershipStatus,
+    SchoolClass,
+    SchoolMembership,
+    TeacherPermission,
+    TeacherPermissionGrant,
+)
+from app.modules.schools.models import School, SchoolLanguage
+
+DEMO_PASSWORD = "Lingua-Demo-2026"  # noqa: S105 — public demo credential, refused in production
+DOMAIN = "demo.example.com"
+REFERENCE_TABLES = {"languages", "cefr_levels", "platform_settings", "alembic_version"}
+
+
+@dataclass
+class Seeded:
+    schools: dict[str, School] = field(default_factory=dict)
+    users: dict[str, User] = field(default_factory=dict)
+    classes: dict[str, SchoolClass] = field(default_factory=dict)
+
+
+def _user(
+    key: str,
+    role: UserRole,
+    first: str,
+    last: str,
+    school: School | None = None,
+    birth_year: int | None = None,
+) -> User:
+    now = utcnow()
+    return User(
+        id=uuid7(),
+        role=role,
+        school_id=school.id if school is not None and role != UserRole.STUDENT else None,
+        email=f"{key}@{DOMAIN}",
+        password_hash=hash_password(DEMO_PASSWORD),
+        status=UserStatus.ACTIVE,
+        first_name=first,
+        last_name=last,
+        email_verified_at=now,
+        birth_date=now.date().replace(year=birth_year) if birth_year else None,
+    )
+
+
+async def seed(session: AsyncSession) -> Seeded:
+    out = Seeded()
+    horizon = School(id=uuid7(), name="École Horizon", slug="ecole-horizon", contact_email=None)
+    tassili = School(id=uuid7(), name="Institut Tassili", slug="institut-tassili")
+    out.schools = {"horizon": horizon, "tassili": tassili}
+    session.add_all([horizon, tassili])
+    await session.flush()
+    session.add_all(
+        [
+            SchoolLanguage(school_id=horizon.id, language_code="en"),
+            SchoolLanguage(school_id=horizon.id, language_code="de"),
+            SchoolLanguage(school_id=tassili.id, language_code="en"),
+        ]
+    )
+
+    people = [
+        ("superadmin", UserRole.SUPER_ADMIN, "Nadia", "Benali", None, None),
+        ("admin.horizon", UserRole.SCHOOL_ADMIN, "Karim", "Haddad", horizon, None),
+        ("admin.tassili", UserRole.SCHOOL_ADMIN, "Lydia", "Meziane", tassili, None),
+        ("prof.anglais", UserRole.TEACHER, "Samir", "Ouali", horizon, None),
+        ("prof.allemand", UserRole.TEACHER, "Hanna", "Keller", horizon, None),
+        ("prof.tassili", UserRole.TEACHER, "Yacine", "Rahmani", tassili, None),
+        ("amel", UserRole.STUDENT, "Amel", "Bouzid", None, 2008),
+        ("yanis", UserRole.STUDENT, "Yanis", "Cherif", None, 2010),
+        ("ines", UserRole.STUDENT, "Inès", "Saadi", None, 2006),  # in both schools
+        ("rania", UserRole.STUDENT, "Rania", "Ferhat", None, 2009),
+        ("sofiane", UserRole.STUDENT, "Sofiane", "Amrani", None, 1998),  # autonomous
+        ("lea", UserRole.STUDENT, "Léa", "Mansouri", None, 2001),  # autonomous
+    ]
+    for key, role, first, last, school, year in people:
+        out.users[key] = _user(key, role, first, last, school, year)
+    session.add_all(out.users.values())
+    await session.flush()
+    u = out.users
+
+    classes = [
+        ("en-b1", horizon, "Anglais B1 — Terminale", "en", "B1", "prof.anglais"),
+        ("en-a2", horizon, "Anglais A2 — Seconde", "en", "A2", "prof.anglais"),
+        ("de-a1", horizon, "Allemand A1 — Débutants", "de", "A1", "prof.allemand"),
+        ("tassili-en-b2", tassili, "English B2 — Business", "en", "B2", "prof.tassili"),
+    ]
+    for key, school, name, lang, level, teacher in classes:
+        cls = SchoolClass(
+            id=uuid7(),
+            school_id=school.id,
+            name=name,
+            language_code=lang,
+            cefr_level=level,
+            academic_year="2026-2027",
+            created_by=u[f"admin.{school.slug.split('-')[-1]}"].id,
+        )
+        out.classes[key] = cls
+        session.add(cls)
+        await session.flush()
+        session.add(ClassTeacher(school_id=school.id, class_id=cls.id, teacher_id=u[teacher].id))
+
+    session.add(
+        TeacherPermissionGrant(
+            school_id=horizon.id,
+            teacher_id=u["prof.anglais"].id,
+            permission=TeacherPermission.STUDENTS_CREATE,
+            granted_by=u["admin.horizon"].id,
+        )
+    )
+
+    enrollments = [
+        ("amel", "en-b1"),
+        ("yanis", "en-a2"),
+        ("yanis", "de-a1"),
+        ("ines", "en-b1"),
+        ("ines", "tassili-en-b2"),
+        ("rania", "tassili-en-b2"),
+    ]
+    memberships: set[tuple[str, str]] = set()
+    for student, class_key in enrollments:
+        cls = out.classes[class_key]
+        if (student, str(cls.school_id)) not in memberships:
+            memberships.add((student, str(cls.school_id)))
+            session.add(
+                SchoolMembership(
+                    id=uuid7(),
+                    school_id=cls.school_id,
+                    user_id=u[student].id,
+                    status=MembershipStatus.ACTIVE,
+                    joined_via=JoinedVia.ADMIN_CREATED,
+                    created_by=None,
+                )
+            )
+        session.add(
+            ClassEnrollment(
+                id=uuid7(),
+                school_id=cls.school_id,
+                class_id=cls.id,
+                user_id=u[student].id,
+                enrolled_via=JoinedVia.ADMIN_CREATED,
+            )
+        )
+    session.add(
+        InvitationCode(
+            id=uuid7(),
+            school_id=horizon.id,
+            class_id=out.classes["en-b1"].id,
+            code="HORIZON-B1-2026",
+            expires_at=utcnow() + timedelta(days=90),
+            max_uses=40,
+            created_by=u["prof.anglais"].id,
+        )
+    )
+    await session.commit()
+    return out
+
+
+async def _reset(session: AsyncSession) -> None:
+    rows = await session.execute(
+        text("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")
+    )
+    tables = [r[0] for r in rows if r[0] not in REFERENCE_TABLES]
+    await session.execute(text(f"TRUNCATE {', '.join(tables)} RESTART IDENTITY CASCADE"))
+    await session.commit()
+
+
+async def main(reset: bool) -> int:
+    settings = get_settings()
+    if settings.is_production:
+        print("Refusé : les données de démonstration sont interdites en production.")
+        return 2
+    # Owner connection: seeding is an administrative operation outside RLS.
+    engine = create_async_engine(settings.migration_database_url)
+    try:
+        async with async_sessionmaker(engine, expire_on_commit=False)() as session:
+            if reset:
+                await _reset(session)
+            elif (await session.scalar(select(func.count()).select_from(School))) or 0:
+                print("Des écoles existent déjà : rien à faire (utilisez --reset).")
+                return 0
+            seeded = await seed(session)
+    finally:
+        await engine.dispose()
+    print(f"Démo prête : {len(seeded.schools)} écoles, {len(seeded.users)} comptes.")
+    print(f"Mot de passe commun : {DEMO_PASSWORD} — comptes <clé>@{DOMAIN} :")
+    for key, user in seeded.users.items():
+        print(f"  {user.role.value:<13} {key}@{DOMAIN}")
+    return 0
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--reset", action="store_true", help="wipe tenant data first (dev only)")
+    sys.exit(asyncio.run(main(parser.parse_args().reset)))

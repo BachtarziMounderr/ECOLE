@@ -36,7 +36,8 @@ Infra: PostgreSQL 17, Redis 7, SeaweedFS (S3), Mailpit, Caddy, Docker Compose, G
 ## Commands
 Host ports: web 8088, Postgres 55432 (8080/5432 are used by the PO's local Apache/Postgres — never stop them).
 - Infra only: `docker compose up -d` · full stack: `docker compose --profile app up -d --build` → http://localhost:8088 (Mailpit UI :8025, S3 :8333)
-- API (in `apps/api`): `uv run pytest` · `uv run ruff check . && uv run ruff format --check .` · `uv run mypy app` · migrations `uv run alembic upgrade head`
+- API (in `apps/api`): `uv run pytest` · `uv run ruff check . && uv run ruff format --check .` · `uv run mypy app` · migrations `uv run alembic upgrade head` · demo data `uv run python -m app.seeds.demo --reset` (password `Lingua-Demo-2026`, see README)
+- Typed client: `pnpm gen:api` after any API schema change (regenerates `packages/api-client`).
 - Web (root): `pnpm lint:web` · `pnpm typecheck:web` · `pnpm test:web` · `pnpm build:web` · `pnpm e2e` (needs full stack)
 - Local `.env` is generated from `.env.example` with random secrets; never commit it.
 

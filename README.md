@@ -28,7 +28,25 @@ docker compose --profile app up -d --build
 
 Développement avec rechargement à chaud : `docker compose up -d` (infrastructure seule), puis `uv run uvicorn app.main:app --reload` dans `apps/api` et `pnpm dev:web` (Vite sur :5173, proxy `/api`).
 
-Tests : `cd apps/api && uv run pytest` · `pnpm test:web` · `pnpm e2e` (pile complète démarrée).
+### Données de démonstration (développement uniquement)
+```bash
+cd apps/api && uv run python -m app.seeds.demo --reset   # refusé si ENVIRONMENT=production
+```
+Deux écoles (École Horizon : anglais + allemand ; Institut Tassili : anglais), 12 comptes `<clé>@demo.example.com`, mot de passe commun **`Lingua-Demo-2026`** :
+
+| Rôle | Comptes |
+|---|---|
+| Super-admin (TOTP à enrôler à la 1re connexion) | `superadmin` |
+| Admins d'école | `admin.horizon`, `admin.tassili` |
+| Professeurs | `prof.anglais`, `prof.allemand` (Horizon), `prof.tassili` |
+| Élèves d'école | `amel`, `yanis` (Horizon), `rania` (Tassili), `ines` (**les deux écoles**) |
+| Apprenants autonomes | `sofiane`, `lea` |
+
+Code d'invitation de démo : `HORIZON-B1-2026` (classe Anglais B1).
+
+Tests : `cd apps/api && uv run pytest` · `pnpm test:web` · `pnpm e2e` (pile complète démarrée ; réinitialise les données de démo et les compteurs Redis, sauf `E2E_SKIP_SEED=1`).
+
+Client API typé : `pnpm gen:api` régénère `packages/api-client` depuis le contrat OpenAPI de FastAPI.
 
 ## Documentation
 | Document | Contenu |

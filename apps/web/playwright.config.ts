@@ -3,6 +3,8 @@ import { defineConfig, devices } from '@playwright/test'
 // E2E runs against the full stack (`docker compose --profile app up -d --build`) on :8088.
 export default defineConfig({
   testDir: './e2e',
+  globalSetup: './e2e/global-setup.ts',
+  expect: { timeout: 10_000 },
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',

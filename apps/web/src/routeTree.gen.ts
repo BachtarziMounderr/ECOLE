@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/app'
+import { Route as ContentRouteImport } from './routes/content'
 import { Route as FirstLoginRouteImport } from './routes/first-login'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as JoinRouteImport } from './routes/join'
@@ -23,6 +24,7 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TeachRouteImport } from './routes/teach'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AppIndexRouteImport } from './routes/app/index'
+import { Route as ContentDocumentsRouteImport } from './routes/content/documents'
 import { Route as PlatformIndexRouteImport } from './routes/platform/index'
 import { Route as PlatformAuditRouteImport } from './routes/platform/audit'
 import { Route as PlatformLanguagesRouteImport } from './routes/platform/languages'
@@ -36,6 +38,9 @@ import { Route as TeachIndexRouteImport } from './routes/teach/index'
 import { Route as TeachImportsRouteImport } from './routes/teach/imports'
 import { Route as TeachInvitationsRouteImport } from './routes/teach/invitations'
 import { Route as TeachStudentsRouteImport } from './routes/teach/students'
+import { Route as ContentCoursesIndexRouteImport } from './routes/content/courses/index'
+import { Route as ContentCoursesCourseIdRouteImport } from './routes/content/courses/$courseId'
+import { Route as ContentLessonsLessonIdRouteImport } from './routes/content/lessons/$lessonId'
 import { Route as PlatformSchoolsIndexRouteImport } from './routes/platform/schools/index'
 import { Route as PlatformSchoolsSchoolIdRouteImport } from './routes/platform/schools/$schoolId'
 import { Route as SchoolClassesIndexRouteImport } from './routes/school/classes/index'
@@ -51,6 +56,11 @@ const IndexRoute = IndexRouteImport.update({
 const AppRoute = AppRouteImport.update({
   id: '/app',
   path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContentRoute = ContentRouteImport.update({
+  id: '/content',
+  path: '/content',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FirstLoginRoute = FirstLoginRouteImport.update({
@@ -112,6 +122,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AppRoute,
+} as any)
+const ContentDocumentsRoute = ContentDocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
+  getParentRoute: () => ContentRoute,
 } as any)
 const PlatformIndexRoute = PlatformIndexRouteImport.update({
   id: '/',
@@ -178,6 +193,21 @@ const TeachStudentsRoute = TeachStudentsRouteImport.update({
   path: '/students',
   getParentRoute: () => TeachRoute,
 } as any)
+const ContentCoursesIndexRoute = ContentCoursesIndexRouteImport.update({
+  id: '/courses/',
+  path: '/courses/',
+  getParentRoute: () => ContentRoute,
+} as any)
+const ContentCoursesCourseIdRoute = ContentCoursesCourseIdRouteImport.update({
+  id: '/courses/$courseId',
+  path: '/courses/$courseId',
+  getParentRoute: () => ContentRoute,
+} as any)
+const ContentLessonsLessonIdRoute = ContentLessonsLessonIdRouteImport.update({
+  id: '/lessons/$lessonId',
+  path: '/lessons/$lessonId',
+  getParentRoute: () => ContentRoute,
+} as any)
 const PlatformSchoolsIndexRoute = PlatformSchoolsIndexRouteImport.update({
   id: '/schools/',
   path: '/schools/',
@@ -212,6 +242,7 @@ const SchoolStudentsStudentIdRoute = SchoolStudentsStudentIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
+  '/content': typeof ContentRouteWithChildren
   '/first-login': typeof FirstLoginRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/join': typeof JoinRoute
@@ -223,6 +254,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/teach': typeof TeachRouteWithChildren
   '/verify-email': typeof VerifyEmailRoute
+  '/content/documents': typeof ContentDocumentsRoute
   '/platform/audit': typeof PlatformAuditRoute
   '/platform/languages': typeof PlatformLanguagesRoute
   '/platform/settings': typeof PlatformSettingsRoute
@@ -237,15 +269,19 @@ export interface FileRoutesByFullPath {
   '/platform/': typeof PlatformIndexRoute
   '/school/': typeof SchoolIndexRoute
   '/teach/': typeof TeachIndexRoute
+  '/content/courses/$courseId': typeof ContentCoursesCourseIdRoute
+  '/content/lessons/$lessonId': typeof ContentLessonsLessonIdRoute
   '/platform/schools/$schoolId': typeof PlatformSchoolsSchoolIdRoute
   '/school/classes/$classId': typeof SchoolClassesClassIdRoute
   '/school/students/$studentId': typeof SchoolStudentsStudentIdRoute
+  '/content/courses/': typeof ContentCoursesIndexRoute
   '/platform/schools/': typeof PlatformSchoolsIndexRoute
   '/school/classes/': typeof SchoolClassesIndexRoute
   '/school/students/': typeof SchoolStudentsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/content': typeof ContentRouteWithChildren
   '/first-login': typeof FirstLoginRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/join': typeof JoinRoute
@@ -254,6 +290,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/content/documents': typeof ContentDocumentsRoute
   '/platform/audit': typeof PlatformAuditRoute
   '/platform/languages': typeof PlatformLanguagesRoute
   '/platform/settings': typeof PlatformSettingsRoute
@@ -268,9 +305,12 @@ export interface FileRoutesByTo {
   '/platform': typeof PlatformIndexRoute
   '/school': typeof SchoolIndexRoute
   '/teach': typeof TeachIndexRoute
+  '/content/courses/$courseId': typeof ContentCoursesCourseIdRoute
+  '/content/lessons/$lessonId': typeof ContentLessonsLessonIdRoute
   '/platform/schools/$schoolId': typeof PlatformSchoolsSchoolIdRoute
   '/school/classes/$classId': typeof SchoolClassesClassIdRoute
   '/school/students/$studentId': typeof SchoolStudentsStudentIdRoute
+  '/content/courses': typeof ContentCoursesIndexRoute
   '/platform/schools': typeof PlatformSchoolsIndexRoute
   '/school/classes': typeof SchoolClassesIndexRoute
   '/school/students': typeof SchoolStudentsIndexRoute
@@ -279,6 +319,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
+  '/content': typeof ContentRouteWithChildren
   '/first-login': typeof FirstLoginRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/join': typeof JoinRoute
@@ -290,6 +331,7 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/teach': typeof TeachRouteWithChildren
   '/verify-email': typeof VerifyEmailRoute
+  '/content/documents': typeof ContentDocumentsRoute
   '/platform/audit': typeof PlatformAuditRoute
   '/platform/languages': typeof PlatformLanguagesRoute
   '/platform/settings': typeof PlatformSettingsRoute
@@ -304,9 +346,12 @@ export interface FileRoutesById {
   '/platform/': typeof PlatformIndexRoute
   '/school/': typeof SchoolIndexRoute
   '/teach/': typeof TeachIndexRoute
+  '/content/courses/$courseId': typeof ContentCoursesCourseIdRoute
+  '/content/lessons/$lessonId': typeof ContentLessonsLessonIdRoute
   '/platform/schools/$schoolId': typeof PlatformSchoolsSchoolIdRoute
   '/school/classes/$classId': typeof SchoolClassesClassIdRoute
   '/school/students/$studentId': typeof SchoolStudentsStudentIdRoute
+  '/content/courses/': typeof ContentCoursesIndexRoute
   '/platform/schools/': typeof PlatformSchoolsIndexRoute
   '/school/classes/': typeof SchoolClassesIndexRoute
   '/school/students/': typeof SchoolStudentsIndexRoute
@@ -316,6 +361,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/app'
+    | '/content'
     | '/first-login'
     | '/forgot-password'
     | '/join'
@@ -327,6 +373,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/teach'
     | '/verify-email'
+    | '/content/documents'
     | '/platform/audit'
     | '/platform/languages'
     | '/platform/settings'
@@ -341,15 +388,19 @@ export interface FileRouteTypes {
     | '/platform/'
     | '/school/'
     | '/teach/'
+    | '/content/courses/$courseId'
+    | '/content/lessons/$lessonId'
     | '/platform/schools/$schoolId'
     | '/school/classes/$classId'
     | '/school/students/$studentId'
+    | '/content/courses/'
     | '/platform/schools/'
     | '/school/classes/'
     | '/school/students/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/content'
     | '/first-login'
     | '/forgot-password'
     | '/join'
@@ -358,6 +409,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/verify-email'
+    | '/content/documents'
     | '/platform/audit'
     | '/platform/languages'
     | '/platform/settings'
@@ -372,9 +424,12 @@ export interface FileRouteTypes {
     | '/platform'
     | '/school'
     | '/teach'
+    | '/content/courses/$courseId'
+    | '/content/lessons/$lessonId'
     | '/platform/schools/$schoolId'
     | '/school/classes/$classId'
     | '/school/students/$studentId'
+    | '/content/courses'
     | '/platform/schools'
     | '/school/classes'
     | '/school/students'
@@ -382,6 +437,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/app'
+    | '/content'
     | '/first-login'
     | '/forgot-password'
     | '/join'
@@ -393,6 +449,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/teach'
     | '/verify-email'
+    | '/content/documents'
     | '/platform/audit'
     | '/platform/languages'
     | '/platform/settings'
@@ -407,9 +464,12 @@ export interface FileRouteTypes {
     | '/platform/'
     | '/school/'
     | '/teach/'
+    | '/content/courses/$courseId'
+    | '/content/lessons/$lessonId'
     | '/platform/schools/$schoolId'
     | '/school/classes/$classId'
     | '/school/students/$studentId'
+    | '/content/courses/'
     | '/platform/schools/'
     | '/school/classes/'
     | '/school/students/'
@@ -418,6 +478,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
+  ContentRoute: typeof ContentRouteWithChildren
   FirstLoginRoute: typeof FirstLoginRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   JoinRoute: typeof JoinRoute
@@ -445,6 +506,13 @@ declare module '@tanstack/react-router' {
       path: '/app'
       fullPath: '/app'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/content': {
+      id: '/content'
+      path: '/content'
+      fullPath: '/content'
+      preLoaderRoute: typeof ContentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/first-login': {
@@ -530,6 +598,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/'
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/content/documents': {
+      id: '/content/documents'
+      path: '/documents'
+      fullPath: '/content/documents'
+      preLoaderRoute: typeof ContentDocumentsRouteImport
+      parentRoute: typeof ContentRoute
     }
     '/platform/': {
       id: '/platform/'
@@ -622,6 +697,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeachStudentsRouteImport
       parentRoute: typeof TeachRoute
     }
+    '/content/courses/': {
+      id: '/content/courses/'
+      path: '/courses'
+      fullPath: '/content/courses/'
+      preLoaderRoute: typeof ContentCoursesIndexRouteImport
+      parentRoute: typeof ContentRoute
+    }
+    '/content/courses/$courseId': {
+      id: '/content/courses/$courseId'
+      path: '/courses/$courseId'
+      fullPath: '/content/courses/$courseId'
+      preLoaderRoute: typeof ContentCoursesCourseIdRouteImport
+      parentRoute: typeof ContentRoute
+    }
+    '/content/lessons/$lessonId': {
+      id: '/content/lessons/$lessonId'
+      path: '/lessons/$lessonId'
+      fullPath: '/content/lessons/$lessonId'
+      preLoaderRoute: typeof ContentLessonsLessonIdRouteImport
+      parentRoute: typeof ContentRoute
+    }
     '/platform/schools/': {
       id: '/platform/schools/'
       path: '/schools'
@@ -676,6 +772,23 @@ const AppRouteChildren: AppRouteChildren = {
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
+interface ContentRouteChildren {
+  ContentDocumentsRoute: typeof ContentDocumentsRoute
+  ContentCoursesCourseIdRoute: typeof ContentCoursesCourseIdRoute
+  ContentLessonsLessonIdRoute: typeof ContentLessonsLessonIdRoute
+  ContentCoursesIndexRoute: typeof ContentCoursesIndexRoute
+}
+
+const ContentRouteChildren: ContentRouteChildren = {
+  ContentDocumentsRoute: ContentDocumentsRoute,
+  ContentCoursesCourseIdRoute: ContentCoursesCourseIdRoute,
+  ContentLessonsLessonIdRoute: ContentLessonsLessonIdRoute,
+  ContentCoursesIndexRoute: ContentCoursesIndexRoute,
+}
+
+const ContentRouteWithChildren =
+  ContentRoute._addFileChildren(ContentRouteChildren)
 
 interface PlatformRouteChildren {
   PlatformAuditRoute: typeof PlatformAuditRoute
@@ -745,6 +858,7 @@ const TeachRouteWithChildren = TeachRoute._addFileChildren(TeachRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
+  ContentRoute: ContentRouteWithChildren,
   FirstLoginRoute: FirstLoginRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   JoinRoute: JoinRoute,

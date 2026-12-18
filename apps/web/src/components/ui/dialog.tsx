@@ -12,6 +12,7 @@ export function Dialog({
   description,
   children,
   footer,
+  wide,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -19,13 +20,15 @@ export function Dialog({
   description?: ReactNode
   children?: ReactNode
   footer?: ReactNode
+  /** Larger panel for editors with many fields. */
+  wide?: boolean
 }) {
   const { t } = useTranslation()
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
         <D.Overlay className="fixed inset-0 z-40 bg-[rgb(23_20_46/0.45)] motion-safe:animate-[fade_150ms_ease-out]" />
-        <D.Content className="bg-surface border-line fixed inset-x-3 top-[8vh] z-50 mx-auto flex max-h-[84vh] max-w-lg flex-col gap-4 overflow-y-auto rounded-[var(--radius-lg)] border p-6 shadow-[var(--shadow-2)] focus:outline-none sm:inset-x-6">
+        <D.Content className={`bg-surface border-line fixed inset-x-3 top-[8vh] z-50 mx-auto flex max-h-[84vh] ${wide ? 'max-w-2xl' : 'max-w-lg'} flex-col gap-4 overflow-y-auto rounded-[var(--radius-lg)] border p-6 shadow-[var(--shadow-2)] focus:outline-none sm:inset-x-6`}>
           <div className="flex items-start justify-between gap-4">
             <div className="flex flex-col gap-1">
               <D.Title className="font-display text-xl font-semibold">{title}</D.Title>

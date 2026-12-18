@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { ConfirmDialog, Dialog } from '@/components/ui/dialog'
 import { TextField } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
+import { LibraryGrants } from '@/features/content/library-grants'
 import { api, ApiError, unwrap } from '@/lib/api'
 import { errorMessage } from '@/lib/errors'
 import { formatDateTime, formatNumber } from '@/lib/format'
@@ -74,6 +75,7 @@ function SchoolPage() {
         <SchoolInfo schoolId={s.id} name={s.name} contactEmail={s.contact_email ?? ''} />
         <SchoolStatusPanel schoolId={s.id} status={s.status as SchoolStatus} />
       </div>
+      <LibraryGrants schoolId={s.id} />
     </div>
   )
 }

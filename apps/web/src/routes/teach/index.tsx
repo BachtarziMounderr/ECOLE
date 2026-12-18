@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ChartLine, FileSpreadsheet, FileText, ListChecks, Ticket, Users } from 'lucide-react'
+import { BookOpen, ChartLine, FileSpreadsheet, Ticket, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Section } from '@/components/layout/page'
 import { PhotoCredits, coverFor } from '@/components/media/photos'
@@ -21,6 +21,7 @@ function Home() {
   const enrolments = list.reduce((n, c) => n + c.students_count, 0)
   const groups = list.reduce((n, c) => n + c.groups.length, 0)
   const actions = [
+    { to: '/content/courses' as const, icon: BookOpen, label: t('nav.teacher.courses'), body: t('dashboard.teacher.coursesBody') },
     { to: '/teach/students' as const, icon: Users, label: t('dashboard.teacher.students'), body: t('dashboard.teacher.studentsBody') },
     ...(can(me, 'students.invite')
       ? [{ to: '/teach/invitations' as const, icon: Ticket, label: t('nav.teacher.invitations'), body: t('dashboard.teacher.codesBody') }]
@@ -108,8 +109,6 @@ function Home() {
           <Upcoming
             title={t('dashboard.teacher.upcoming')}
             items={[
-              { icon: FileText, label: t('nav.teacher.courses'), body: t('dashboard.teacher.courses') },
-              { icon: ListChecks, label: t('nav.teacher.exercises'), body: t('dashboard.teacher.exercises') },
               { icon: ChartLine, label: t('nav.teacher.tracking'), body: t('dashboard.teacher.tracking') },
             ]}
           />

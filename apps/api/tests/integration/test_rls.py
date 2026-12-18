@@ -2,14 +2,11 @@
 
 Runs as the runtime role (lingua_app, NOBYPASSRLS) exactly like the API does (DEC-030)."""
 
-from collections.abc import AsyncIterator
-
 import pytest
 from sqlalchemy import select, text, update
 from sqlalchemy.exc import DBAPIError
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
-from app.core.config import get_settings
 from app.core.ids import uuid7
 from app.core.rls import set_rls_context
 from app.modules.identity.models import User, UserRole
@@ -21,13 +18,6 @@ from app.modules.organization.models import (
 )
 from app.modules.platform.models import AuditLog
 from tests.factories import enroll, make_class, make_school, make_user
-
-
-@pytest.fixture(scope="module")
-async def app_engine() -> AsyncIterator[AsyncEngine]:
-    engine = create_async_engine(str(get_settings().database_url))
-    yield engine
-    await engine.dispose()
 
 
 async def _classes_visible(engine: AsyncEngine, **ctx: object) -> set[str]:

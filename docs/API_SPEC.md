@@ -243,21 +243,21 @@ Rôles : SA (scope `global`), AD (scope `school`/`class` de son école), PR (sco
 |---|---|---|---|
 | GET | `/content/courses` | `?scope&language&level&status&mine&cursor` → `Page[CourseSummary]` (seulement les cours visibles par l'appelant) | |
 | POST | `/content/courses` | `{scope, language_code, cefr_level, title, description?, sequential_unlock?}` → 201 `Course(draft)` | 403 scope non permis |
-| GET/PATCH/DELETE | `/content/courses/{id}` | PATCH `{title?, description?, sequential_unlock?, cefr_level?}` ; DELETE = archive | 404 |
+| GET/PATCH/DELETE | `/content/courses/{id}` | GET → `CourseDetail{…, can_edit, lessons}` ; PATCH `{title?, description?, sequential_unlock?, cefr_level?, scope?: class\|school}` ; DELETE = archive (204) | 403, 404, 409 course_assigned_elsewhere |
 | POST | `/content/courses/{id}/publish` | → `Course(published)` (contrôle : ≥ 1 leçon, évaluations publiées) | 409 not_publishable |
 | POST | `/content/courses/{id}/copy-to-school` | AD, PR P:content.publish_school → 201 copie `scope=school\|class`, `source_course_id` | 404 si non mis à disposition |
 | GET/POST | `/content/courses/{id}/assignments` | POST `{class_id, group_id?}` (classe de l'école ; PR : ses classes) | 404 |
 | DELETE | `/content/assignments/{id}` | → 204 | 404 |
 | POST | `/content/courses/{id}/lessons` | `{title, objective, estimated_minutes?, position?}` → 201 | |
-| PATCH/DELETE | `/content/lessons/{id}` | | 404 |
-| PUT | `/content/courses/{id}/lessons/order` | `{lesson_ids: [uuid]}` | 422 |
+| PATCH/DELETE | `/content/lessons/{id}` | DELETE : brouillon supprimé, leçon publiée archivée (DEC-063) | 404, 409 course_archived |
+| PUT | `/content/courses/{id}/lessons/order` | `{ids: [uuid]}` (toutes les leçons non archivées, une fois chacune) → 204 | 422 order_mismatch |
 | GET | `/content/lessons/{id}` | → `Lesson{blocks, exercises (avec answer_key)}` (auteurs) | 404 |
 | POST | `/content/lessons/{id}/blocks` | `{kind: text\|example\|vocabulary_list\|document\|audio_tts, body}` (texte riche sanitisé côté serveur) | 422 |
-| PATCH/DELETE | `/content/blocks/{id}` ; PUT `/content/lessons/{id}/blocks/order` | | |
+| PATCH/DELETE | `/content/blocks/{id}` ; PUT `/content/lessons/{id}/blocks/order` `{ids}` | PATCH `{body}` (le type ne change pas) ; bloc `document` : 422 `documents_unavailable` jusqu'à 6A.2 | 404, 422 invalid_block |
 | POST | `/content/lessons/{id}/exercises` | `ExerciseIn{usage: practice\|assessment\|reinforcement, type, skill, prompt, answer_key, difficulty, points, notion_ids?}` → 201 (`origin=manual`, `review_status=draft`) ; validation du couple `prompt/answer_key` par type | 422 |
-| PATCH/DELETE | `/content/exercises/{id}` | | 404 |
+| PATCH/DELETE | `/content/exercises/{id}` | DELETE : brouillon supprimé, exercice publié archivé | 404, 409 notion_required |
 | POST | `/content/exercises/{id}/publish` ; POST `/content/lessons/{id}/exercises/publish` `{exercise_ids}` | → publiés (DEC-026) | |
-| GET/POST | `/content/notions` | `?language&q` ; POST `{language_code, kind, front, back, explanation?, examples?, cefr_level?, base_difficulty}` (scope selon rôle ; dédoublonnage sur `normalized_key` → renvoie l'existante) | |
+| GET/POST | `/content/notions` | `?language&q&cursor` → `Page[Notion]` ; POST → 201 (créée) ou 200 (existante) ; `{language_code, kind, front, back, explanation?, examples?, cefr_level?, base_difficulty}` (scope selon rôle ; dédoublonnage sur `normalized_key` → renvoie l'existante) | |
 | PUT | `/content/exercises/{id}/notions` | `{notion_ids}` | |
 
 ### 3.11 `documents` — PDF (DEC-003)

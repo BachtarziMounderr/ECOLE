@@ -35,6 +35,14 @@ async def owner_db(owner_engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
         yield session
 
 
+@pytest.fixture(scope="module")
+async def app_engine() -> AsyncIterator[AsyncEngine]:
+    """Connects as the application role (NOBYPASSRLS), to test policies directly."""
+    engine = create_async_engine(str(get_settings().database_url))
+    yield engine
+    await engine.dispose()
+
+
 @pytest.fixture(autouse=True)
 async def _clean_state(owner_engine: AsyncEngine) -> AsyncIterator[None]:
     yield

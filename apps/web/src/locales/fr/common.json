@@ -694,7 +694,6 @@
       "teachers_one": "Professeur : {{list}}",
       "teachers_other": "Professeurs : {{list}}",
       "upcoming": "Bientôt dans ton espace",
-      "learn": "Les leçons et exercices de tes classes, à ton niveau.",
       "speak": "Des conversations avec l’IA pour pratiquer à l’oral et à l’écrit.",
       "review": "Des révisions espacées pour retenir ce que tu apprends.",
       "classCount_one": "{{count}} classe en cours.",
@@ -1097,5 +1096,29 @@
       "empty": "La bibliothèque est vide. Créez des cours dans",
       "saved": "Accès à la bibliothèque enregistrés."
     }
+  },
+  "learn": {
+    "title": "Mes cours",
+    "lead": "Les cours que suivent vos classes, publiés par vos professeurs et votre école.",
+    "dashboard": "Ouvrir les cours de vos classes et lire les leçons.",
+    "empty": "Aucun cours pour l'instant. Ils apparaissent ici dès qu'un professeur en publie un pour votre classe.",
+    "lessons_one": "{{count}} leçon",
+    "lessons_other": "{{count}} leçons",
+    "open": "Ouvrir {{title}}",
+    "at": "avec {{school}}",
+    "path": "Leçons du cours",
+    "noLesson": "Ce cours n'a pas encore de leçon publiée.",
+    "exercises_zero": "Pas encore d'exercice",
+    "exercises_one": "{{count}} exercice",
+    "exercises_other": "{{count}} exercices",
+    "locked": "S'ouvre quand vous aurez réussi la leçon précédente.",
+    "courseNotFound": "Ce cours n'existe pas ou ne vous est plus accessible.",
+    "lessonNotFound": "Cette leçon n'existe pas ou ne vous est plus accessible.",
+    "goal": "À la fin de la leçon",
+    "noContent": "Cette leçon n'a pas encore de contenu.",
+    "practiceTitle": "S'entraîner",
+    "practiceSoon": "Les exercices de cette leçon et l'évaluation qui débloque la suite arrivent avec la prochaine version : vous pouvez déjà lire la leçon.",
+    "start": "Commencer les exercices",
+    "next": "Leçon suivante"
   }
 }

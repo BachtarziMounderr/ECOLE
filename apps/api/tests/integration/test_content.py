@@ -634,7 +634,7 @@ async def test_rls_isolates_content_without_the_service_checks(
         )
         assert updated.rowcount == 0  # type: ignore[attr-defined]
 
-    async with AsyncSession(app_engine) as s, s.begin():  # learners: nothing until Phase 6B
+    async with AsyncSession(app_engine) as s, s.begin():  # a learner without enrolment sees nothing
         await set_rls_context(
             s, role="student", user_id=uuid.uuid4(), student_school_ids=(school_a.id,)
         )

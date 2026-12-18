@@ -6,11 +6,11 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Header, Query, Response, UploadFile, status
 
-from app.core.authz import DbSession, Principal, Staff, SuperAdmin, require_roles
+from app.core.authz import DbSession, Principal, Staff, Student, SuperAdmin, require_roles
 from app.core.jobs import enqueue
 from app.core.pagination import Cursor, Limit, Page
 from app.integrations.pdf import MAX_BYTES as MAX_PDF_BYTES
-from app.modules.content import access, courses, documents, generation, lessons, notions
+from app.modules.content import access, courses, documents, generation, learner, lessons, notions
 from app.modules.content.models import ContentScope, PublicationStatus
 from app.modules.content.schemas import (
     AIJobIn,
@@ -45,6 +45,7 @@ from app.modules.identity.models import UserRole
 
 content_router = APIRouter(prefix="/content", tags=["content"])
 library_router = APIRouter(prefix="/platform", tags=["platform"])
+learn_router = APIRouter(prefix="/learning", tags=["learning"])
 
 # Authors: super-admin (global library), school admins and teachers (their school).
 Author = Annotated[
@@ -402,3 +403,38 @@ async def set_library(
     school_id: uuid.UUID, body: LibraryIn, principal: SuperAdmin, session: DbSession
 ) -> list[LibraryCourse]:
     return await courses.set_library(session, principal, school_id, body)
+
+
+# --- learner (read only) ------------------------------------------------------------------
+
+
+@learn_router.get("/courses", response_model=list[learner.LearnerCourse])
+async def learner_courses(
+    principal: Student,
+    session: DbSession,
+    language: Annotated[str | None, Query(max_length=8)] = None,
+) -> list[learner.LearnerCourse]:
+    return await learner.list_courses(session, principal, language=language)
+
+
+@learn_router.get("/courses/{course_id}", response_model=learner.LearnerCourseDetail)
+async def learner_course(
+    course_id: uuid.UUID, principal: Student, session: DbSession
+) -> learner.LearnerCourseDetail:
+    return await learner.get_course(session, principal, course_id)
+
+
+@learn_router.get("/lessons/{lesson_id}", response_model=learner.LearnerLesson)
+async def learner_lesson(
+    lesson_id: uuid.UUID, principal: Student, session: DbSession
+) -> learner.LearnerLesson:
+    return await learner.get_lesson(session, principal, lesson_id)
+
+
+@learn_router.get(
+    "/documents/{document_id}/download-url", response_model=learner.LearnerDownloadUrl
+)
+async def learner_document_url(
+    document_id: uuid.UUID, principal: Student, session: DbSession
+) -> learner.LearnerDownloadUrl:
+    return await learner.document_url(session, principal, document_id)

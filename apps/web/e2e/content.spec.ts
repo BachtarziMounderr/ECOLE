@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { login } from './helpers'
+import { login, logout } from './helpers'
 
 const stamp = Date.now().toString(36)
 // Authoring journey with a background PDF read and an AI job: more than the default 30 s.
@@ -34,7 +34,7 @@ function makePdf(text: string): Buffer {
   return Buffer.from(pdf, 'latin1')
 }
 
-test('a teacher builds a lesson, adds a PDF, reviews AI drafts and publishes them', async ({ page }) => {
+test('a teacher builds a lesson, adds a PDF, reviews AI drafts, publishes, and only their class sees it', async ({ page }) => {
   const course = `Everyday English ${stamp}`
   await login(page, 'prof.anglais')
   await expect(page).toHaveURL(/\/teach$/)
@@ -70,14 +70,19 @@ test('a teacher builds a lesson, adds a PDF, reviews AI drafts and publishes the
   await blockDialog.getByRole('button', { name: 'Ajouter', exact: true }).click()
   await expect(page.getByText('could I have half a kilo, please?')).toBeVisible()
 
-  // A hand-written multiple-choice question.
+  // A hand-written multiple-choice evaluation, tied to a new notion.
   await page.getByRole('button', { name: 'Ajouter un exercice' }).click()
   const exerciseDialog = page.getByRole('dialog', { name: 'Nouvel exercice' })
+  await exerciseDialog.getByLabel('Usage').selectOption('assessment')
   await exerciseDialog.getByLabel('Question', { exact: true }).fill('Which request is polite?')
   await exerciseDialog.getByRole('textbox', { name: 'Proposition 1' }).fill('Give me apples.')
   await exerciseDialog.getByRole('textbox', { name: 'Proposition 2' }).fill('Could I have some apples, please?')
   await exerciseDialog.getByRole('textbox', { name: 'Proposition 3' }).fill('Apples. Now.')
   await exerciseDialog.getByLabel('La proposition 2 est la bonne réponse').check()
+  await exerciseDialog.getByRole('textbox', { name: 'Notion', exact: true }).fill(`could I have ${stamp}`)
+  await exerciseDialog.getByRole('textbox', { name: 'Sens ou traduction' }).fill('polite request')
+  await exerciseDialog.getByRole('button', { name: 'Créer et ajouter' }).click()
+  await expect(exerciseDialog.getByRole('list', { name: 'Notions choisies' })).toContainText(`could I have ${stamp}`)
   await expectAccessible(page)
   await exerciseDialog.getByRole('button', { name: "Créer l'exercice" }).click()
   await expect(page.getByText('Which request is polite?')).toBeVisible()
@@ -103,4 +108,32 @@ test('a teacher builds a lesson, adds a PDF, reviews AI drafts and publishes the
   await page.getByRole('button', { name: /Publier (le brouillon|les \d+ brouillons)/ }).click()
   await expect(page.getByText(/exercices? publiés?\./)).toBeVisible()
   await expect(page.getByRole('button', { name: /Publier (le brouillon|les \d+ brouillons)/ })).toHaveCount(0)
+
+  // Publish the course and assign it to class B1.
+  await page.getByRole('link', { name: course }).click()
+  await page.getByRole('button', { name: 'Publier', exact: true }).click()
+  await expect(page.getByText('Cours publié.')).toBeVisible()
+  await page.getByLabel('Classe', { exact: true }).selectOption({ label: 'Anglais B1 — Terminale (B1)' })
+  await page.getByRole('button', { name: 'Attribuer' }).click()
+  await expect(page.getByText('Cours attribué.')).toBeVisible()
+  await logout(page)
+
+  // Amel (class B1) reads it; Yanis (class A2) does not see it.
+  await login(page, 'amel')
+  await page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Apprendre' }).click()
+  await expect(page).toHaveURL(/\/app\/learn$/)
+  await page.getByRole('link', { name: `Ouvrir ${course}` }).click()
+  await expectAccessible(page)
+  await page.getByRole('link', { name: /At the market/ }).click()
+  await expect(page.getByRole('heading', { name: 'At the market' })).toBeVisible()
+  await expect(page.getByText('could I have half a kilo, please?')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Commencer les exercices' })).toBeDisabled()
+  await expectAccessible(page)
+  await logout(page)
+
+  await login(page, 'yanis')
+  await expect(page).toHaveURL(/\/app$/)
+  await page.goto('/app/learn')
+  await expect(page.getByRole('heading', { name: 'Mes cours' })).toBeVisible()
+  await expect(page.getByText(course)).toHaveCount(0)
 })

@@ -13,7 +13,7 @@ from app.core.jobs import close_jobs
 from app.core.logging import configure_logging
 from app.core.middleware import CsrfMiddleware, RequestIdMiddleware
 from app.core.redis import close_redis
-from app.modules.content.router import content_router, library_router
+from app.modules.content.router import content_router, learn_router, library_router
 from app.modules.identity.router import auth_router, me_router
 from app.modules.platform.router import platform_router
 from app.modules.school.router import join_router, school_router, teach_router
@@ -51,6 +51,7 @@ def create_app() -> FastAPI:
         teach_router,
         content_router,
         library_router,
+        learn_router,
     ):
         app.include_router(router, prefix="/api/v1")
     return app

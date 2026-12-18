@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { BookOpen, Layers, MessagesSquare } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
 import { Section } from '@/components/layout/page'
 import { PhotoCredits, coverFor } from '@/components/media/photos'
 import { Alert } from '@/components/ui/alert'
@@ -72,11 +73,22 @@ function Home() {
           ) : null}
         </Section>
         <aside className="flex flex-col gap-10" aria-label={t('dashboard.aside')}>
+          <Link
+            to="/app/learn"
+            className="border-line bg-surface hover:border-primary/40 flex gap-3 rounded-[var(--radius-lg)] border p-4 transition-colors"
+          >
+            <span className="bg-primary/10 text-primary grid size-9 shrink-0 place-items-center rounded-[var(--radius-md)]">
+              <BookOpen aria-hidden="true" className="size-5" />
+            </span>
+            <span className="flex flex-col gap-0.5">
+              <span className="font-medium">{t('learn.title')}</span>
+              <span className="text-muted text-sm">{t('learn.dashboard')}</span>
+            </span>
+          </Link>
           <JoinClass />
           <Upcoming
             title={t('dashboard.student.upcoming')}
             items={[
-              { icon: BookOpen, label: t('nav.student.learn'), body: t('dashboard.student.learn') },
               { icon: MessagesSquare, label: t('nav.student.speak'), body: t('dashboard.student.speak') },
               { icon: Layers, label: t('nav.student.review'), body: t('dashboard.student.review') },
             ]}

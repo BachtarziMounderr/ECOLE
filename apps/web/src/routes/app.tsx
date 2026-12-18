@@ -14,7 +14,7 @@ function AppLayout() {
   const { me } = Route.useRouteContext()
   const nav: NavItem[] = [
     { label: t('nav.student.today'), icon: Sun, to: '/app' },
-    { label: t('nav.student.learn'), icon: BookOpen },
+    { label: t('nav.student.learn'), icon: BookOpen, to: '/app/learn' },
     { label: t('nav.student.speak'), icon: MessagesSquare },
     { label: t('nav.student.review'), icon: Layers },
     { label: t('nav.student.progress'), icon: TrendingUp },

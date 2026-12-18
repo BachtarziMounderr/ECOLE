@@ -286,9 +286,10 @@ Les éléments générés sont créés en `draft` (`origin=ai_generated`) et n'a
 | POST | `/learning/languages` | ÉL | `{language_code, path_school: bool, path_communication: bool}` → 201 (niveau à définir : test ou A1, sauf niveau fourni par l'école) | 409, 422 |
 | PATCH | `/learning/languages/{code}` | ÉL | `{path_school_enabled?, path_communication_enabled?}` (P1 refusé si indisponible, DEC-009) | 409 path_unavailable |
 | DELETE | `/learning/languages/{code}` | ÉL | archivage (données conservées) | |
-| GET | `/learning/{lang}/courses` | ÉL | → cours accessibles : affectés à ses classes actives + globaux publiés (DEC-009) `[{course, progress_pct, next_lesson_id}]` | |
-| GET | `/learning/courses/{id}` | ÉL | → `{course, lessons: [{id, title, position, status: locked\|available\|in_progress\|validated\|needs_reinforcement, best_score}]}` | 404 |
-| GET | `/learning/lessons/{id}` | ÉL | → `{lesson, blocks, practice_exercises (sans answer_key), has_assessment}` | 404, 423 lesson_locked |
+| GET | `/learning/courses?language=` | ÉL | → cours accessibles : publiés et affectés à ses classes/groupes actifs (DEC-067) ; globaux des autonomes en Phase 7 (DEC-009) `[{id, title, language_code, cefr_level, school_id, school_name, lesson_count, sequential_unlock}]` ; `progress_pct` en Phase 8 | |
+| GET | `/learning/courses/{id}` | ÉL | → `{course, lessons: [{id, title, objective, position, exercise_count, unlocked}]}` (statut détaillé et `best_score` en Phase 8) | 404 |
+| GET | `/learning/lessons/{id}` | ÉL | → `{lesson, blocks, exercises (énoncé seul, sans answer_key ni explication), documents, next_lesson_id}` | 404, 423 lesson_locked |
+| GET | `/learning/documents/{id}/download-url` | ÉL | → `{url, expires_at}` (5 min) si le PDF est montré dans une leçon ouverte | 404 |
 | POST | `/learning/exercises/{id}/answer` | ÉL | `{answer, response_time_ms, hint_used, context: practice\|reinforcement, client_event_id}` → `{is_correct, score, correct_answer, explanation?, feedback?: AIFeedback (free_text), notions_updated}` | 404, 503 (free_text, IA indisponible → `pending_ai_correction`) |
 | POST | `/learning/lessons/{id}/assessment` | ÉL | → 201 `{attempt_id, exercises (sans answer_key)}` | 423, 409 attempt_in_progress |
 | POST | `/learning/assessment-attempts/{id}/submit` | ÉL | `{answers: [{exercise_id, answer, response_time_ms}], client_event_id}` → `{score, passed, threshold, lesson_status, next_lesson_unlocked?, failed_notions: [Notion], reinforcement_available}` (score calculé serveur, DEC-020) | 404, 409 already_submitted |

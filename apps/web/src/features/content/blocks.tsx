@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { FileText, Volume2 } from 'lucide-react'
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Alert } from '@/components/ui/alert'
@@ -28,7 +28,7 @@ export function speak(text: string, language: string) {
   return true
 }
 
-function ListenButton({ text, language }: { text: string; language: string }) {
+export function ListenButton({ text, language }: { text: string; language: string }) {
   const { t } = useTranslation()
   const supported = typeof window !== 'undefined' && 'speechSynthesis' in window
   return (
@@ -61,7 +61,17 @@ function DocumentLink({ documentId }: { documentId: string }) {
   )
 }
 
-export function BlockView({ block, language }: { block: BlockOut; language: string }) {
+/** A lesson block as the learner reads it. `renderDocument` lets each space open PDFs through
+ * its own API (authors and learners do not use the same routes). */
+export function BlockView({
+  block,
+  language,
+  renderDocument = (id) => <DocumentLink documentId={id} />,
+}: {
+  block: BlockOut
+  language: string
+  renderDocument?: (documentId: string) => ReactNode
+}) {
   const { t } = useTranslation()
   const b = block.body as Json
   switch (block.kind) {
@@ -111,7 +121,7 @@ export function BlockView({ block, language }: { block: BlockOut; language: stri
         </div>
       )
     case 'document':
-      return <DocumentLink documentId={str(b.document_id)} />
+      return renderDocument(str(b.document_id))
   }
 }
 

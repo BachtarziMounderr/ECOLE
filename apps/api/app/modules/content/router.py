@@ -4,15 +4,17 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Query, Response, UploadFile, status
+from fastapi import APIRouter, Depends, File, Header, Query, Response, UploadFile, status
 
 from app.core.authz import DbSession, Principal, Staff, SuperAdmin, require_roles
 from app.core.jobs import enqueue
 from app.core.pagination import Cursor, Limit, Page
 from app.integrations.pdf import MAX_BYTES as MAX_PDF_BYTES
-from app.modules.content import access, courses, documents, lessons, notions
+from app.modules.content import access, courses, documents, generation, lessons, notions
 from app.modules.content.models import ContentScope, PublicationStatus
 from app.modules.content.schemas import (
+    AIJobIn,
+    AIJobOut,
     AssignmentIn,
     AssignmentOut,
     BlockIn,
@@ -345,6 +347,44 @@ async def delete_document(
     await session.commit()
     await documents.remove_object(key)
     return _no_content()
+
+
+# --- AI drafts ----------------------------------------------------------------------------
+
+
+@content_router.post(
+    "/lessons/{lesson_id}/ai-jobs",
+    response_model=AIJobOut,
+    status_code=202,
+)
+async def request_ai_drafts(
+    lesson_id: uuid.UUID,
+    body: AIJobIn,
+    principal: Author,
+    session: DbSession,
+    idempotency_key: Annotated[
+        str | None, Header(alias="Idempotency-Key", max_length=100, pattern=r"^[\w.:-]+$")
+    ] = None,
+) -> AIJobOut:
+    job, created = await generation.create_job(session, principal, lesson_id, body, idempotency_key)
+    out = generation.job_out(job)
+    if created:
+        # The worker reads the job in its own transaction: commit before enqueueing.
+        await session.commit()
+        await enqueue("run_ai_generation", str(job.id))
+    return out
+
+
+@content_router.get("/ai-jobs", response_model=list[AIJobOut])
+async def list_ai_jobs(
+    lesson_id: uuid.UUID, principal: Author, session: DbSession
+) -> list[AIJobOut]:
+    return await generation.list_jobs(session, principal, lesson_id)
+
+
+@content_router.get("/ai-jobs/{job_id}", response_model=AIJobOut)
+async def get_ai_job(job_id: uuid.UUID, principal: Author, session: DbSession) -> AIJobOut:
+    return generation.job_out(await generation.readable_job(session, principal, job_id))
 
 
 # --- library grants -----------------------------------------------------------------------

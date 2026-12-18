@@ -1,14 +1,15 @@
 """Global reference data, platform settings and audit log."""
 
+import enum
 import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import ForeignKey, Index, SmallInteger, String, func, text
+from sqlalchemy import BigInteger, ForeignKey, Index, SmallInteger, String, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.model_base import Base, UUIDPk
+from app.core.model_base import Base, UUIDPk, pg_enum
 
 
 class Language(Base):
@@ -54,3 +55,41 @@ class AuditLog(UUIDPk, Base):
     )
     ip_hash: Mapped[str | None] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class AIUsageFeature(enum.StrEnum):
+    CONVERSATION = "conversation"
+    CORRECTION = "correction"
+    GENERATION = "generation"
+    PLACEMENT = "placement"
+    TTS = "tts"
+
+
+class AIUsageStatus(enum.StrEnum):
+    OK = "ok"
+    ERROR = "error"
+    TIMEOUT = "timeout"
+    FALLBACK = "fallback"
+
+
+class AIUsage(Base):
+    """One row per AI provider call (AI_ARCHITECTURE §14). Written by the backend only;
+    readable by the platform only. Never any prompt or message content."""
+
+    __tablename__ = "ai_usage"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    school_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("schools.id", ondelete="SET NULL"), index=True
+    )
+    feature: Mapped[AIUsageFeature] = mapped_column(pg_enum(AIUsageFeature, "ai_usage_feature"))
+    provider: Mapped[str] = mapped_column(String(40))
+    model: Mapped[str] = mapped_column(String(80))
+    input_tokens: Mapped[int] = mapped_column(default=0)
+    output_tokens: Mapped[int] = mapped_column(default=0)
+    characters: Mapped[int] = mapped_column(default=0)
+    estimated_cost_micros: Mapped[int] = mapped_column(BigInteger, default=0)
+    latency_ms: Mapped[int] = mapped_column(default=0)
+    status: Mapped[AIUsageStatus] = mapped_column(pg_enum(AIUsageStatus, "ai_usage_status"))
+    created_at: Mapped[datetime] = mapped_column(index=True)

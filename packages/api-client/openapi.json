@@ -1,6 +1,201 @@
 {
   "components": {
     "schemas": {
+      "AIJobIn": {
+        "additionalProperties": false,
+        "properties": {
+          "document_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AIJobKind"
+          },
+          "params": {
+            "$ref": "#/components/schemas/AIJobParams"
+          },
+          "source": {
+            "enum": [
+              "lesson_text",
+              "document"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "source"
+        ],
+        "title": "AIJobIn",
+        "type": "object"
+      },
+      "AIJobKind": {
+        "enum": [
+          "exercises",
+          "flashcards",
+          "notions"
+        ],
+        "title": "AIJobKind",
+        "type": "string"
+      },
+      "AIJobOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AIJobKind"
+          },
+          "lesson_id": {
+            "format": "uuid",
+            "title": "Lesson Id",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": true,
+            "title": "Params",
+            "type": "object"
+          },
+          "prompt_version": {
+            "title": "Prompt Version",
+            "type": "string"
+          },
+          "result_summary": {
+            "additionalProperties": true,
+            "title": "Result Summary",
+            "type": "object"
+          },
+          "source_document_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Document Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AIJobStatus"
+          }
+        },
+        "required": [
+          "id",
+          "lesson_id",
+          "kind",
+          "status",
+          "source_document_id",
+          "params",
+          "result_summary",
+          "error_code",
+          "prompt_version",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "AIJobOut",
+        "type": "object"
+      },
+      "AIJobParams": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "default": 5,
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "skill": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Skill"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "types": {
+            "items": {
+              "enum": [
+                "mcq",
+                "fill_blank",
+                "matching",
+                "ordering",
+                "short_answer",
+                "free_text",
+                "listening_mcq"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Types",
+            "type": "array"
+          },
+          "usage": {
+            "default": "practice",
+            "enum": [
+              "practice",
+              "assessment"
+            ],
+            "title": "Usage",
+            "type": "string"
+          }
+        },
+        "title": "AIJobParams",
+        "type": "object"
+      },
+      "AIJobStatus": {
+        "enum": [
+          "queued",
+          "running",
+          "succeeded",
+          "failed"
+        ],
+        "title": "AIJobStatus",
+        "type": "string"
+      },
       "AdminCreate": {
         "additionalProperties": false,
         "properties": {
@@ -5615,6 +5810,96 @@
         ]
       }
     },
+    "/api/v1/content/ai-jobs": {
+      "get": {
+        "operationId": "list_ai_jobs_api_v1_content_ai_jobs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lesson Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AIJobOut"
+                  },
+                  "title": "Response List Ai Jobs Api V1 Content Ai Jobs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Ai Jobs",
+        "tags": [
+          "content"
+        ]
+      }
+    },
+    "/api/v1/content/ai-jobs/{job_id}": {
+      "get": {
+        "operationId": "get_ai_job_api_v1_content_ai_jobs__job_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIJobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Ai Job",
+        "tags": [
+          "content"
+        ]
+      }
+    },
     "/api/v1/content/assignments/{assignment_id}": {
       "delete": {
         "operationId": "unassign_api_v1_content_assignments__assignment_id__delete",
@@ -6876,6 +7161,77 @@
           }
         },
         "summary": "Patch Lesson",
+        "tags": [
+          "content"
+        ]
+      }
+    },
+    "/api/v1/content/lessons/{lesson_id}/ai-jobs": {
+      "post": {
+        "operationId": "request_ai_drafts_api_v1_content_lessons__lesson_id__ai_jobs_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lesson Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "pattern": "^[\\w.:-]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AIJobIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIJobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Ai Drafts",
         "tags": [
           "content"
         ]

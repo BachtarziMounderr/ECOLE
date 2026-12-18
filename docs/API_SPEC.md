@@ -275,7 +275,7 @@ Rôles : SA (scope `global`), AD (scope `school`/`class` de son école), PR (sco
 |---|---|---|---|---|
 | POST | `/content/lessons/{id}/ai-jobs` | auteurs du cours | `{kind: exercises\|flashcards\|notions, source: lesson_text\|document, document_id?, params: {count 1..20, types?: [exercise_type], usage?: practice\|assessment, skill?}}` + `Idempotency-Key` → 202 `AIJob` | 404, 409 no_text, 429 quota école, 503 |
 | GET | `/content/ai-jobs/{id}` | demandeur, AD | → `{status, result_summary: {created_exercise_ids, created_notion_ids, rejected_items}, error_code?}` | 404 |
-| GET | `/content/ai-jobs` | idem | `?lesson_id` → `Page[AIJob]` | |
+| GET | `/content/ai-jobs` | idem | `?lesson_id` (obligatoire) → `[AIJob]` (50 derniers ; le professeur voit les siens) | 404 |
 
 Les éléments générés sont créés en `draft` (`origin=ai_generated`) et n'apparaissent aux élèves qu'après publication.
 

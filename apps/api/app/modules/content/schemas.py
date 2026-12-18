@@ -8,6 +8,8 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstra
 
 from app.domain.plain_text import plain_text
 from app.modules.content.models import (
+    AIJobKind,
+    AIJobStatus,
     BlockKind,
     ContentScope,
     ExerciseOrigin,
@@ -325,3 +327,40 @@ class DownloadUrlOut(BaseModel):
 
 class DocumentTextOut(BaseModel):
     extracted_text: str
+
+
+GeneratedType = Literal[
+    "mcq", "fill_blank", "matching", "ordering", "short_answer", "free_text", "listening_mcq"
+]
+
+
+def _default_types() -> list[GeneratedType]:
+    return ["mcq", "fill_blank"]
+
+
+class AIJobParams(_In):
+    count: int = Field(default=5, ge=1, le=20)
+    types: list[GeneratedType] = Field(default_factory=_default_types, min_length=1)
+    usage: Literal["practice", "assessment"] = "practice"
+    skill: Skill | None = None
+
+
+class AIJobIn(_In):
+    kind: AIJobKind
+    source: Literal["lesson_text", "document"]
+    document_id: uuid.UUID | None = None
+    params: AIJobParams = Field(default_factory=AIJobParams)
+
+
+class AIJobOut(BaseModel):
+    id: uuid.UUID
+    lesson_id: uuid.UUID
+    kind: AIJobKind
+    status: AIJobStatus
+    source_document_id: uuid.UUID | None
+    params: dict[str, Any]
+    result_summary: dict[str, Any]
+    error_code: str | None
+    prompt_version: str
+    created_at: datetime
+    finished_at: datetime | None

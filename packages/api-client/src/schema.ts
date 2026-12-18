@@ -310,6 +310,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/content/ai-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Ai Jobs */
+        get: operations["list_ai_jobs_api_v1_content_ai_jobs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/ai-jobs/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Ai Job */
+        get: operations["get_ai_job_api_v1_content_ai_jobs__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/content/assignments/{assignment_id}": {
         parameters: {
             query?: never;
@@ -607,6 +641,23 @@ export interface paths {
         head?: never;
         /** Patch Lesson */
         patch: operations["patch_lesson_api_v1_content_lessons__lesson_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/content/lessons/{lesson_id}/ai-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request Ai Drafts */
+        post: operations["request_ai_drafts_api_v1_content_lessons__lesson_id__ai_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/content/lessons/{lesson_id}/blocks": {
@@ -1565,6 +1616,81 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AIJobIn */
+        AIJobIn: {
+            /** Document Id */
+            document_id?: string | null;
+            kind: components["schemas"]["AIJobKind"];
+            params?: components["schemas"]["AIJobParams"];
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "lesson_text" | "document";
+        };
+        /**
+         * AIJobKind
+         * @enum {string}
+         */
+        AIJobKind: "exercises" | "flashcards" | "notions";
+        /** AIJobOut */
+        AIJobOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Error Code */
+            error_code: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["AIJobKind"];
+            /**
+             * Lesson Id
+             * Format: uuid
+             */
+            lesson_id: string;
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+            /** Prompt Version */
+            prompt_version: string;
+            /** Result Summary */
+            result_summary: {
+                [key: string]: unknown;
+            };
+            /** Source Document Id */
+            source_document_id: string | null;
+            status: components["schemas"]["AIJobStatus"];
+        };
+        /** AIJobParams */
+        AIJobParams: {
+            /**
+             * Count
+             * @default 5
+             */
+            count: number;
+            skill?: components["schemas"]["Skill"] | null;
+            /** Types */
+            types?: ("mcq" | "fill_blank" | "matching" | "ordering" | "short_answer" | "free_text" | "listening_mcq")[];
+            /**
+             * Usage
+             * @default practice
+             * @enum {string}
+             */
+            usage: "practice" | "assessment";
+        };
+        /**
+         * AIJobStatus
+         * @enum {string}
+         */
+        AIJobStatus: "queued" | "running" | "succeeded" | "failed";
         /** AdminCreate */
         AdminCreate: {
             /**
@@ -3815,6 +3941,68 @@ export interface operations {
             };
         };
     };
+    list_ai_jobs_api_v1_content_ai_jobs_get: {
+        parameters: {
+            query: {
+                lesson_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AIJobOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ai_job_api_v1_content_ai_jobs__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AIJobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     unassign_api_v1_content_assignments__assignment_id__delete: {
         parameters: {
             query?: never;
@@ -4657,6 +4845,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LessonDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_ai_drafts_api_v1_content_lessons__lesson_id__ai_jobs_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AIJobIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AIJobOut"];
                 };
             };
             /** @description Validation Error */

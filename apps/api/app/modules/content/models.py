@@ -307,3 +307,48 @@ class Document(UUIDPk, Base):
     error_code: Mapped[str | None] = mapped_column(String(40))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     extracted_at: Mapped[datetime | None]
+
+
+class AIJobKind(enum.StrEnum):
+    EXERCISES = "exercises"
+    FLASHCARDS = "flashcards"
+    NOTIONS = "notions"
+
+
+class AIJobStatus(enum.StrEnum):
+    QUEUED = "queued"
+    RUNNING = "running"
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+
+
+class AIGenerationJob(UUIDPk, Base):
+    """A teacher's request for AI drafts (DEC-026, REQ-CNT-014). Everything it creates is a
+    `draft` the author reviews; the job keeps only a non-personal summary."""
+
+    __tablename__ = "ai_generation_jobs"
+    __table_args__ = (UniqueConstraint("requested_by", "idempotency_key"),)
+
+    school_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("schools.id", ondelete="CASCADE"), index=True
+    )
+    requested_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    lesson_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("lessons.id", ondelete="CASCADE"), index=True
+    )
+    source_document_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("documents.id", ondelete="SET NULL")
+    )
+    kind: Mapped[AIJobKind] = mapped_column(pg_enum(AIJobKind, "ai_job_kind"))
+    status: Mapped[AIJobStatus] = mapped_column(
+        pg_enum(AIJobStatus, "ai_job_status"), default=AIJobStatus.QUEUED
+    )
+    params: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    result_summary: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, server_default="{}")
+    provider: Mapped[str | None] = mapped_column(String(40))
+    model: Mapped[str | None] = mapped_column(String(80))
+    prompt_version: Mapped[str] = mapped_column(String(20))
+    error_code: Mapped[str | None] = mapped_column(String(40))
+    idempotency_key: Mapped[str | None] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    finished_at: Mapped[datetime | None]

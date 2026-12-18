@@ -3,6 +3,7 @@ or school notions; a learner's personal notions (Phase 9) never appear here."""
 
 import re
 import unicodedata
+import uuid
 
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -12,7 +13,7 @@ from app.core.errors import forbidden
 from app.core.ids import uuid7
 from app.core.pagination import Page, decode_cursor, page_of
 from app.modules.content.courses import language_available
-from app.modules.content.models import ContentScope, Notion
+from app.modules.content.models import ContentScope, Notion, NotionKind
 from app.modules.content.schemas import NotionCreate, NotionOut
 from app.modules.identity.models import UserRole
 from app.modules.school import scope as school_scope
@@ -82,31 +83,17 @@ async def create_notion(
 ) -> tuple[NotionOut, bool]:
     """Returns (notion, created). An existing notion with the same key is returned as is."""
     if principal.role == UserRole.SUPER_ADMIN:
-        scope, school_id = ContentScope.GLOBAL, None
+        school_id = None
     elif principal.is_staff:
-        scope, school_id = ContentScope.SCHOOL, school_scope.school_id_of(principal)
+        school_id = school_scope.school_id_of(principal)
     else:
         raise forbidden()
     await language_available(session, principal, body.language_code, global_scope=school_id is None)
-    key = normalized_key(body.front)
-    existing = await session.scalar(
-        select(Notion).where(
-            Notion.language_code == body.language_code,
-            Notion.scope == scope,
-            Notion.school_id.is_(None) if school_id is None else Notion.school_id == school_id,
-            Notion.owner_id.is_(None),
-            Notion.normalized_key == key,
-        )
-    )
-    if existing is not None:
-        return _out(existing), False
-    notion = Notion(
-        id=uuid7(),
+    notion, created = await find_or_create(
+        session,
+        school_id=school_id,
         language_code=body.language_code,
         kind=body.kind,
-        normalized_key=key,
-        scope=scope,
-        school_id=school_id,
         front=body.front,
         back=body.back,
         explanation=body.explanation,
@@ -115,6 +102,52 @@ async def create_notion(
         base_difficulty=body.base_difficulty,
         created_by=principal.user_id,
     )
+    return _out(notion), created
+
+
+async def find_or_create(
+    session: AsyncSession,
+    *,
+    school_id: uuid.UUID | None,
+    language_code: str,
+    kind: NotionKind,
+    front: str,
+    back: str,
+    explanation: str | None,
+    examples: list[str],
+    cefr_level: str | None,
+    base_difficulty: int,
+    created_by: uuid.UUID | None,
+) -> tuple[Notion, bool]:
+    """Global (school_id None) or school notion; the existing one wins on the same key."""
+    scope = ContentScope.GLOBAL if school_id is None else ContentScope.SCHOOL
+    key = normalized_key(front)
+    existing = await session.scalar(
+        select(Notion).where(
+            Notion.language_code == language_code,
+            Notion.scope == scope,
+            Notion.school_id.is_(None) if school_id is None else Notion.school_id == school_id,
+            Notion.owner_id.is_(None),
+            Notion.normalized_key == key,
+        )
+    )
+    if existing is not None:
+        return existing, False
+    notion = Notion(
+        id=uuid7(),
+        language_code=language_code,
+        kind=kind,
+        normalized_key=key,
+        scope=scope,
+        school_id=school_id,
+        front=front,
+        back=back,
+        explanation=explanation,
+        examples=examples,
+        cefr_level=cefr_level,
+        base_difficulty=base_difficulty,
+        created_by=created_by,
+    )
     session.add(notion)
     await session.flush()
-    return _out(notion), True
+    return notion, True

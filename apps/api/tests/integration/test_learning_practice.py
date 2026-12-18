@@ -335,6 +335,36 @@ async def test_free_text_is_corrected_by_the_ai(
         {"u": s["learner"].id},
     )
     assert usage == 2
+    # Bounds the model cannot override: a text far past max_words is capped at half marks.
+    rambling = " ".join(["Last weekend I visited my grandmother."] * 25)
+    capped = (await client.post(url, json={"answer": {"text": rambling}})).json()
+    assert capped["score"] == 0.5 and capped["is_correct"] is False
+
+
+async def test_without_marked_assessment_practice_hides_keys_until_validated(
+    client: AsyncClient, owner_db: AsyncSession
+) -> None:
+    """No exercise marked `assessment`: every gradable one counts in the assessment, so its
+    key is not revealed in practice before the lesson is validated."""
+    s = await _setup(client, owner_db)
+    await owner_db.execute(
+        text("UPDATE exercises SET usage = 'practice' WHERE lesson_id = :l"),
+        {"l": s["lessons"][0]},
+    )
+    await owner_db.commit()
+    lesson = (await client.get(f"{LEARN}/lessons/{s['lessons'][0]}")).json()
+    assert lesson["assessment"]["mode"] == "all"
+    url = f"{LEARN}/exercises/{s['ids']['fill']}/answer"
+    hidden = (await client.post(url, json={"answer": {"answers": ["walk"]}})).json()
+    assert hidden["is_correct"] is False
+    assert hidden["correct_answer"] is None and hidden["explanation"] is None
+    await owner_db.execute(
+        text("UPDATE lesson_progress SET status = 'validated' WHERE user_id = :u"),
+        {"u": s["learner"].id},
+    )
+    await owner_db.commit()
+    shown = (await client.post(url, json={"answer": {"answers": ["walk"]}})).json()
+    assert shown["correct_answer"] == {"answers": ["walked"]}
 
 
 async def test_free_text_when_the_ai_is_down(

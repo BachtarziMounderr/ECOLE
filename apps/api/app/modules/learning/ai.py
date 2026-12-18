@@ -124,9 +124,15 @@ async def correct_free_text(
     output = result.output
     met = {c.index for c in output.criteria if c.met and 0 <= c.index < len(criteria)}
     ratio = len(met) / len(criteria) if criteria and output.on_topic else 0.0
+    # Deterministic bounds the model cannot talk its way around (prompt injection in the
+    # learner text): too short or far too long caps the item at half marks, and a text of
+    # one or two words never scores.
     too_short = words < int(prompt.get("min_words", 0))
-    if too_short:
+    too_long = words > int(prompt.get("max_words", 200)) * 1.5
+    if too_short or too_long:
         ratio = min(ratio, 0.5)
+    if words < 3:
+        ratio = 0.0
     feedback = {
         "on_topic": output.on_topic,
         "too_short": too_short,

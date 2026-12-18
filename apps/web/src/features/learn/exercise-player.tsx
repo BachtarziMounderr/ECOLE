@@ -233,7 +233,7 @@ export function ExercisePlayer({ exercise, language, draft, onChange, disabled }
 /** The correction after a practice answer: verdict, expected answer, explanation, AI feedback. */
 export function Correction({ type, result }: { type: string; result: AnswerResult }) {
   const { t } = useTranslation()
-  const expected = readableAnswer(type, result.correct_answer)
+  const expected = result.correct_answer ? readableAnswer(type, result.correct_answer) : null
   return (
     <div
       role="status"
@@ -251,6 +251,9 @@ export function Correction({ type, result }: { type: string; result: AnswerResul
           <span className="font-medium">{t('practice.expected')}&nbsp;: </span>
           {expected}
         </p>
+      ) : null}
+      {!result.is_correct && !result.correct_answer && type !== 'free_text' ? (
+        <p className="text-muted text-sm">{t('practice.keyHidden')}</p>
       ) : null}
       {result.explanation ? <p className="text-sm">{result.explanation}</p> : null}
       {result.feedback ? <AIFeedback feedback={result.feedback} /> : null}

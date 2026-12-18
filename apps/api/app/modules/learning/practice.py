@@ -24,6 +24,7 @@ from app.domain.presentation import correct_answer, grade_learner, present, scor
 from app.modules.content import documents
 from app.modules.content.generation import lesson_text
 from app.modules.content.learner import (
+    ExerciseSets,
     LearnerExercise,
     OpenLesson,
     exercise_sets,
@@ -83,7 +84,10 @@ class AnswerResult(BaseModel):
     exercise_id: uuid.UUID
     is_correct: bool
     score: float  # 0..1
-    correct_answer: dict[str, Any]
+    # None while the exercise also counts in the lesson's assessment (no assessment exercise
+    # marked: every gradable one counts) and the lesson is not validated yet: the key would
+    # otherwise be learned in practice before the assessment (DEC-069).
+    correct_answer: dict[str, Any] | None
     explanation: str | None
     feedback: Feedback | None = None
 
@@ -284,7 +288,8 @@ async def answer_exercise(
             )
         )
         if previous is not None:  # a retried request: same result, nothing recorded twice
-            return _result(exercise, previous.score or 0.0, previous.ai_feedback)
+            reveal = await _may_reveal(session, principal, opened, sets, exercise)
+            return _result(exercise, previous.score or 0.0, previous.ai_feedback, reveal=reveal)
     ratio, feedback = await _grade(
         session,
         principal,
@@ -312,17 +317,42 @@ async def answer_exercise(
             received_at=utcnow(),
         )
     )
+    reveal = await _may_reveal(session, principal, opened, sets, exercise)
     await _touch(session, principal, opened)
-    return _result(exercise, ratio, feedback.model_dump() if feedback else None)
+    return _result(exercise, ratio, feedback.model_dump() if feedback else None, reveal=reveal)
 
 
-def _result(exercise: Exercise, ratio: float, feedback: dict[str, Any] | None) -> AnswerResult:
+async def _may_reveal(
+    session: AsyncSession,
+    principal: Principal,
+    opened: OpenLesson,
+    sets: ExerciseSets,
+    exercise: Exercise,
+) -> bool:
+    if exercise.id not in {e.id for e in sets.assessment}:
+        return True
+    row = await session.scalar(
+        select(LessonProgress).where(
+            LessonProgress.user_id == principal.user_id,
+            LessonProgress.lesson_id == opened.lesson.id,
+        )
+    )
+    return row is not None and row.status == LessonStatus.VALIDATED
+
+
+def _result(
+    exercise: Exercise, ratio: float, feedback: dict[str, Any] | None, *, reveal: bool
+) -> AnswerResult:
     return AnswerResult(
         exercise_id=exercise.id,
         is_correct=_is_correct(exercise.type.value, ratio),
         score=ratio,
-        correct_answer=correct_answer(exercise.type.value, exercise.prompt, exercise.answer_key),
-        explanation=_key_explanation(exercise.answer_key),
+        correct_answer=(
+            correct_answer(exercise.type.value, exercise.prompt, exercise.answer_key)
+            if reveal
+            else None
+        ),
+        explanation=_key_explanation(exercise.answer_key) if reveal else None,
         feedback=Feedback(**feedback) if feedback else None,
     )
 
@@ -646,11 +676,15 @@ async def create_ai_practice(
     if body.focus == "failed_notions":
         _, failed = await _last_failed(session, principal, opened.lesson.id)
         focus = [f"{n.front} — {n.back}" for n in await _notions_of(session, failed)]
+    # Examples only from exercises outside the assessment: a generated item copying an
+    # assessment prompt would come with its key.
+    sets = exercise_sets(await published_exercises(session, opened.lesson.id))
+    graded = {e.id for e in sets.assessment}
     examples = [
         {"type": e.type.value, "prompt": e.prompt}
-        for e in (await published_exercises(session, opened.lesson.id))[:4]
-        if e.type != ExerciseType.FLASHCARD
-    ]
+        for e in sets.practice
+        if e.type != ExerciseType.FLASHCARD and e.id not in graded
+    ][:4]
     task = {
         "kind": "exercises",
         "count": body.count,

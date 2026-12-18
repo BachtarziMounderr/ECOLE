@@ -1978,7 +1978,7 @@ export interface components {
             /** Correct Answer */
             correct_answer: {
                 [key: string]: unknown;
-            };
+            } | null;
             /**
              * Exercise Id
              * Format: uuid

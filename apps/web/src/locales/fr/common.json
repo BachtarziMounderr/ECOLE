@@ -1133,6 +1133,7 @@
     "wrong": "Réponse incorrecte",
     "toImprove": "À améliorer",
     "expected": "Réponse attendue",
+    "keyHidden": "Cet exercice compte aussi dans l’évaluation : la réponse sera affichée une fois la leçon validée.",
     "hint": "Indice",
     "blank": "Trou {{n}}",
     "listenQuestion": "Écoutez puis choisissez la bonne réponse.",

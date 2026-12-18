@@ -409,9 +409,16 @@
       "AnswerResult": {
         "properties": {
           "correct_answer": {
-            "additionalProperties": true,
-            "title": "Correct Answer",
-            "type": "object"
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correct Answer"
           },
           "exercise_id": {
             "format": "uuid",

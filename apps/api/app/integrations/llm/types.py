@@ -1,5 +1,5 @@
 """Provider-neutral LLM contracts (AI_ARCHITECTURE §3). Business code depends on these, never
-on a vendor SDK; the real providers arrive in Phase 10 (DEC-036)."""
+on a vendor SDK (DEC-036); vendor adapters live next to this file (Gemini: DEC-068)."""
 
 import enum
 from typing import Any, Literal, Protocol
@@ -12,6 +12,7 @@ class AIFeature(enum.StrEnum):
     CONVERSATION_SUMMARY = "conversation_summary"
     OPEN_ANSWER_CORRECTION = "open_answer_correction"
     CONTENT_GENERATION = "content_generation"
+    PRACTICE_GENERATION = "practice_generation"
 
 
 class LLMMessage(BaseModel):

@@ -48,7 +48,11 @@ class Settings(BaseSettings):
     s3_secret_key: SecretStr = SecretStr("")
     s3_bucket: str = "lingua"
 
+    # "mock" (offline, free), "gemini", or "auto" (gemini when GEMINI_API_KEY is set).
     llm_provider: str = "mock"
+    gemini_api_key: SecretStr = SecretStr("")
+    gemini_model: str = "gemini-3.6-flash"
+    gemini_fallback_model: str = "gemini-3.5-flash-lite"
     llm_fallback_provider: str = ""
     llm_api_key: SecretStr = SecretStr("")
     tts_provider: str = "browser"

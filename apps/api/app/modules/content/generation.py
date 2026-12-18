@@ -53,9 +53,9 @@ from app.modules.content.schemas import AIJobIn, AIJobOut
 from app.modules.identity.models import UserRole
 from app.modules.platform.models import AIUsage, AIUsageFeature, AIUsageStatus
 from app.modules.platform.settings_store import load_raw_settings
-from app.prompts.content_generation.v1.schema import GenerationOutput
+from app.prompts.content_generation.v2.schema import GenerationOutput
 
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"
 PROMPT_DIR = Path(__file__).resolve().parents[2] / "prompts" / "content_generation" / PROMPT_VERSION
 MAX_SOURCE_CHARS = 30_000  # AI_ARCHITECTURE §12.1
 MIN_SOURCE_CHARS = 80
@@ -346,6 +346,8 @@ async def run_ai_generation(_ctx: dict[str, Any], job_id: str) -> str:
             "types": job.params.get("types", ["mcq", "fill_blank"]),
             "language": course.language_code,
             "cefr_level": course.cefr_level,
+            "lesson_title": lesson.title,
+            "lesson_objective": lesson.objective,
         }
     # The provider call happens outside any transaction (up to minutes).
     try:

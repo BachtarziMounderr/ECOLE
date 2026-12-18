@@ -93,6 +93,7 @@ class ChoiceKey(_Key):
 
 class FillBlankPrompt(_Strict):
     text: Long
+    hint: Short | None = None  # e.g. the base verb to conjugate: "(go)"
 
     @property
     def blanks(self) -> int:

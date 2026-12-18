@@ -103,7 +103,7 @@ async def test_drafts_from_the_lesson_text(
     resp = await client.post(f"{API}/lessons/{lesson['id']}/ai-jobs", json=_request())
     assert resp.status_code == 202, resp.text
     job = resp.json()
-    assert job["status"] == "queued" and job["prompt_version"] == "v1"
+    assert job["status"] == "queued" and job["prompt_version"] == "v2"
     assert queued == [("run_ai_generation", job["id"])]
 
     assert await run_ai_generation({}, job["id"]) == "succeeded"

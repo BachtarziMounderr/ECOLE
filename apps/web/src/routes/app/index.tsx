@@ -3,13 +3,16 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { EmptySpace } from '@/components/layout/app-shell'
+import { BookOpen, Layers, MessagesSquare } from 'lucide-react'
 import { Section } from '@/components/layout/page'
+import { PhotoCredits, coverFor } from '@/components/media/photos'
 import { Alert } from '@/components/ui/alert'
-import { LevelBadge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { TextField } from '@/components/ui/field'
-import { languageName } from '@/features/school/shared'
+import { Skeleton } from '@/components/ui/skeleton'
+import { ClassCover } from '@/features/dashboard/class-cover'
+import { Hero } from '@/features/dashboard/hero'
+import { Upcoming } from '@/features/dashboard/upcoming'
 import { api, unwrap } from '@/lib/api'
 import { errorMessage } from '@/lib/errors'
 
@@ -24,39 +27,62 @@ function Home() {
   const { me } = Route.useRouteContext()
   const memberships = useQuery({ queryKey: ['me', 'memberships'], queryFn: () => unwrap(api.GET('/api/v1/me/memberships')) })
   const schools = memberships.data ?? []
+  const classes = schools.flatMap((m) => m.classes.map((c) => ({ ...c, school: m.school_name })))
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">{t('home.student.hello', { name: me.first_name })}</h1>
-        <p className="text-muted">
-          {schools.length
-            ? t('home.student.schools', { count: schools.length, list: schools.map((m) => m.school_name).join(', ') })
-            : t('home.student.autonomous')}
-        </p>
-      </div>
-      {schools.length ? (
+    <div className="flex flex-col gap-10">
+      <Hero
+        photo="hero-student"
+        title={t('home.student.hello', { name: me.first_name })}
+        lead={
+          schools.length
+            ? `${t('home.student.schools', { count: schools.length, list: schools.map((m) => m.school_name).join(', ') })}. ${t('dashboard.student.classCount', { count: classes.length })}`
+            : t('dashboard.student.leadAutonomous')
+        }
+      />
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Section title={t('home.student.classes')}>
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {schools.flatMap((m) =>
-              m.classes.map((c) => (
-                <li key={c.id} className="border-line bg-surface flex flex-col gap-1.5 rounded-[var(--radius-md)] border p-4">
-                  <div className="flex items-center gap-2">
-                    <LevelBadge level={c.cefr_level} />
-                    <span className="text-muted text-sm">{languageName(c.language_code)}</span>
-                  </div>
-                  <span className="font-display text-lg font-semibold">{c.name}</span>
-                  <span className="text-muted text-sm">
-                    {m.school_name}
-                    {c.teachers.length ? ` · ${c.teachers.join(', ')}` : ''}
-                  </span>
-                </li>
-              )),
-            )}
-          </ul>
+          {memberships.isPending ? <Skeleton className="h-56" /> : null}
+          {memberships.isError ? <Alert tone="error">{t('common.loadError')}</Alert> : null}
+          {memberships.isSuccess && classes.length === 0 ? (
+            <p className="border-line-strong text-muted rounded-[var(--radius-lg)] border border-dashed p-6">
+              {t('dashboard.student.noClass')}
+            </p>
+          ) : null}
+          {classes.length ? (
+            <>
+              <ul className="grid gap-5 sm:grid-cols-2">
+                {classes.map((c) => (
+                  <ClassCover
+                    key={c.id}
+                    id={c.id}
+                    name={c.name}
+                    languageCode={c.language_code}
+                    level={c.cefr_level}
+                    meta={
+                      <>
+                        <p>{c.school}</p>
+                        {c.teachers.length ? <p>{t('dashboard.student.teachers', { count: c.teachers.length, list: c.teachers.join(', ') })}</p> : null}
+                      </>
+                    }
+                  />
+                ))}
+              </ul>
+              <PhotoCredits keys={classes.map((c) => coverFor(c.language_code, c.id))} className="text-muted" />
+            </>
+          ) : null}
         </Section>
-      ) : null}
-      <JoinClass />
-      <EmptySpace title={t('home.student.emptyTitle')} body={t('home.student.emptyBody')} />
+        <aside className="flex flex-col gap-10" aria-label={t('dashboard.aside')}>
+          <JoinClass />
+          <Upcoming
+            title={t('dashboard.student.upcoming')}
+            items={[
+              { icon: BookOpen, label: t('nav.student.learn'), body: t('dashboard.student.learn') },
+              { icon: MessagesSquare, label: t('nav.student.speak'), body: t('dashboard.student.speak') },
+              { icon: Layers, label: t('nav.student.review'), body: t('dashboard.student.review') },
+            ]}
+          />
+        </aside>
+      </div>
     </div>
   )
 }
@@ -78,7 +104,7 @@ function JoinClass() {
     <Section title={t('home.student.joinTitle')} description={t('home.student.joinHelp')}>
       <form
         noValidate
-        className="border-line bg-surface flex flex-col gap-3 rounded-[var(--radius-md)] border p-5 sm:flex-row sm:items-end"
+        className="border-line bg-surface flex flex-col gap-3 rounded-[var(--radius-lg)] border p-5"
         onSubmit={(e) => {
           e.preventDefault()
           mutation.mutate()
@@ -91,7 +117,7 @@ function JoinClass() {
           autoComplete="off"
           spellCheck={false}
           maxLength={40}
-          className="flex-1 [&_input]:font-mono [&_input]:tracking-wider"
+          className="[&_input]:font-mono [&_input]:tracking-wider"
         />
         <Button type="submit" disabled={code.trim().length < 4} loading={mutation.isPending}>
           {t('home.student.join')}

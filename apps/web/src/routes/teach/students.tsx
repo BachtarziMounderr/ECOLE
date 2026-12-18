@@ -8,13 +8,18 @@ import { AddStudentDialog } from '@/features/school/add-student-dialog'
 import { can, useClassOptions } from '@/features/school/shared'
 import { StudentsList } from '@/features/school/students-list'
 
-export const Route = createFileRoute('/teach/students')({ component: StudentsPage })
+export const Route = createFileRoute('/teach/students')({
+  validateSearch: (search: Record<string, unknown>): { class?: string } =>
+    typeof search.class === 'string' && /^[0-9a-f-]{36}$/i.test(search.class) ? { class: search.class } : {},
+  component: StudentsPage,
+})
 
 function StudentsPage() {
   const { t } = useTranslation()
   const { me } = Route.useRouteContext()
   const classes = useClassOptions(me)
   const [adding, setAdding] = useState(false)
+  const { class: classFilter } = Route.useSearch()
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -28,7 +33,7 @@ function StudentsPage() {
           ) : null
         }
       />
-      <StudentsList classes={classes.data ?? []} withDetail={false} />
+      <StudentsList classes={classes.data ?? []} withDetail={false} initialClassId={classFilter} />
       {adding && classes.data ? <AddStudentDialog open onOpenChange={setAdding} classes={classes.data} /> : null}
     </div>
   )

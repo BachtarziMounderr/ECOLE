@@ -15,10 +15,18 @@ import { className, type ClassOut } from './shared'
 
 type MembershipFilter = '' | 'active' | 'left'
 
-export function StudentsList({ classes, withDetail }: { classes: ClassOut[]; withDetail: boolean }) {
+export function StudentsList({
+  classes,
+  withDetail,
+  initialClassId,
+}: {
+  classes: ClassOut[]
+  withDetail: boolean
+  initialClassId?: string
+}) {
   const { t } = useTranslation()
   const [search, setSearch] = useState('')
-  const [classId, setClassId] = useState('')
+  const [classId, setClassId] = useState(initialClassId ?? '')
   const [status, setStatus] = useState<MembershipFilter>('active')
   const q = useDeferredValue(search.trim())
   const query = useInfiniteQuery({

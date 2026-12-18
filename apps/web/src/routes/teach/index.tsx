@@ -1,10 +1,15 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { ChartLine, FileSpreadsheet, FileText, ListChecks, Ticket, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { PageHeader, Section } from '@/components/layout/page'
+import { Section } from '@/components/layout/page'
+import { PhotoCredits, coverFor } from '@/components/media/photos'
 import { Alert } from '@/components/ui/alert'
-import { LevelBadge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
-import { languageName, useClassOptions } from '@/features/school/shared'
+import { ClassCover } from '@/features/dashboard/class-cover'
+import { Hero, HeroFigures } from '@/features/dashboard/hero'
+import { Upcoming } from '@/features/dashboard/upcoming'
+import { can, useClassOptions } from '@/features/school/shared'
+import { formatNumber } from '@/lib/format'
 
 export const Route = createFileRoute('/teach/')({ component: Home })
 
@@ -12,31 +17,104 @@ function Home() {
   const { t } = useTranslation()
   const { me } = Route.useRouteContext()
   const classes = useClassOptions(me)
+  const list = classes.data ?? []
+  const enrolments = list.reduce((n, c) => n + c.students_count, 0)
+  const groups = list.reduce((n, c) => n + c.groups.length, 0)
+  const actions = [
+    { to: '/teach/students' as const, icon: Users, label: t('dashboard.teacher.students'), body: t('dashboard.teacher.studentsBody') },
+    ...(can(me, 'students.invite')
+      ? [{ to: '/teach/invitations' as const, icon: Ticket, label: t('nav.teacher.invitations'), body: t('dashboard.teacher.codesBody') }]
+      : []),
+    ...(can(me, 'students.import_csv')
+      ? [{ to: '/teach/imports' as const, icon: FileSpreadsheet, label: t('nav.teacher.imports'), body: t('dashboard.teacher.importBody') }]
+      : []),
+  ]
   return (
-    <div className="flex flex-col gap-8">
-      <PageHeader title={t('home.staff.hello', { name: me.first_name })} description={t('teach.home.description')} />
-      <Section title={t('teach.home.classes')}>
-        {classes.isError ? <Alert tone="error">{t('common.loadError')}</Alert> : null}
-        {classes.isPending ? <Skeleton className="h-32" /> : null}
-        {classes.data?.length === 0 ? (
-          <p className="border-line-strong text-muted rounded-[var(--radius-md)] border border-dashed p-6">{t('teach.home.noClass')}</p>
+    <div className="flex flex-col gap-10">
+      <Hero photo="hero-teacher" title={t('home.staff.hello', { name: me.first_name })} lead={me.school?.name}>
+        {classes.isSuccess ? (
+          <HeroFigures
+            items={[
+              { label: t('dashboard.teacher.classes', { count: list.length }), value: formatNumber(list.length) },
+              { label: t('dashboard.teacher.enrolments', { count: enrolments }), value: formatNumber(enrolments) },
+              { label: t('dashboard.teacher.groups', { count: groups }), value: formatNumber(groups) },
+            ]}
+          />
         ) : null}
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {classes.data?.map((c) => (
-            <li key={c.id} className="border-line bg-surface flex flex-col gap-2 rounded-[var(--radius-md)] border p-4">
-              <div className="flex items-center gap-2">
-                <LevelBadge level={c.cefr_level} />
-                <span className="text-muted text-sm">{languageName(c.language_code)}</span>
-              </div>
-              <h3 className="font-display text-lg font-semibold">{c.name}</h3>
-              <p className="text-muted text-sm">
-                {t('teach.home.students', { count: c.students_count })}
-                {c.groups.length ? ` · ${t('school.classes.groupsCount', { count: c.groups.length })}` : ''}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </Section>
+      </Hero>
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <Section title={t('teach.home.classes')}>
+          {classes.isError ? <Alert tone="error">{t('common.loadError')}</Alert> : null}
+          {classes.isPending ? <Skeleton className="h-56" /> : null}
+          {classes.isSuccess && list.length === 0 ? (
+            <p className="border-line-strong text-muted rounded-[var(--radius-lg)] border border-dashed p-6">{t('teach.home.noClass')}</p>
+          ) : null}
+          {list.length ? (
+            <>
+              <ul className="grid gap-5 sm:grid-cols-2">
+                {list.map((c) => (
+                  <ClassCover
+                    key={c.id}
+                    id={c.id}
+                    name={c.name}
+                    languageCode={c.language_code}
+                    level={c.cefr_level}
+                    meta={
+                      <p>
+                        {t('teach.home.students', { count: c.students_count })}
+                        {c.groups.length ? `, ${t('school.classes.groupsCount', { count: c.groups.length })}` : ''}
+                      </p>
+                    }
+                    footer={
+                      <Link
+                        to="/teach/students"
+                        search={{ class: c.id }}
+                        className="text-primary text-sm font-medium underline-offset-4 hover:underline"
+                      >
+                        {t('dashboard.teacher.seeClass', { name: c.name })}
+                      </Link>
+                    }
+                  />
+                ))}
+              </ul>
+              <PhotoCredits keys={list.map((c) => coverFor(c.language_code, c.id))} className="text-muted" />
+            </>
+          ) : null}
+        </Section>
+        <aside className="flex flex-col gap-10" aria-label={t('dashboard.aside')}>
+          <section aria-labelledby="actions-title" className="flex flex-col gap-3">
+            <h2 id="actions-title" className="font-display text-lg font-semibold">
+              {t('dashboard.teacher.actions')}
+            </h2>
+            <ul className="flex flex-col gap-2">
+              {actions.map(({ to, icon: Icon, label, body }) => (
+                <li key={to}>
+                  <Link
+                    to={to}
+                    className="border-line bg-surface hover:border-primary/40 flex gap-3 rounded-[var(--radius-lg)] border p-4 transition-colors"
+                  >
+                    <span className="bg-primary/10 text-primary grid size-9 shrink-0 place-items-center rounded-[var(--radius-md)]">
+                      <Icon aria-hidden="true" className="size-5" />
+                    </span>
+                    <span className="flex flex-col gap-0.5">
+                      <span className="font-medium">{label}</span>
+                      <span className="text-muted text-sm">{body}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <Upcoming
+            title={t('dashboard.teacher.upcoming')}
+            items={[
+              { icon: FileText, label: t('nav.teacher.courses'), body: t('dashboard.teacher.courses') },
+              { icon: ListChecks, label: t('nav.teacher.exercises'), body: t('dashboard.teacher.exercises') },
+              { icon: ChartLine, label: t('nav.teacher.tracking'), body: t('dashboard.teacher.tracking') },
+            ]}
+          />
+        </aside>
+      </div>
     </div>
   )
 }

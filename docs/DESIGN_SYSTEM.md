@@ -217,3 +217,12 @@ Correspondance avec les noms attendus par shadcn/ui : `background → --bg`, `fo
 - Toute nouvelle couleur/paire texte-fond est ajoutée au §2.2 avec son ratio calculé.
 - Revue `design:accessibility-review` et `design:design-critique` sur les écrans clés de chaque espace avant clôture de la Phase 3, puis en Phase 14.
 - Copie UX (micro-textes, erreurs, états vides) relue avec `design:ux-copy`.
+
+## 12. Tableaux de bord et photographies (2026-12-18, DEC-062)
+- **Rail de navigation encre** (`--sidebar`, clair et sombre) pour tous les espaces sur ordinateur ; entrée active marquée d'un trait safran côté début (propriété logique, RTL-ready). Mobile inchangé : barre d'onglets (élève), barre défilante (personnel).
+- **Bandeau d'accueil** (`features/dashboard/hero.tsx`) : photo sous un voile encre dense côté texte (contraste > 7:1 quelle que soit la photo), date du jour, salutation, chiffres **réels** (jamais de données fictives) séparés par un filet safran.
+- **Couvertures de classe** (`features/dashboard/class-cover.tsx`) : photo choisie par langue (anglais : Londres, allemand : Berlin ou Cologne), variante fixée par l'identifiant de la classe, point focal par photo.
+- **Colonne latérale** : actions autorisées par les permissions, puis fonctionnalités à venir clairement marquées « Bientôt » et non cliquables.
+- **Photos** : auto-hébergées dans `apps/web/public/images` (WebP, 16 à 190 Ko ; aucune requête vers un tiers depuis le navigateur, CSP `img-src 'self'` inchangée). Sources Wikimedia Commons sous licences libres (domaine public, CC BY, CC BY-SA), listées dans `public/images/credits.json` et `components/media/photos.tsx`. **Attribution obligatoire** : `<PhotoCredits>` est affiché à côté de chaque photo (auteur lié à la page source, licence). Toute nouvelle photo : licence vérifiée, auteur et source consignés, image redimensionnée et compressée.
+- Unsplash écarté : téléchargement automatisé bloqué par une protection anti-robots, que nous ne contournons pas.
+

@@ -678,5 +678,40 @@
       "languages": "Langues proposées",
       "languagesHelp": "Les classes ne peuvent être créées que dans ces langues. Une langue utilisée par une classe active ne peut pas être retirée."
     }
+  },
+  "dashboard": {
+    "aside": "Actions et nouveautés",
+    "photos_one": "Photo :",
+    "photos_other": "Photos :",
+    "student": {
+      "leadAutonomous": "Tu apprends en autonomie. Un code d’invitation te relie à une classe.",
+      "noClass": "Tu n’as pas encore de classe. Saisis le code remis par ton école ou ton professeur.",
+      "teachers_one": "Professeur : {{list}}",
+      "teachers_other": "Professeurs : {{list}}",
+      "upcoming": "Bientôt dans ton espace",
+      "learn": "Les leçons et exercices de tes classes, à ton niveau.",
+      "speak": "Des conversations avec l’IA pour pratiquer à l’oral et à l’écrit.",
+      "review": "Des révisions espacées pour retenir ce que tu apprends.",
+      "classCount_one": "{{count}} classe en cours.",
+      "classCount_other": "{{count}} classes en cours."
+    },
+    "teacher": {
+      "classes_one": "classe",
+      "classes_other": "classes",
+      "enrolments_one": "inscription d’élève",
+      "enrolments_other": "inscriptions d’élèves",
+      "groups_one": "groupe",
+      "groups_other": "groupes",
+      "students": "Voir mes élèves",
+      "studentsBody": "Liste, recherche et filtre par classe.",
+      "codesBody": "Créer et partager les codes de vos classes.",
+      "importBody": "Inscrire plusieurs élèves à partir d’un fichier.",
+      "actions": "Actions rapides",
+      "upcoming": "Bientôt",
+      "courses": "Déposer vos cours en PDF, visibles par vos élèves seulement.",
+      "exercises": "Créer des exercices et des QCM à partir de vos cours.",
+      "tracking": "Résultats, notions difficiles et progression de vos classes.",
+      "seeClass": "Voir les élèves de {{name}}"
+    }
   }
 }

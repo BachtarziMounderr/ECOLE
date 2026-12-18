@@ -21,6 +21,10 @@
   --warning: 133 84 0;
   --info: 29 90 147;
   --focus: 194 65 12;
+  /* Navigation rail: deep ink in both themes (school-dashboard chrome). */
+  --sidebar: 23 20 46;
+  --sidebar-fg: 243 239 230;
+  --sidebar-muted: 171 166 194;
   color-scheme: light;
 }
 
@@ -41,6 +45,9 @@
   --warning: 240 184 92;
   --info: 125 184 240;
   --focus: 253 186 116;
+  --sidebar: 13 11 26;
+  --sidebar-fg: 243 239 230;
+  --sidebar-muted: 171 166 194;
   color-scheme: dark;
 }
 
@@ -63,6 +70,9 @@
   --color-warning: rgb(var(--warning));
   --color-info: rgb(var(--info));
   --color-focus: rgb(var(--focus));
+  --color-sidebar: rgb(var(--sidebar));
+  --color-sidebar-fg: rgb(var(--sidebar-fg));
+  --color-sidebar-muted: rgb(var(--sidebar-muted));
 
   --font-sans: 'Readex Pro Variable', 'Noto Sans Arabic', system-ui, sans-serif;
   --font-display: 'Fraunces Variable', Georgia, serif;

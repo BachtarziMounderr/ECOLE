@@ -746,6 +746,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/learning/ai-practice/{item_id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer Ai Practice */
+        post: operations["answer_ai_practice_api_v1_learning_ai_practice__item_id__answer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning/assessment-attempts/{attempt_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit Assessment */
+        post: operations["submit_assessment_api_v1_learning_assessment_attempts__attempt_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/learning/courses": {
         parameters: {
             query?: never;
@@ -797,6 +831,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/learning/exercises/{exercise_id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer Exercise */
+        post: operations["answer_exercise_api_v1_learning_exercises__exercise_id__answer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/learning/lessons/{lesson_id}": {
         parameters: {
             query?: never;
@@ -806,6 +857,74 @@ export interface paths {
         };
         /** Learner Lesson */
         get: operations["learner_lesson_api_v1_learning_lessons__lesson_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning/lessons/{lesson_id}/ai-practice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Ai Practice */
+        post: operations["create_ai_practice_api_v1_learning_lessons__lesson_id__ai_practice_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning/lessons/{lesson_id}/assessment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Assessment */
+        post: operations["start_assessment_api_v1_learning_lessons__lesson_id__assessment_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning/lessons/{lesson_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complete Lesson */
+        post: operations["complete_lesson_api_v1_learning_lessons__lesson_id__complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning/lessons/{lesson_id}/reinforcement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reinforcement */
+        get: operations["reinforcement_api_v1_learning_lessons__lesson_id__reinforcement_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1759,6 +1878,57 @@ export interface components {
          * @enum {string}
          */
         AIJobStatus: "queued" | "running" | "succeeded" | "failed";
+        /** AIPracticeAnswerIn */
+        AIPracticeAnswerIn: {
+            /** Answer */
+            answer: {
+                [key: string]: unknown;
+            };
+        };
+        /** AIPracticeExercise */
+        AIPracticeExercise: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Position */
+            position: number;
+            /** Prompt */
+            prompt: {
+                [key: string]: unknown;
+            };
+            /** Skill */
+            skill: string;
+            /** Type */
+            type: string;
+        };
+        /** AIPracticeIn */
+        AIPracticeIn: {
+            /**
+             * Count
+             * @default 5
+             */
+            count: number;
+            /**
+             * Focus
+             * @default lesson
+             * @enum {string}
+             */
+            focus: "lesson" | "failed_notions";
+        };
+        /** AIPracticeOut */
+        AIPracticeOut: {
+            /**
+             * Batch Id
+             * Format: uuid
+             */
+            batch_id: string;
+            /** Exercises */
+            exercises: components["schemas"]["AIPracticeExercise"][];
+            /** Rejected Count */
+            rejected_count: number;
+        };
         /** AdminCreate */
         AdminCreate: {
             /**
@@ -1778,6 +1948,71 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "suspended";
+        };
+        /** AnswerIn */
+        AnswerIn: {
+            /** Answer */
+            answer: {
+                [key: string]: unknown;
+            };
+            /** Answered At */
+            answered_at?: string | null;
+            /** Client Event Id */
+            client_event_id?: string | null;
+            /**
+             * Context
+             * @default practice
+             * @enum {string}
+             */
+            context: "practice" | "reinforcement";
+            /**
+             * Hint Used
+             * @default false
+             */
+            hint_used: boolean;
+            /** Response Time Ms */
+            response_time_ms?: number | null;
+        };
+        /** AnswerResult */
+        AnswerResult: {
+            /** Correct Answer */
+            correct_answer: {
+                [key: string]: unknown;
+            };
+            /**
+             * Exercise Id
+             * Format: uuid
+             */
+            exercise_id: string;
+            /** Explanation */
+            explanation: string | null;
+            feedback?: components["schemas"]["Feedback"] | null;
+            /** Is Correct */
+            is_correct: boolean;
+            /** Score */
+            score: number;
+        };
+        /** AssessmentOut */
+        AssessmentOut: {
+            /**
+             * Attempt Id
+             * Format: uuid
+             */
+            attempt_id: string;
+            /** Exercises */
+            exercises: components["schemas"]["LearnerExercise"][];
+            /**
+             * Lesson Id
+             * Format: uuid
+             */
+            lesson_id: string;
+            /** Pass Threshold */
+            pass_threshold: number;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
         };
         /** AssignmentIn */
         AssignmentIn: {
@@ -1996,6 +2231,12 @@ export interface components {
             language_code: string;
             /** Name */
             name: string;
+        };
+        /** CompleteOut */
+        CompleteOut: {
+            lesson_status: components["schemas"]["LessonStatus"];
+            /** Next Lesson Id */
+            next_lesson_id: string | null;
         };
         /**
          * ContentScope
@@ -2304,6 +2545,44 @@ export interface components {
          * @enum {string}
          */
         ExtractionStatus: "pending" | "processing" | "done" | "no_text" | "failed";
+        /** FailedNotion */
+        FailedNotion: {
+            /** Back */
+            back: string;
+            /** Explanation */
+            explanation: string | null;
+            /** Front */
+            front: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+        };
+        /**
+         * Feedback
+         * @description AI correction of a free text: what the learner sees.
+         */
+        Feedback: {
+            /** Corrections */
+            corrections: {
+                [key: string]: unknown;
+            }[];
+            /** Criteria */
+            criteria: {
+                [key: string]: unknown;
+            }[];
+            /** Feedback */
+            feedback: string;
+            /** On Topic */
+            on_topic: boolean;
+            /** Too Short */
+            too_short: boolean;
+            /** Word Count */
+            word_count: number;
+        };
         /** FirstLoginPasswordIn */
         FirstLoginPasswordIn: {
             confirm: components["schemas"]["ProfileConfirmation"];
@@ -2509,6 +2788,19 @@ export interface components {
              */
             user_id: string;
         };
+        /** ItemResult */
+        ItemResult: {
+            /**
+             * Exercise Id
+             * Format: uuid
+             */
+            exercise_id: string;
+            feedback?: components["schemas"]["Feedback"] | null;
+            /** Is Correct */
+            is_correct: boolean;
+            /** Score */
+            score: number;
+        };
         /** JoinCodeIn */
         JoinCodeIn: {
             /** Code */
@@ -2612,6 +2904,23 @@ export interface components {
             /** Tts Voice Default */
             tts_voice_default?: string | null;
         };
+        /**
+         * LearnerAssessmentInfo
+         * @description `assessment`: the exercises the author marked for the assessment; `all`: none marked,
+         *     every gradable exercise counts; `none`: nothing to grade, the lesson is completed by
+         *     reading it.
+         */
+        LearnerAssessmentInfo: {
+            /** Exercise Count */
+            exercise_count: number;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "assessment" | "all" | "none";
+            /** Pass Threshold */
+            pass_threshold: number;
+        };
         /** LearnerCourse */
         LearnerCourse: {
             /** Cefr Level */
@@ -2628,6 +2937,11 @@ export interface components {
             /** Lesson Count */
             lesson_count: number;
             /**
+             * Progress Pct
+             * @default 0
+             */
+            progress_pct: number;
+            /**
              * School Id
              * Format: uuid
              */
@@ -2638,6 +2952,11 @@ export interface components {
             sequential_unlock: boolean;
             /** Title */
             title: string;
+            /**
+             * Validated Count
+             * @default 0
+             */
+            validated_count: number;
         };
         /** LearnerCourseDetail */
         LearnerCourseDetail: {
@@ -2657,6 +2976,11 @@ export interface components {
             /** Lessons */
             lessons: components["schemas"]["LearnerLessonSummary"][];
             /**
+             * Progress Pct
+             * @default 0
+             */
+            progress_pct: number;
+            /**
              * School Id
              * Format: uuid
              */
@@ -2667,6 +2991,11 @@ export interface components {
             sequential_unlock: boolean;
             /** Title */
             title: string;
+            /**
+             * Validated Count
+             * @default 0
+             */
+            validated_count: number;
         };
         /** LearnerDocument */
         LearnerDocument: {
@@ -2717,6 +3046,7 @@ export interface components {
         };
         /** LearnerLesson */
         LearnerLesson: {
+            assessment: components["schemas"]["LearnerAssessmentInfo"];
             /** Blocks */
             blocks: components["schemas"]["BlockOut"][];
             /**
@@ -2743,11 +3073,14 @@ export interface components {
             next_lesson_id: string | null;
             /** Objective */
             objective: string;
+            progress: components["schemas"]["LearnerProgress"];
             /** Title */
             title: string;
         };
         /** LearnerLessonSummary */
         LearnerLessonSummary: {
+            /** Best Score */
+            best_score?: number | null;
             /** Estimated Minutes */
             estimated_minutes: number | null;
             /** Exercise Count */
@@ -2761,10 +3094,30 @@ export interface components {
             objective: string;
             /** Position */
             position: number;
+            /**
+             * Status
+             * @default available
+             * @enum {string}
+             */
+            status: "locked" | "available" | "in_progress" | "validated" | "needs_reinforcement";
             /** Title */
             title: string;
             /** Unlocked */
             unlocked: boolean;
+        };
+        /** LearnerProgress */
+        LearnerProgress: {
+            /** Attempts */
+            attempts: number;
+            /** Best Score */
+            best_score: number | null;
+            /** Last Score */
+            last_score: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "locked" | "available" | "in_progress" | "validated" | "needs_reinforcement";
         };
         /** LeaveIn */
         LeaveIn: {
@@ -2825,6 +3178,11 @@ export interface components {
             /** Title */
             title?: string | null;
         };
+        /**
+         * LessonStatus
+         * @enum {string}
+         */
+        LessonStatus: "in_progress" | "validated" | "needs_reinforcement";
         /** LessonSummary */
         LessonSummary: {
             /** Block Count */
@@ -3211,6 +3569,15 @@ export interface components {
              */
             status: "ready" | "degraded";
         };
+        /** ReinforcementOut */
+        ReinforcementOut: {
+            /** Exercises */
+            exercises: components["schemas"]["LearnerExercise"][];
+            /** Failed Notions */
+            failed_notions: components["schemas"]["FailedNotion"][];
+            /** Last Score */
+            last_score: number | null;
+        };
         /** ResetPasswordIn */
         ResetPasswordIn: {
             /** New Password */
@@ -3547,6 +3914,52 @@ export interface components {
             last_name?: string | null;
             /** Student Number */
             student_number?: string | null;
+        };
+        /** SubmitIn */
+        SubmitIn: {
+            /** Answers */
+            answers: components["schemas"]["SubmittedAnswer"][];
+            /** Client Event Id */
+            client_event_id?: string | null;
+        };
+        /** SubmitResult */
+        SubmitResult: {
+            /**
+             * Attempt Id
+             * Format: uuid
+             */
+            attempt_id: string;
+            /** Best Score */
+            best_score: number | null;
+            /** Failed Notions */
+            failed_notions: components["schemas"]["FailedNotion"][];
+            lesson_status: components["schemas"]["LessonStatus"];
+            /** Next Lesson Id */
+            next_lesson_id: string | null;
+            /** Pass Threshold */
+            pass_threshold: number;
+            /** Passed */
+            passed: boolean;
+            /** Reinforcement Available */
+            reinforcement_available: boolean;
+            /** Results */
+            results: components["schemas"]["ItemResult"][];
+            /** Score */
+            score: number;
+        };
+        /** SubmittedAnswer */
+        SubmittedAnswer: {
+            /** Answer */
+            answer?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Exercise Id
+             * Format: uuid
+             */
+            exercise_id: string;
+            /** Response Time Ms */
+            response_time_ms?: number | null;
         };
         /** TeacherIdsIn */
         TeacherIdsIn: {
@@ -5331,6 +5744,76 @@ export interface operations {
             };
         };
     };
+    answer_ai_practice_api_v1_learning_ai_practice__item_id__answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AIPracticeAnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnswerResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_assessment_api_v1_learning_assessment_attempts__attempt_id__submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmitResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     learner_courses_api_v1_learning_courses_get: {
         parameters: {
             query?: {
@@ -5424,6 +5907,41 @@ export interface operations {
             };
         };
     };
+    answer_exercise_api_v1_learning_exercises__exercise_id__answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exercise_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnswerResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     learner_lesson_api_v1_learning_lessons__lesson_id__get: {
         parameters: {
             query?: never;
@@ -5442,6 +5960,141 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LearnerLesson"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_ai_practice_api_v1_learning_lessons__lesson_id__ai_practice_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AIPracticeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AIPracticeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_assessment_api_v1_learning_lessons__lesson_id__assessment_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description An unfinished attempt is resumed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    complete_lesson_api_v1_learning_lessons__lesson_id__complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompleteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reinforcement_api_v1_learning_lessons__lesson_id__reinforcement_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReinforcementOut"];
                 };
             };
             /** @description Validation Error */

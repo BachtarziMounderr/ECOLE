@@ -17,7 +17,7 @@ Read this file → `docs/PROGRESS.md` → latest `docs/DECISIONS.md` entries →
 - Every school-scoped table has `school_id` + RLS policy; every new endpoint gets a cross-school IDOR test.
 - Teachers see **Parcours 1 data of their own classes only**, never AI conversations (DEC-007).
 - LLM output is untrusted: validate with Pydantic schemas; scores, levels, SRS and permissions are computed by backend code. The AI never writes to the DB.
-- No paid AI calls in automated tests — use `MockProvider`. No secrets in Git or frontend; `.env.example` only.
+- No paid AI calls in automated tests — use `MockProvider`. Real AI = Gemini (DEC-068): `LLM_PROVIDER=auto` + `GEMINI_API_KEY` in `.env`; free tier = demo data only. No secrets in Git or frontend; `.env.example` only.
 - Offline results are append-only events with client UUIDs; server replays them (no overwrite conflicts).
 - Pure domain logic (`apps/api/app/domain/`: srs, scoring, leveling, bridge, placement) has no I/O and an injected clock; TDD.
 - Thresholds/windows (70/90/50 %, 5 lessons, 3 conversations) live in `platform_settings`, never hard-coded.
@@ -36,7 +36,7 @@ Infra: PostgreSQL 17, Redis 7, SeaweedFS (S3), Mailpit, Caddy, Docker Compose, G
 ## Commands
 Host ports: web 8088, Postgres 55432 (8080/5432 are used by the PO's local Apache/Postgres — never stop them).
 - Infra only: `docker compose up -d` · full stack: `docker compose --profile app up -d --build` → http://localhost:8088 (Mailpit UI :8025, S3 :8333)
-- API (in `apps/api`): `uv run pytest` · `uv run ruff check . && uv run ruff format --check .` · `uv run mypy app` · migrations `uv run alembic upgrade head` · demo data `uv run python -m app.seeds.demo --reset` (password `Lingua-Demo-2026`, see README)
+- API (in `apps/api`): `uv run pytest` · `uv run ruff check . && uv run ruff format --check .` · `uv run mypy app` · migrations `uv run alembic upgrade head` · demo data `uv run python -m app.seeds.demo --reset` (password `Lingua-Demo-2026`, see README); demo courses from the PO's PDFs (stack running) `uv run python -m app.seeds.pdf_courses --pdf-dir ../..`
 - Typed client: `pnpm gen:api` after any API schema change (regenerates `packages/api-client`).
 - Web (root): `pnpm lint:web` · `pnpm typecheck:web` · `pnpm test:web` · `pnpm build:web` · `pnpm e2e` (needs full stack)
 - Local `.env` is generated from `.env.example` with random secrets; never commit it.

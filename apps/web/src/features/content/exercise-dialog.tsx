@@ -184,6 +184,7 @@ export function ExerciseDialog({
         {type === 'fill_blank' ? (
           <>
             <Area label={t('content.exercise.blankText')} hint={t('content.exercise.blankHint', { blank: BLANK })} value={form.text} onChange={(v) => set('text', v)} required />
+            <TextField label={t('content.exercise.learnerHint')} hint={t('content.exercise.learnerHintHelp')} optional value={form.hint} maxLength={200} onChange={(e) => set('hint', e.target.value)} />
             {Array.from({ length: blanks }, (_, i) => (
               <TextField
                 key={i}

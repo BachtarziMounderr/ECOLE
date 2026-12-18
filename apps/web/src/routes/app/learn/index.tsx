@@ -43,7 +43,7 @@ function LearnHome() {
                 name={c.title}
                 languageCode={c.language_code}
                 level={c.cefr_level}
-                meta={<p>{t('learn.lessons', { count: c.lesson_count })}</p>}
+                meta={<p>{t('learn.lessons', { count: c.lesson_count })}{c.lesson_count ? ` · ${t('practice.pctDone', { pct: c.progress_pct ?? 0 })}` : ''}</p>}
                 footer={
                   <Link
                     to="/app/learn/courses/$courseId"

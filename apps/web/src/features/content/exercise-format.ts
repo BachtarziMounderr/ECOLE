@@ -8,6 +8,7 @@ export interface ExerciseForm {
   explanation: string
   audioText: string
   text: string
+  hint: string
   blankAnswers: string[]
   caseSensitive: boolean
   accepted: string
@@ -33,6 +34,7 @@ export function emptyForm(): ExerciseForm {
     explanation: '',
     audioText: '',
     text: '',
+    hint: '',
     blankAnswers: [],
     caseSensitive: false,
     accepted: '',
@@ -90,7 +92,7 @@ export function toPayload(type: ExerciseType, f: ExerciseForm): { prompt: Record
       }
     case 'fill_blank':
       return {
-        prompt: { text: f.text },
+        prompt: { text: f.text, hint: optional(f.hint) },
         answer_key: {
           answers: f.blankAnswers.slice(0, blankCount(f.text)).map(alternatives),
           case_sensitive: f.caseSensitive,
@@ -147,6 +149,7 @@ export function fromExercise(exercise: ExerciseOut): ExerciseForm {
       break
     case 'fill_blank':
       f.text = str(p.text)
+      f.hint = str(p.hint)
       f.blankAnswers = (Array.isArray(k.answers) ? k.answers : []).map((a) => strs(a).join(' | '))
       break
     case 'short_answer':

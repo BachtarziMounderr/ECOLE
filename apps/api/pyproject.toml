@@ -22,13 +22,13 @@ dependencies = [
   "aiosmtplib>=4",
   "pypdf>=6",
   "boto3>=1.40",
+  "httpx>=0.29",
 ]
 
 [dependency-groups]
 dev = [
   "pytest>=9.2",
   "pytest-asyncio>=1.5",
-  "httpx>=0.29",
   "ruff>=0.17",
   "mypy>=2.5",
   "pytest-cov>=6",

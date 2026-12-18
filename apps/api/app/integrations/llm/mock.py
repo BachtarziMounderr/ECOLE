@@ -177,6 +177,45 @@ def generate(task: dict[str, Any], source: str) -> dict[str, Any]:
     }
 
 
+_LEARNER_TEXT = re.compile(r"<learner_text>(.*?)</learner_text>", re.DOTALL)
+_EXERCISE = re.compile(r"<exercise>(.*?)</exercise>", re.DOTALL)
+
+
+def correct_text(prompt: str) -> dict[str, Any]:
+    """Deterministic correction: a criterion is met when the text has at least 5 words; a
+    text of fewer than 3 words is off topic. Enough to exercise scoring end to end."""
+    text_match, exercise_match = _LEARNER_TEXT.search(prompt), _EXERCISE.search(prompt)
+    text = text_match.group(1).strip() if text_match else ""
+    exercise = json.loads(exercise_match.group(1)) if exercise_match else {}
+    words = len(text.split())
+    met = words >= 5
+    corrections = []
+    if " i " in f" {text} ":
+        corrections.append(
+            {
+                "original": "i",
+                "corrected": "I",
+                "category": "spelling",
+                "explanation_fr": "Le pronom « I » s'écrit toujours en majuscule.",
+            }
+        )
+    return {
+        "on_topic": words >= 3,
+        "criteria": [
+            {
+                "index": i,
+                "met": met,
+                "comment_fr": "Critère respecté." if met else "Développez davantage.",
+            }
+            for i, _ in enumerate(exercise.get("criteria", []))
+        ],
+        "corrections": corrections,
+        "feedback_fr": "Correction simulée : relisez les critères et enrichissez votre texte."
+        if not met
+        else "Correction simulée : bon travail, continuez ainsi.",
+    }
+
+
 class MockProvider:
     name = "mock"
 
@@ -189,7 +228,9 @@ class MockProvider:
         is_repair = any(m.role == "assistant" for m in request.messages)
         if SCENARIO == "invalid_json" or (SCENARIO == "invalid_once" and not is_repair):
             raw = '{"exercises": [ {"type": "mcq"'
-        elif request.feature == AIFeature.CONTENT_GENERATION:
+        elif request.feature == AIFeature.OPEN_ANSWER_CORRECTION:
+            raw = json.dumps(correct_text(prompt), ensure_ascii=False)
+        elif request.feature in (AIFeature.CONTENT_GENERATION, AIFeature.PRACTICE_GENERATION):
             first_user = next(m.content for m in request.messages if m.role == "user")
             task_match, source_match = _TASK.search(first_user), _SOURCE.search(first_user)
             task = json.loads(task_match.group(1)) if task_match else {}

@@ -196,6 +196,104 @@
         "title": "AIJobStatus",
         "type": "string"
       },
+      "AIPracticeAnswerIn": {
+        "properties": {
+          "answer": {
+            "additionalProperties": true,
+            "title": "Answer",
+            "type": "object"
+          }
+        },
+        "required": [
+          "answer"
+        ],
+        "title": "AIPracticeAnswerIn",
+        "type": "object"
+      },
+      "AIPracticeExercise": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "prompt": {
+            "additionalProperties": true,
+            "title": "Prompt",
+            "type": "object"
+          },
+          "skill": {
+            "title": "Skill",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "type",
+          "skill",
+          "prompt"
+        ],
+        "title": "AIPracticeExercise",
+        "type": "object"
+      },
+      "AIPracticeIn": {
+        "properties": {
+          "count": {
+            "default": 5,
+            "maximum": 10.0,
+            "minimum": 3.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "focus": {
+            "default": "lesson",
+            "enum": [
+              "lesson",
+              "failed_notions"
+            ],
+            "title": "Focus",
+            "type": "string"
+          }
+        },
+        "title": "AIPracticeIn",
+        "type": "object"
+      },
+      "AIPracticeOut": {
+        "properties": {
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/AIPracticeExercise"
+            },
+            "title": "Exercises",
+            "type": "array"
+          },
+          "rejected_count": {
+            "title": "Rejected Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batch_id",
+          "exercises",
+          "rejected_count"
+        ],
+        "title": "AIPracticeOut",
+        "type": "object"
+      },
       "AdminCreate": {
         "additionalProperties": false,
         "properties": {
@@ -241,6 +339,162 @@
           "status"
         ],
         "title": "AdminPatch",
+        "type": "object"
+      },
+      "AnswerIn": {
+        "properties": {
+          "answer": {
+            "additionalProperties": true,
+            "title": "Answer",
+            "type": "object"
+          },
+          "answered_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered At"
+          },
+          "client_event_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Event Id"
+          },
+          "context": {
+            "default": "practice",
+            "enum": [
+              "practice",
+              "reinforcement"
+            ],
+            "title": "Context",
+            "type": "string"
+          },
+          "hint_used": {
+            "default": false,
+            "title": "Hint Used",
+            "type": "boolean"
+          },
+          "response_time_ms": {
+            "anyOf": [
+              {
+                "maximum": 3600000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Time Ms"
+          }
+        },
+        "required": [
+          "answer"
+        ],
+        "title": "AnswerIn",
+        "type": "object"
+      },
+      "AnswerResult": {
+        "properties": {
+          "correct_answer": {
+            "additionalProperties": true,
+            "title": "Correct Answer",
+            "type": "object"
+          },
+          "exercise_id": {
+            "format": "uuid",
+            "title": "Exercise Id",
+            "type": "string"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation"
+          },
+          "feedback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Feedback"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_correct": {
+            "title": "Is Correct",
+            "type": "boolean"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "exercise_id",
+          "is_correct",
+          "score",
+          "correct_answer",
+          "explanation"
+        ],
+        "title": "AnswerResult",
+        "type": "object"
+      },
+      "AssessmentOut": {
+        "properties": {
+          "attempt_id": {
+            "format": "uuid",
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/LearnerExercise"
+            },
+            "title": "Exercises",
+            "type": "array"
+          },
+          "lesson_id": {
+            "format": "uuid",
+            "title": "Lesson Id",
+            "type": "string"
+          },
+          "pass_threshold": {
+            "title": "Pass Threshold",
+            "type": "number"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "lesson_id",
+          "pass_threshold",
+          "started_at",
+          "exercises"
+        ],
+        "title": "AssessmentOut",
         "type": "object"
       },
       "AssignmentIn": {
@@ -874,6 +1128,31 @@
           "cefr_level"
         ],
         "title": "ClassRef",
+        "type": "object"
+      },
+      "CompleteOut": {
+        "properties": {
+          "lesson_status": {
+            "$ref": "#/components/schemas/LessonStatus"
+          },
+          "next_lesson_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Lesson Id"
+          }
+        },
+        "required": [
+          "lesson_status",
+          "next_lesson_id"
+        ],
+        "title": "CompleteOut",
         "type": "object"
       },
       "ContentScope": {
@@ -1762,6 +2041,94 @@
         "title": "ExtractionStatus",
         "type": "string"
       },
+      "FailedNotion": {
+        "properties": {
+          "back": {
+            "title": "Back",
+            "type": "string"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation"
+          },
+          "front": {
+            "title": "Front",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "front",
+          "back",
+          "explanation"
+        ],
+        "title": "FailedNotion",
+        "type": "object"
+      },
+      "Feedback": {
+        "description": "AI correction of a free text: what the learner sees.",
+        "properties": {
+          "corrections": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Corrections",
+            "type": "array"
+          },
+          "criteria": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Criteria",
+            "type": "array"
+          },
+          "feedback": {
+            "title": "Feedback",
+            "type": "string"
+          },
+          "on_topic": {
+            "title": "On Topic",
+            "type": "boolean"
+          },
+          "too_short": {
+            "title": "Too Short",
+            "type": "boolean"
+          },
+          "word_count": {
+            "title": "Word Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "on_topic",
+          "too_short",
+          "word_count",
+          "criteria",
+          "corrections",
+          "feedback"
+        ],
+        "title": "Feedback",
+        "type": "object"
+      },
       "FirstLoginPasswordIn": {
         "additionalProperties": false,
         "properties": {
@@ -2244,6 +2611,40 @@
         "title": "InvitationUseOut",
         "type": "object"
       },
+      "ItemResult": {
+        "properties": {
+          "exercise_id": {
+            "format": "uuid",
+            "title": "Exercise Id",
+            "type": "string"
+          },
+          "feedback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Feedback"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_correct": {
+            "title": "Is Correct",
+            "type": "boolean"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "exercise_id",
+          "is_correct",
+          "score"
+        ],
+        "title": "ItemResult",
+        "type": "object"
+      },
       "JoinCodeIn": {
         "additionalProperties": false,
         "properties": {
@@ -2545,6 +2946,35 @@
         "title": "LanguagePatch",
         "type": "object"
       },
+      "LearnerAssessmentInfo": {
+        "description": "`assessment`: the exercises the author marked for the assessment; `all`: none marked,\nevery gradable exercise counts; `none`: nothing to grade, the lesson is completed by\nreading it.",
+        "properties": {
+          "exercise_count": {
+            "title": "Exercise Count",
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "assessment",
+              "all",
+              "none"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "pass_threshold": {
+            "title": "Pass Threshold",
+            "type": "number"
+          }
+        },
+        "required": [
+          "mode",
+          "exercise_count",
+          "pass_threshold"
+        ],
+        "title": "LearnerAssessmentInfo",
+        "type": "object"
+      },
       "LearnerCourse": {
         "properties": {
           "cefr_level": {
@@ -2575,6 +3005,11 @@
             "title": "Lesson Count",
             "type": "integer"
           },
+          "progress_pct": {
+            "default": 0,
+            "title": "Progress Pct",
+            "type": "integer"
+          },
           "school_id": {
             "format": "uuid",
             "title": "School Id",
@@ -2591,6 +3026,11 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "validated_count": {
+            "default": 0,
+            "title": "Validated Count",
+            "type": "integer"
           }
         },
         "required": [
@@ -2644,6 +3084,11 @@
             "title": "Lessons",
             "type": "array"
           },
+          "progress_pct": {
+            "default": 0,
+            "title": "Progress Pct",
+            "type": "integer"
+          },
           "school_id": {
             "format": "uuid",
             "title": "School Id",
@@ -2660,6 +3105,11 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "validated_count": {
+            "default": 0,
+            "title": "Validated Count",
+            "type": "integer"
           }
         },
         "required": [
@@ -2768,6 +3218,9 @@
       },
       "LearnerLesson": {
         "properties": {
+          "assessment": {
+            "$ref": "#/components/schemas/LearnerAssessmentInfo"
+          },
           "blocks": {
             "items": {
               "$ref": "#/components/schemas/BlockOut"
@@ -2834,6 +3287,9 @@
             "title": "Objective",
             "type": "string"
           },
+          "progress": {
+            "$ref": "#/components/schemas/LearnerProgress"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -2850,13 +3306,26 @@
           "blocks",
           "exercises",
           "documents",
-          "next_lesson_id"
+          "next_lesson_id",
+          "progress",
+          "assessment"
         ],
         "title": "LearnerLesson",
         "type": "object"
       },
       "LearnerLessonSummary": {
         "properties": {
+          "best_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Score"
+          },
           "estimated_minutes": {
             "anyOf": [
               {
@@ -2885,6 +3354,18 @@
             "title": "Position",
             "type": "integer"
           },
+          "status": {
+            "default": "available",
+            "enum": [
+              "locked",
+              "available",
+              "in_progress",
+              "validated",
+              "needs_reinforcement"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -2904,6 +3385,55 @@
           "unlocked"
         ],
         "title": "LearnerLessonSummary",
+        "type": "object"
+      },
+      "LearnerProgress": {
+        "properties": {
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "best_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Score"
+          },
+          "last_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Score"
+          },
+          "status": {
+            "enum": [
+              "locked",
+              "available",
+              "in_progress",
+              "validated",
+              "needs_reinforcement"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "best_score",
+          "last_score",
+          "attempts"
+        ],
+        "title": "LearnerProgress",
         "type": "object"
       },
       "LeaveIn": {
@@ -3101,6 +3631,15 @@
         },
         "title": "LessonPatch",
         "type": "object"
+      },
+      "LessonStatus": {
+        "enum": [
+          "in_progress",
+          "validated",
+          "needs_reinforcement"
+        ],
+        "title": "LessonStatus",
+        "type": "string"
       },
       "LessonSummary": {
         "properties": {
@@ -4296,6 +4835,42 @@
         "title": "ReadyOut",
         "type": "object"
       },
+      "ReinforcementOut": {
+        "properties": {
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/LearnerExercise"
+            },
+            "title": "Exercises",
+            "type": "array"
+          },
+          "failed_notions": {
+            "items": {
+              "$ref": "#/components/schemas/FailedNotion"
+            },
+            "title": "Failed Notions",
+            "type": "array"
+          },
+          "last_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Score"
+          }
+        },
+        "required": [
+          "last_score",
+          "failed_notions",
+          "exercises"
+        ],
+        "title": "ReinforcementOut",
+        "type": "object"
+      },
       "ResetPasswordIn": {
         "additionalProperties": false,
         "properties": {
@@ -5290,6 +5865,153 @@
           }
         },
         "title": "StudentPatch",
+        "type": "object"
+      },
+      "SubmitIn": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/SubmittedAnswer"
+            },
+            "maxItems": 100,
+            "title": "Answers",
+            "type": "array"
+          },
+          "client_event_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Event Id"
+          }
+        },
+        "required": [
+          "answers"
+        ],
+        "title": "SubmitIn",
+        "type": "object"
+      },
+      "SubmitResult": {
+        "properties": {
+          "attempt_id": {
+            "format": "uuid",
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "best_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Score"
+          },
+          "failed_notions": {
+            "items": {
+              "$ref": "#/components/schemas/FailedNotion"
+            },
+            "title": "Failed Notions",
+            "type": "array"
+          },
+          "lesson_status": {
+            "$ref": "#/components/schemas/LessonStatus"
+          },
+          "next_lesson_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Lesson Id"
+          },
+          "pass_threshold": {
+            "title": "Pass Threshold",
+            "type": "number"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "reinforcement_available": {
+            "title": "Reinforcement Available",
+            "type": "boolean"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ItemResult"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "score",
+          "passed",
+          "pass_threshold",
+          "lesson_status",
+          "best_score",
+          "next_lesson_id",
+          "results",
+          "failed_notions",
+          "reinforcement_available"
+        ],
+        "title": "SubmitResult",
+        "type": "object"
+      },
+      "SubmittedAnswer": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "exercise_id": {
+            "format": "uuid",
+            "title": "Exercise Id",
+            "type": "string"
+          },
+          "response_time_ms": {
+            "anyOf": [
+              {
+                "maximum": 3600000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Time Ms"
+          }
+        },
+        "required": [
+          "exercise_id"
+        ],
+        "title": "SubmittedAnswer",
         "type": "object"
       },
       "TeacherIdsIn": {
@@ -7952,6 +8674,112 @@
         ]
       }
     },
+    "/api/v1/learning/ai-practice/{item_id}/answer": {
+      "post": {
+        "operationId": "answer_ai_practice_api_v1_learning_ai_practice__item_id__answer_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AIPracticeAnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnswerResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer Ai Practice",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/learning/assessment-attempts/{attempt_id}/submit": {
+      "post": {
+        "operationId": "submit_assessment_api_v1_learning_assessment_attempts__attempt_id__submit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attempt Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmitResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit Assessment",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
     "/api/v1/learning/courses": {
       "get": {
         "operationId": "learner_courses_api_v1_learning_courses_get",
@@ -8092,6 +8920,59 @@
         ]
       }
     },
+    "/api/v1/learning/exercises/{exercise_id}/answer": {
+      "post": {
+        "operationId": "answer_exercise_api_v1_learning_exercises__exercise_id__answer_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exercise_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Exercise Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnswerResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer Exercise",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
     "/api/v1/learning/lessons/{lesson_id}": {
       "get": {
         "operationId": "learner_lesson_api_v1_learning_lessons__lesson_id__get",
@@ -8130,6 +9011,191 @@
           }
         },
         "summary": "Learner Lesson",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/learning/lessons/{lesson_id}/ai-practice": {
+      "post": {
+        "operationId": "create_ai_practice_api_v1_learning_lessons__lesson_id__ai_practice_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lesson Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AIPracticeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIPracticeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Ai Practice",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/learning/lessons/{lesson_id}/assessment": {
+      "post": {
+        "operationId": "start_assessment_api_v1_learning_lessons__lesson_id__assessment_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lesson Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An unfinished attempt is resumed"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Assessment",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/learning/lessons/{lesson_id}/complete": {
+      "post": {
+        "operationId": "complete_lesson_api_v1_learning_lessons__lesson_id__complete_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lesson Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompleteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Complete Lesson",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/learning/lessons/{lesson_id}/reinforcement": {
+      "get": {
+        "operationId": "reinforcement_api_v1_learning_lessons__lesson_id__reinforcement_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lesson Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReinforcementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reinforcement",
         "tags": [
           "learning"
         ]

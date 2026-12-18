@@ -286,15 +286,17 @@ Les éléments générés sont créés en `draft` (`origin=ai_generated`) et n'a
 | POST | `/learning/languages` | ÉL | `{language_code, path_school: bool, path_communication: bool}` → 201 (niveau à définir : test ou A1, sauf niveau fourni par l'école) | 409, 422 |
 | PATCH | `/learning/languages/{code}` | ÉL | `{path_school_enabled?, path_communication_enabled?}` (P1 refusé si indisponible, DEC-009) | 409 path_unavailable |
 | DELETE | `/learning/languages/{code}` | ÉL | archivage (données conservées) | |
-| GET | `/learning/courses?language=` | ÉL | → cours accessibles : publiés et affectés à ses classes/groupes actifs (DEC-067) ; globaux des autonomes en Phase 7 (DEC-009) `[{id, title, language_code, cefr_level, school_id, school_name, lesson_count, sequential_unlock}]` ; `progress_pct` en Phase 8 | |
-| GET | `/learning/courses/{id}` | ÉL | → `{course, lessons: [{id, title, objective, position, exercise_count, unlocked}]}` (statut détaillé et `best_score` en Phase 8) | 404 |
-| GET | `/learning/lessons/{id}` | ÉL | → `{lesson, blocks, exercises (énoncé seul, sans answer_key ni explication), documents, next_lesson_id}` | 404, 423 lesson_locked |
+| GET | `/learning/courses?language=` | ÉL | → cours accessibles : publiés et affectés à ses classes/groupes actifs (DEC-067) ; globaux des autonomes en Phase 7 (DEC-009) `[{id, title, language_code, cefr_level, school_id, school_name, lesson_count, sequential_unlock}]` ; `validated_count`, `progress_pct` (Phase 8) | |
+| GET | `/learning/courses/{id}` | ÉL | → `{course, lessons: [{id, title, objective, position, exercise_count, unlocked}]}` + `status` (locked/available/in_progress/validated/needs_reinforcement), `best_score` | 404 |
+| GET | `/learning/lessons/{id}` | ÉL | → `{lesson, blocks, exercises (entraînement seulement, énoncé mélangé sans answer_key ni explication), documents, next_lesson_id, progress, assessment: {mode, exercise_count, pass_threshold}}` | 404, 423 lesson_locked |
 | GET | `/learning/documents/{id}/download-url` | ÉL | → `{url, expires_at}` (5 min) si le PDF est montré dans une leçon ouverte | 404 |
-| POST | `/learning/exercises/{id}/answer` | ÉL | `{answer, response_time_ms, hint_used, context: practice\|reinforcement, client_event_id}` → `{is_correct, score, correct_answer, explanation?, feedback?: AIFeedback (free_text), notions_updated}` | 404, 503 (free_text, IA indisponible → `pending_ai_correction`) |
-| POST | `/learning/lessons/{id}/assessment` | ÉL | → 201 `{attempt_id, exercises (sans answer_key)}` | 423, 409 attempt_in_progress |
-| POST | `/learning/assessment-attempts/{id}/submit` | ÉL | `{answers: [{exercise_id, answer, response_time_ms}], client_event_id}` → `{score, passed, threshold, lesson_status, next_lesson_unlocked?, failed_notions: [Notion], reinforcement_available}` (score calculé serveur, DEC-020) | 404, 409 already_submitted |
-| GET | `/learning/lessons/{id}/reinforcement` | ÉL | → `{failed_notions, exercises}` (renforcement ciblé < 70 %) | 404 |
-| POST | `/learning/lessons/{id}/ai-practice` | ÉL | `{count?: 5..10}` + `Idempotency-Key` → `{exercises: [AIPracticeExercise]}` (non compté, DEC-026) | 429, 503 |
+| POST | `/learning/exercises/{id}/answer` | ÉL | `{answer, response_time_ms, hint_used, context: practice\|reinforcement, client_event_id, answered_at?}` → `{exercise_id, is_correct, score (0..1), correct_answer, explanation?, feedback?: Feedback (free_text)}` ; association `{pairs: [[gauche, droite]]}`, ordre `{sequence: [éléments]}` (DEC-069) | 404 (brouillon, exercice d'évaluation), 422 invalid_answer, 429, 503 ai_unavailable |
+| POST | `/learning/lessons/{id}/assessment` | ÉL | → 201 `{attempt_id, lesson_id, pass_threshold, started_at, exercises (sans answer_key, mélangés)}` ; 200 = reprise de la tentative non rendue (DEC-069) | 404, 423, 409 no_assessment |
+| POST | `/learning/assessment-attempts/{id}/submit` | ÉL | `{answers: [{exercise_id, answer, response_time_ms}], client_event_id}` → `{attempt_id, score, passed, pass_threshold, lesson_status, best_score, next_lesson_id?, results: [{exercise_id, is_correct, score, feedback?}], failed_notions, reinforcement_available}` (score calculé serveur, DEC-020 ; pas de corrigé, DEC-069 ; renvoi du même `client_event_id` = même résultat) | 404, 409 already_submitted / assessment_changed, 422, 503 |
+| POST | `/learning/lessons/{id}/complete` | ÉL | leçon sans exercice notable → `{lesson_status: validated, next_lesson_id?}` | 404, 423, 409 assessment_required |
+| GET | `/learning/lessons/{id}/reinforcement` | ÉL | → `{last_score, failed_notions, exercises}` (renforcement ciblé < 70 %) | 404, 423 |
+| POST | `/learning/lessons/{id}/ai-practice` | ÉL | `{count: 3..10, focus: lesson\|failed_notions}` → 201 `{batch_id, exercises: [AIPracticeExercise], rejected_count}` (non compté, DEC-026/069) | 404, 409 source_too_short, 429, 503 |
+| POST | `/learning/ai-practice/{item_id}/answer` | ÉL (propriétaire) | `{answer}` → `AnswerResult` | 404, 422, 429, 503 |
 
 ### 3.14 `placement` — test de niveau (§19, §20, DEC-027)
 | Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |

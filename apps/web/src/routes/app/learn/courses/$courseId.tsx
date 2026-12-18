@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ArrowLeft, Lock } from 'lucide-react'
+import { ArrowLeft, Check, Lock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/layout/page'
 import { Alert } from '@/components/ui/alert'
-import { LevelBadge } from '@/components/ui/badge'
+import { Badge, LevelBadge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { languageName } from '@/features/school/shared'
 import { api, ApiError, unwrap } from '@/lib/api'
@@ -50,6 +50,7 @@ function CoursePath() {
           }
         />
         {c.description ? <p className="text-muted max-w-prose">{c.description}</p> : null}
+        {c.lessons.length ? <CourseProgress done={c.validated_count ?? 0} total={c.lessons.length} pct={c.progress_pct ?? 0} /> : null}
       </div>
       {c.lessons.length === 0 ? (
         <p className="border-line-strong text-muted rounded-[var(--radius-lg)] border border-dashed p-6">{t('learn.noLesson')}</p>
@@ -60,10 +61,14 @@ function CoursePath() {
               <span
                 aria-hidden="true"
                 className={`absolute -start-[2.15rem] top-4 grid size-7 place-items-center rounded-full text-xs font-semibold tabular-nums ${
-                  lesson.unlocked ? 'bg-primary text-[rgb(243_239_230)]' : 'bg-sunken text-muted border-line-strong border'
+                  lesson.status === 'validated'
+                    ? 'bg-success text-white'
+                    : lesson.unlocked
+                      ? 'bg-primary text-[rgb(243_239_230)]'
+                      : 'bg-sunken text-muted border-line-strong border'
                 }`}
               >
-                {i + 1}
+                {lesson.status === 'validated' ? <Check className="size-4" /> : i + 1}
               </span>
               {lesson.unlocked ? (
                 <Link
@@ -71,7 +76,10 @@ function CoursePath() {
                   params={{ lessonId: lesson.id }}
                   className="border-line bg-surface hover:border-primary/40 flex flex-col gap-1 rounded-[var(--radius-lg)] border p-4 transition-colors"
                 >
-                  <span className="font-display text-lg font-semibold">{lesson.title}</span>
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="font-display text-lg font-semibold">{lesson.title}</span>
+                    <LessonStatusBadge status={lesson.status ?? 'available'} best={lesson.best_score ?? null} />
+                  </span>
                   <span className="text-muted text-sm">{lesson.objective}</span>
                   <span className="text-muted text-xs">
                     {[
@@ -97,4 +105,32 @@ function CoursePath() {
       )}
     </div>
   )
+}
+
+function CourseProgress({ done, total, pct }: { done: number; total: number; pct: number }) {
+  const { t } = useTranslation()
+  return (
+    <div className="flex max-w-md flex-col gap-1.5">
+      <p className="text-sm">{t('practice.courseProgress', { done, total })}</p>
+      <div
+        className="bg-sunken h-2.5 overflow-hidden rounded-full"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={pct}
+        aria-label={t('practice.courseProgressLabel')}
+      >
+        <div className="bg-success h-full rounded-full" style={{ inlineSize: `${pct}%` }} />
+      </div>
+    </div>
+  )
+}
+
+function LessonStatusBadge({ status, best }: { status: string; best: number | null }) {
+  const { t } = useTranslation()
+  if (status === 'validated')
+    return <Badge className="bg-success/15 text-fg">{t('practice.status.validated', { score: Math.round(best ?? 0) })}</Badge>
+  if (status === 'needs_reinforcement') return <Badge className="bg-highlight/20 text-fg">{t('practice.status.needs_reinforcement')}</Badge>
+  if (status === 'in_progress') return <Badge>{t('practice.status.in_progress')}</Badge>
+  return null
 }

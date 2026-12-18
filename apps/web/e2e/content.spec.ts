@@ -126,8 +126,8 @@ test('a teacher builds a lesson, adds a PDF, reviews AI drafts, publishes, and o
   await expectAccessible(page)
   await page.getByRole('link', { name: /At the market/ }).click()
   await expect(page.getByRole('heading', { name: 'At the market' })).toBeVisible()
-  await expect(page.getByText('could I have half a kilo, please?')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Commencer les exercices' })).toBeDisabled()
+  await expect(page.getByText('could I have half a kilo, please?').first()).toBeVisible()
+  await expect(page.getByRole('link', { name: "Passer l'évaluation" })).toBeVisible()
   await expectAccessible(page)
   await logout(page)
 

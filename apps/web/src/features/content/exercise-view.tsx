@@ -44,6 +44,7 @@ export function ExercisePreview({ exercise }: { exercise: ExerciseOut }) {
             return (
               <>
                 <p className="font-medium whitespace-pre-line">{f.text}</p>
+                {answer(t('practice.hint'), f.hint)}
                 {answer(t('content.preview.answers'), f.blankAnswers.join(' ; '))}
               </>
             )

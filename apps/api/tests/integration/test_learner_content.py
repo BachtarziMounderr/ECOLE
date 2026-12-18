@@ -74,9 +74,20 @@ async def test_an_enrolled_learner_reads_the_assigned_course(
     ] == [(lesson_id, True, 1)]
     lesson = (await client.get(f"{LEARN}/lessons/{lesson_id}")).json()
     assert [b["body"] for b in lesson["blocks"]] == [{"text": "Hi"}]
-    [exercise] = lesson["exercises"]
-    assert exercise["prompt"] == MCQ["prompt"]
-    assert "answer_key" not in exercise and "correct_index" not in str(exercise)
+    # The only exercise is an assessment one: it is not served before the assessment.
+    assert lesson["exercises"] == []
+    assert lesson["assessment"] == {
+        "mode": "assessment",
+        "exercise_count": 1,
+        "pass_threshold": 70.0,
+    }
+    assert lesson["progress"] == {
+        "status": "available",
+        "best_score": None,
+        "last_score": None,
+        "attempts": 0,
+    }
+    assert "correct_index" not in str(lesson)
     assert lesson["next_lesson_id"] is None
 
     # Learner pages are for learners only.
@@ -105,7 +116,7 @@ async def test_drafts_and_unassigned_content_stay_hidden(
     course = (await client.get(f"{LEARN}/courses/{course_id}")).json()
     assert [item["id"] for item in course["lessons"]] == [lesson_id]
     lesson = (await client.get(f"{LEARN}/lessons/{lesson_id}")).json()
-    assert len(lesson["exercises"]) == 1
+    assert lesson["assessment"]["exercise_count"] == 1  # the draft does not count
     for url in (
         f"{LEARN}/lessons/{draft_lesson['id']}",
         f"{LEARN}/courses/{other['course']['id']}",

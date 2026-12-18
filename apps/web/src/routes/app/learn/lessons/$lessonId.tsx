@@ -1,13 +1,15 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ArrowLeft, FileText, ListChecks } from 'lucide-react'
+import { ArrowLeft, Award, FileText, ListChecks, RotateCcw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { PageHeader, Section } from '@/components/layout/page'
 import { Alert } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { BlockView } from '@/features/content/blocks'
+import { AIPractice } from '@/features/learn/ai-practice'
+import { PracticeCard } from '@/features/learn/practice-card'
 import { api, ApiError, unwrap } from '@/lib/api'
 import { errorMessage } from '@/lib/errors'
 
@@ -32,7 +34,42 @@ function LearnerDocument({ id, name, pages }: { id: string; name: string; pages:
   )
 }
 
-/** Parcours 1 lesson: objective, then the content in order. Exercises are answered in Phase 8. */
+function Reinforcement({ lessonId, language }: { lessonId: string; language: string }) {
+  const { t } = useTranslation()
+  const data = useQuery({
+    queryKey: ['learn', 'reinforcement', lessonId],
+    queryFn: () => unwrap(api.GET('/api/v1/learning/lessons/{lesson_id}/reinforcement', { params: { path: { lesson_id: lessonId } } })),
+  })
+  if (data.isPending) return <Skeleton className="h-32" />
+  if (data.isError) return <Alert tone="error">{t('common.loadError')}</Alert>
+  const r = data.data
+  return (
+    <div className="flex flex-col gap-4">
+      {r.failed_notions.length ? (
+        <div className="border-highlight bg-highlight/10 rounded-[var(--radius-md)] border-s-4 px-4 py-3">
+          <p className="font-medium">{t('practice.failedNotions')}</p>
+          <ul className="mt-1 flex flex-col gap-1 text-sm">
+            {r.failed_notions.map((n) => (
+              <li key={n.id}>
+                <span className="font-medium" lang={language}>
+                  {n.front}
+                </span>{' '}
+                — {n.back}
+                {n.explanation ? <span className="text-muted"> ({n.explanation})</span> : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {r.exercises.map((exercise, i) => (
+        <PracticeCard key={exercise.id} exercise={exercise} index={i} language={language} source="lesson" context="reinforcement" />
+      ))}
+    </div>
+  )
+}
+
+/** Parcours 1 lesson: objective, content, practice with immediate correction, the assessment that
+ * validates the lesson (threshold from the platform settings), reinforcement and AI practice. */
 function LessonReader() {
   const { t } = useTranslation()
   const { lessonId } = Route.useParams()
@@ -40,6 +77,15 @@ function LessonReader() {
     queryKey: ['learn', 'lesson', lessonId],
     queryFn: () => unwrap(api.GET('/api/v1/learning/lessons/{lesson_id}', { params: { path: { lesson_id: lessonId } } })),
     retry: (count, err) => !(err instanceof ApiError && (err.status === 404 || err.status === 423)) && count < 1,
+  })
+  const queryClient = useQueryClient()
+  const complete = useMutation({
+    mutationFn: () => unwrap(api.POST('/api/v1/learning/lessons/{lesson_id}/complete', { params: { path: { lesson_id: lessonId } } })),
+    onSuccess: () => {
+      toast.success(t('practice.doneToast'))
+      void queryClient.invalidateQueries({ queryKey: ['learn'] })
+    },
+    onError: (err) => toast.error(errorMessage(err, t)),
   })
   if (lesson.isPending) return <Skeleton className="h-64" />
   if (lesson.isError) {
@@ -58,6 +104,8 @@ function LessonReader() {
   }
   const l = lesson.data
   const docs = new Map(l.documents.map((d) => [d.id, d]))
+  const validated = l.progress.status === 'validated'
+  const reinforce = l.progress.status === 'needs_reinforcement'
   return (
     <article className="flex flex-col gap-8">
       <div className="flex flex-col gap-3">
@@ -94,19 +142,67 @@ function LessonReader() {
       ) : (
         <p className="text-muted">{t('learn.noContent')}</p>
       )}
-      <Section title={t('learn.practiceTitle')} description={t('learn.exercises', { count: l.exercises.length })}>
+      <Section title={t('learn.practiceTitle')} description={t('practice.lead')}>
+        {l.exercises.length ? (
+          <div className="flex flex-col gap-4">
+            {l.exercises.map((exercise, i) => (
+              <PracticeCard key={exercise.id} exercise={exercise} index={i} language={l.language_code} source="lesson" />
+            ))}
+          </div>
+        ) : (
+          <p className="text-muted">{t('practice.none')}</p>
+        )}
+      </Section>
+      <Section title={t('practice.assessmentTitle')}>
         <div className="border-line bg-surface flex flex-wrap items-center gap-4 rounded-[var(--radius-lg)] border p-5">
-          <ListChecks className="text-primary size-6" aria-hidden="true" />
-          <p className="flex-1 text-sm">{t('learn.practiceSoon')}</p>
-          <Button disabled aria-describedby="practice-soon">
-            {t('learn.start')}
-          </Button>
-          <span id="practice-soon" className="sr-only">
-            {t('nav.soonLong')}
-          </span>
+          {validated ? (
+            <Award className="text-success size-7" aria-hidden="true" />
+          ) : (
+            <ListChecks className="text-primary size-7" aria-hidden="true" />
+          )}
+          <div className="min-w-60 flex-1 text-sm">
+            <p className="font-medium">
+              {validated
+                ? t('practice.validated')
+                : reinforce
+                  ? t('practice.needsReinforcement')
+                  : l.assessment.mode === 'none'
+                    ? t('practice.readToComplete')
+                    : t('practice.assessmentLead', { count: l.assessment.exercise_count, threshold: l.assessment.pass_threshold })}
+            </p>
+            {l.progress.attempts ? (
+              <p className="text-muted">
+                {t('practice.scores', { best: l.progress.best_score ?? 0, last: l.progress.last_score ?? 0, count: l.progress.attempts })}
+              </p>
+            ) : null}
+          </div>
+          {l.assessment.mode === 'none' ? (
+            validated ? null : (
+              <Button type="button" loading={complete.isPending} onClick={() => complete.mutate()}>
+                {t('practice.markDone')}
+              </Button>
+            )
+          ) : (
+            <Link
+              to="/app/learn/assessment/$lessonId"
+              params={{ lessonId }}
+              className={buttonVariants({ variant: validated ? 'secondary' : 'primary' })}
+            >
+              {l.progress.attempts ? <RotateCcw aria-hidden="true" /> : null}
+              {l.progress.attempts ? t('practice.retake') : t('practice.takeAssessment')}
+            </Link>
+          )}
         </div>
       </Section>
-      {l.next_lesson_id ? (
+      {reinforce ? (
+        <Section title={t('practice.reinforcementTitle')} description={t('practice.reinforcementLead')}>
+          <Reinforcement lessonId={lessonId} language={l.language_code} />
+        </Section>
+      ) : null}
+      <Section title={t('practice.aiTitle')}>
+        <AIPractice lessonId={lessonId} language={l.language_code} focusFailed={reinforce} />
+      </Section>
+      {l.next_lesson_id && validated ? (
         <div>
           <Link
             to="/app/learn/lessons/$lessonId"

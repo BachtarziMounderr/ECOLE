@@ -704,7 +704,8 @@
       "speak": "Des conversations avec l’IA pour pratiquer à l’oral et à l’écrit.",
       "review": "Des révisions espacées pour retenir ce que tu apprends.",
       "classCount_one": "{{count}} classe en cours.",
-      "classCount_other": "{{count}} classes en cours."
+      "classCount_other": "{{count}} classes en cours.",
+      "openCourses": "Voir les cours"
     },
     "teacher": {
       "classes_one": "classe",

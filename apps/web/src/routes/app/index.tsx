@@ -78,6 +78,15 @@ function Home() {
                         {c.teachers.length ? <p>{t('dashboard.student.teachers', { count: c.teachers.length, list: c.teachers.join(', ') })}</p> : null}
                       </>
                     }
+                    footer={
+                      <Link
+                        to="/app/learn"
+                        className="text-primary inline-flex items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline"
+                      >
+                        <BookOpen className="size-4" aria-hidden="true" />
+                        {t('dashboard.student.openCourses', { name: c.name })}
+                      </Link>
+                    }
                   />
                 ))}
               </ul>

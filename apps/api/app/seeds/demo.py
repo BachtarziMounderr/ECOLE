@@ -25,6 +25,7 @@ from app.core.security import crypto
 from app.core.security.passwords import hash_password
 from app.modules import models_registry  # noqa: F401  (registers every mapper)
 from app.modules.identity.models import User, UserRole, UserStatus
+from app.modules.learning.models import LearnerLanguage, LevelSource
 from app.modules.organization.models import (
     ClassEnrollment,
     ClassTeacher,
@@ -135,14 +136,15 @@ async def seed(session: AsyncSession) -> Seeded:
         await session.flush()
         session.add(ClassTeacher(school_id=school.id, class_id=cls.id, teacher_id=u[teacher].id))
 
-    session.add(
-        TeacherPermissionGrant(
-            school_id=horizon.id,
-            teacher_id=u["prof.anglais"].id,
-            permission=TeacherPermission.STUDENTS_CREATE,
-            granted_by=u["admin.horizon"].id,
+    for permission in (TeacherPermission.STUDENTS_CREATE, TeacherPermission.STUDENTS_INVITE):
+        session.add(
+            TeacherPermissionGrant(
+                school_id=horizon.id,
+                teacher_id=u["prof.anglais"].id,
+                permission=permission,
+                granted_by=u["admin.horizon"].id,
+            )
         )
-    )
 
     enrollments = [
         ("amel", "en-b1"),
@@ -153,6 +155,7 @@ async def seed(session: AsyncSession) -> Seeded:
         ("rania", "tassili-en-b2"),
     ]
     memberships: set[tuple[str, str]] = set()
+    languages: dict[tuple[str, str], str] = {}
     for student, class_key in enrollments:
         cls = out.classes[class_key]
         if (student, str(cls.school_id)) not in memberships:
@@ -174,6 +177,30 @@ async def seed(session: AsyncSession) -> Seeded:
                 class_id=cls.id,
                 user_id=u[student].id,
                 enrolled_via=JoinedVia.ADMIN_CREATED,
+            )
+        )
+        if (student, cls.language_code) not in languages:
+            languages[(student, cls.language_code)] = cls.cefr_level
+    # Autonomous learners placed by the placement test (§22); school learners start at the
+    # level of their first class (§23).
+    for (student, code), level in languages.items():
+        session.add(
+            LearnerLanguage(
+                id=uuid7(),
+                user_id=u[student].id,
+                language_code=code,
+                level=level,
+                level_source=LevelSource.SCHOOL,
+            )
+        )
+    for student, code, level in (("sofiane", "en", "B1"), ("lea", "de", "A2")):
+        session.add(
+            LearnerLanguage(
+                id=uuid7(),
+                user_id=u[student].id,
+                language_code=code,
+                level=level,
+                level_source=LevelSource.PLACEMENT,
             )
         )
     session.add(

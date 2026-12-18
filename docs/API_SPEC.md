@@ -178,10 +178,10 @@ Notation des corps : `{champ: type}` ; `?` = optionnel ; `[T]` = liste ; `Page[T
 ### 3.5 `school` (admin d'école) — `/api/v1/school` (AD ; §29, §40)
 | Méthode | Chemin | Requête → Réponse | Erreurs |
 |---|---|---|---|
-| GET | `/dashboard` | → `{students_active, students_total, teachers, classes, lessons_validated_7d, reviews_7d, avg_assessment_score_30d, pending_imports, active_codes}` (P1 uniquement) | |
+| GET | `/dashboard` | → `{students_active, students_pending_activation, students_total, teachers, classes, active_codes, imports_to_confirm}` (livré Phase 5) ; `lessons_validated_7d, reviews_7d, avg_assessment_score_30d` (P1 uniquement) ajoutés avec les Phases 6B/7 | |
 | GET | `/` | → `School` (la sienne) | |
-| PATCH | `/settings` | `{contact_email?, settings?}` | 422 |
-| GET/PUT | `/languages` | PUT `[{language_code, is_active}]` (parmi les langues actives plateforme) | 422 |
+| PATCH | `/settings` | `{name?, contact_email?, timezone?}` (fuseau validé contre `pg_timezone_names` ; changements journalisés avec ancienne/nouvelle valeur) | 422 |
+| PUT | `/languages` | `{languages: [code]}` (parmi les langues actives plateforme) → `School` | 422, 409 language_in_use |
 | GET | `/teachers` | `?q&status&cursor` → `Page[Teacher{…, permissions, classes}]` | |
 | POST | `/teachers` | `{email, first_name, last_name}` → 201 (bienvenue + mot de passe temporaire) | 409 |
 | PATCH | `/teachers/{id}` | `{first_name?, last_name?, status?}` | 404 |
@@ -208,8 +208,9 @@ Notation des corps : `{champ: type}` ; `?` = optionnel ; `[T]` = liste ; `Page[T
 | GET | `/school/students` | AD | `?q&class_id&status&cursor` → `Page[StudentSummary{id, name, email, status, classes, last_activity_at}]` | |
 | POST | `/school/students` | AD ; PR P:students.create | `{email, first_name, last_name, class_id, group_id?, language_code, start_level, student_number?, guardian_consent_attested: bool}` → 201 `{student, account: created\|linked}` (e-mail de bienvenue si créé) | 404 class (PR hors classe), 422 |
 | GET | `/school/students/{id}` | AD | → `StudentDetail` (identité, classes de **cette** école, statut) | 404 |
-| PATCH | `/school/students/{id}` | AD | `{first_name?, last_name?, email?}` uniquement si `pending_activation` ; `{student_number?}` toujours | 403 profile_owned_by_student |
-| POST | `/school/students/{id}/resend-welcome` | AD | → 202 (nouveau mot de passe temporaire, `pending_activation` seulement) | 409 already_active |
+| PATCH | `/school/students/{id}` | AD | `{first_name?, last_name?, email?}` uniquement si `pending_activation` **et** compte créé par cette école sans autre appartenance (DEC-061) ; `{student_number?}` toujours | 403 profile_owned_by_student |
+| POST | `/school/students/{id}/resend-welcome` | AD ; PR P:students.create | → 202 (nouveau mot de passe temporaire, `pending_activation` + compte géré par cette école seulement) | 403 profile_owned_by_student, 409 already_active |
+| POST | `/school/students/{id}/suspend` · `/reactivate` | AD | → 200 `StudentDetail` (appartenance `suspended`/`active` ; accès coupé ou rendu immédiatement) | 404, 409 (élève parti) |
 | POST | `/school/students/{id}/send-password-reset` | AD | → 202 | |
 | POST | `/school/students/{id}/leave` | AD | `{reason?}` → 204 (appartenance + inscriptions `left`, DEC-008) | 404 |
 
@@ -219,7 +220,7 @@ Notation des corps : `{champ: type}` ; `?` = optionnel ; `[T]` = liste ; `Page[T
 | GET | `/school/imports/template` | AD, PR P:students.import_csv | → `text/csv` (colonnes : `email,first_name,last_name,class,group,language,level,student_number`) | |
 | POST | `/school/imports` | idem | multipart `file` (CSV UTF-8, ≤ 2 Mo, ≤ 2 000 lignes) → 202 `{import_id, status: uploaded}` | 413, 415, 422 encoding |
 | GET | `/school/imports/{id}` | idem (auteur ou AD) | → `{status, total_rows, valid_rows, error_rows, rows_preview: [{line, data, status: valid\|error\|duplicate_in_file\|existing_account_will_link, errors:[{column, code}]}]}` | 404 |
-| POST | `/school/imports/{id}/confirm` | idem + `Idempotency-Key` | `{skip_error_rows: bool}` → 202 (création en masse asynchrone) | 409 has_errors (si `skip_error_rows=false`), 409 already_confirmed |
+| POST | `/school/imports/{id}/confirm` | idem + `Idempotency-Key` | `{skip_error_rows: bool, guardian_consent_attested: bool}` → 202 (création en masse asynchrone ; attestation horodatée sur chaque appartenance, DEC-040) | 422 consent_required, 409 has_errors (si `skip_error_rows=false`), 409 already_confirmed, 409 class_unavailable (classe plus attribuée au professeur), 429 (20 envois/h/utilisateur) |
 | GET | `/school/imports` | idem | → `Page[ImportSummary]` | |
 
 Validation : colonnes obligatoires, e-mails (syntaxe + MX optionnel), doublons fichier et base, classe/groupe existants dans l'école (et affectés au professeur si PR), langue activée, niveau ∈ A1…C2. Neutralisation des injections de formules CSV (`=`, `+`, `-`, `@`) dans le rapport téléchargeable.
@@ -228,7 +229,8 @@ Validation : colonnes obligatoires, e-mails (syntaxe + MX optionnel), doublons f
 | Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
 |---|---|---|---|---|
 | GET | `/school/invitation-codes` | AD ; PR P:students.invite (ses classes) | `?class_id&active` → `Page[InvitationCode{id, code, class, group?, expires_at, max_uses, use_count, is_active, status: active\|expired\|exhausted\|inactive}]` | |
-| POST | `/school/invitation-codes` | idem | `{class_id, group_id?, expires_at (≤ 180 j), max_uses (1..1000)}` → 201 | 404 class, 422 |
+| POST | `/school/invitation-codes` | idem | `{class_id, group_id?, expires_at (≤ 90 j, DEC-055), max_uses (1..500)}` → 201 | 404 class, 422 |
+| GET | `/school/invitation-codes/{id}/uses` | idem | → `[{user_id, first_name, last_name, used_at}]` (élèves encore dans l'école) | 404 |
 | POST | `/school/invitation-codes/{id}/deactivate` | idem | → 200 | 404 |
 | POST | `/school/invitation-codes/{id}/regenerate` | idem | `{expires_at?, max_uses?}` → 201 nouveau code (ancien désactivé, `replaced_by_id`) | 404 |
 | GET | `/auth/invitation-codes/{code}/preview` | pub (rate limit) | → `{valid: bool, school_name?, class_name?, language_code?}` (aucun détail si invalide) | 429 |

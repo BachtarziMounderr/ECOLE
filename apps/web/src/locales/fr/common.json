@@ -141,7 +141,10 @@
       "classes": "Classes",
       "courses": "Cours",
       "exercises": "Exercices",
-      "tracking": "Suivi des élèves"
+      "tracking": "Suivi des élèves",
+      "students": "Élèves",
+      "invitations": "Codes d'invitation",
+      "imports": "Import CSV"
     },
     "school": {
       "home": "Tableau de bord",
@@ -149,7 +152,8 @@
       "students": "Élèves",
       "classes": "Classes et groupes",
       "invitations": "Codes d'invitation",
-      "settings": "Établissement"
+      "settings": "Établissement",
+      "imports": "Import CSV"
     },
     "platform": {
       "home": "Vue d'ensemble",
@@ -174,7 +178,12 @@
       "schools_other": "Tes écoles : {{list}}",
       "autonomous": "Tu apprends en autonomie.",
       "emptyTitle": "Ton parcours se construit",
-      "emptyBody": "Les leçons, conversations et révisions arrivent dans les prochaines étapes du produit. Ton compte est prêt."
+      "emptyBody": "Les leçons, conversations et révisions arrivent dans les prochaines étapes du produit. Ton compte est prêt.",
+      "classes": "Mes classes",
+      "joinTitle": "Rejoindre une classe",
+      "joinHelp": "Saisis le code d'invitation remis par ton école ou ton professeur.",
+      "join": "Rejoindre",
+      "joined": "Tu as rejoint la classe « {{class}} » ({{school}})."
     },
     "staff": {
       "hello": "Bonjour {{name}}",
@@ -338,6 +347,336 @@
       "details": "Détails",
       "system": "Système",
       "empty": "Aucune entrée pour ces filtres."
+    }
+  },
+  "join": {
+    "title": "Rejoindre une classe avec un code",
+    "intro": "Ton école ou ton professeur t'a remis un code d'invitation. Saisis-le pour créer ton compte élève.",
+    "invalid": "Ce code n'est pas valide. Vérifie-le ou demande-en un nouveau à ton établissement.",
+    "code": "Code d'invitation",
+    "codeHint": "Par exemple ABCD-EFGH-JKLM. Les tirets et les majuscules sont facultatifs.",
+    "check": "Vérifier le code",
+    "haveAccount": "Tu as déjà un compte ? Connecte-toi, puis choisis « Rejoindre une classe ».",
+    "done": "Ton compte est créé et tu es inscrit(e) à « {{class}} » ({{school}}). Ouvre le lien reçu par e-mail pour confirmer ton adresse, puis connecte-toi.",
+    "formTitle": "Rejoindre {{class}}",
+    "formIntro": "Classe de {{school}}. Crée ton compte élève.",
+    "submit": "Créer mon compte et rejoindre la classe"
+  },
+  "teach": {
+    "home": {
+      "description": "Vos classes de cette année.",
+      "classes": "Mes classes",
+      "noClass": "Aucune classe ne vous est encore affectée. L'administration de votre établissement s'en charge.",
+      "students_one": "{{count}} élève",
+      "students_other": "{{count}} élèves"
+    },
+    "students": {
+      "title": "Mes élèves",
+      "description": "Les élèves inscrits dans vos classes."
+    },
+    "codes": {
+      "description": "Codes pour inscrire des élèves dans vos classes. Chaque code crée un compte élève ou rattache un compte existant."
+    },
+    "imports": {
+      "description": "Importer des élèves dans vos classes à partir d'un fichier CSV."
+    }
+  },
+  "school": {
+    "common": {
+      "actions": "Actions"
+    },
+    "person": {
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "email": "Adresse e-mail",
+      "name": "Nom"
+    },
+    "dashboard": {
+      "students": "Élèves inscrits",
+      "pending_one": "{{count}} compte pas encore activé",
+      "pending_other": "{{count}} comptes pas encore activés",
+      "classes": "Classes actives",
+      "teachers": "Professeurs",
+      "codes": "Codes d'invitation actifs",
+      "imports_one": "{{count}} import à confirmer",
+      "imports_other": "{{count}} imports à confirmer",
+      "actions": "Actions fréquentes",
+      "addStudent": "Ajouter un élève",
+      "addStudentBody": "L'élève reçoit un e-mail avec un mot de passe temporaire.",
+      "import": "Importer un fichier CSV",
+      "importBody": "Inscrire toute une classe d'un coup, après vérification ligne par ligne.",
+      "code": "Créer un code d'invitation",
+      "codeBody": "Les élèves créent leur compte eux-mêmes avec ce code.",
+      "class": "Créer une classe",
+      "classBody": "Une langue, un niveau, un ou plusieurs professeurs."
+    },
+    "teachers": {
+      "title": "Professeurs",
+      "description": "Comptes des professeurs, classes affectées et permissions déléguées.",
+      "add": "Ajouter un professeur",
+      "addHelp": "Le professeur reçoit un e-mail avec un mot de passe temporaire valable 7 jours.",
+      "created": "Professeur ajouté. Un e-mail de bienvenue lui a été envoyé.",
+      "empty": "Aucun professeur pour l'instant.",
+      "classes": "Classes",
+      "permissions": "Permissions",
+      "lastLogin": "Dernière connexion",
+      "noClass": "Aucune classe",
+      "editPermissions": "Permissions",
+      "permissionsOf": "Permissions de {{name}}",
+      "permissionsHelp": "Ces actions sont réservées à l’administration, sauf si vous les déléguez. Le professeur ne les exerce que dans ses propres classes.",
+      "reissue": "Renvoyer le mot de passe temporaire",
+      "reissueConfirm": "Un nouveau mot de passe temporaire sera envoyé à {{email}}. L’ancien ne fonctionnera plus.",
+      "reissued": "Nouveau mot de passe temporaire envoyé.",
+      "suspend": "Suspendre",
+      "suspendConfirm": "{{name}} ne pourra plus se connecter. Ses sessions en cours sont fermées immédiatement.",
+      "reactivate": "Réactiver",
+      "reactivateConfirm": "{{name}} pourra de nouveau se connecter."
+    },
+    "permissions": {
+      "students": {
+        "create": "Créer des élèves",
+        "import_csv": "Importer des élèves (CSV)",
+        "invite": "Gérer les codes d'invitation"
+      },
+      "content": {
+        "publish_school": "Publier des cours pour toute l'école"
+      },
+      "help": {
+        "students": {
+          "create": "Ajouter un élève à une de ses classes, renvoyer son e-mail de bienvenue.",
+          "import_csv": "Importer un fichier CSV d’élèves dans ses classes.",
+          "invite": "Créer, copier, désactiver et régénérer les codes de ses classes."
+        },
+        "content": {
+          "publish_school": "Rendre un cours visible par toutes les classes de l'école (bibliothèque, étape suivante)."
+        }
+      }
+    },
+    "classes": {
+      "title": "Classes et groupes",
+      "description": "Chaque classe a une langue, un niveau et un ou plusieurs professeurs.",
+      "create": "Créer une classe",
+      "created": "Classe créée.",
+      "active": "Active",
+      "archived": "Archivée",
+      "empty": "Aucune classe ici.",
+      "name": "Nom de la classe",
+      "nameHint": "Par exemple Anglais B1 — groupe du soir.",
+      "language": "Langue",
+      "level": "Niveau",
+      "year": "Année scolaire",
+      "teachers": "Professeurs de la classe",
+      "students": "Élèves",
+      "groupsCount_one": "{{count}} groupe",
+      "groupsCount_other": "{{count}} groupes",
+      "noLanguage": "Aucune langue n'est activée pour l'établissement. Activez-en une dans « Établissement ».",
+      "noTeacherYet": "Aucun professeur pour l’instant : vous pourrez en affecter plus tard.",
+      "noneActive": "Aucune classe active : créez d'abord une classe.",
+      "notFound": "Cette classe est introuvable.",
+      "archivedNotice": "Cette classe est archivée : ses élèves n’y ont plus accès et aucun code ne peut être utilisé.",
+      "studentsTitle": "Élèves ({{count}})",
+      "noStudents": "Aucun élève dans cette classe.",
+      "enrolledOn": "Inscrit le",
+      "removeStudent": "Retirer de la classe",
+      "removeConfirm": "{{name}} sera retiré(e) de « {{class}} ». Son compte et ses autres classes ne changent pas.",
+      "studentRemoved": "Élève retiré de la classe.",
+      "assignTeachers": "Affecter des professeurs",
+      "noTeacher": "Aucun professeur affecté.",
+      "settings": "Réglages de la classe",
+      "archive": "Archiver la classe",
+      "unarchive": "Réactiver la classe",
+      "archiveConfirm": "Les élèves perdront l’accès à cette classe et ses codes ne fonctionneront plus. Les résultats passés sont conservés.",
+      "unarchiveConfirm": "La classe redevient active pour ses élèves et ses professeurs."
+    },
+    "groups": {
+      "title": "Groupes",
+      "help": "Des sous-ensembles d’élèves dans la classe (par exemple un groupe du soir).",
+      "created": "Groupe créé.",
+      "deleted": "Groupe supprimé.",
+      "members_one": "{{count}} élève",
+      "members_other": "{{count}} élèves",
+      "editMembers": "Membres",
+      "membersOf": "Membres du groupe {{name}}",
+      "delete": "Supprimer",
+      "deleteConfirm": "Le groupe « {{name}} » sera supprimé. Ses élèves restent dans la classe.",
+      "new": "Nouveau groupe",
+      "add": "Ajouter le groupe"
+    },
+    "students": {
+      "title": "Élèves",
+      "description": "Les élèves de l'établissement et leurs classes.",
+      "add": "Ajouter un élève",
+      "addHelp": "Si l'adresse e-mail a déjà un compte élève, il est rattaché à la classe : aucun doublon n'est créé.",
+      "created": "Élève ajouté. Un e-mail de bienvenue avec un mot de passe temporaire lui a été envoyé.",
+      "linked": "Compte existant rattaché à la classe. L’élève a été prévenu par e-mail.",
+      "emailHint": "Le mot de passe temporaire est envoyé à cette adresse.",
+      "class": "Classe",
+      "classes": "Classes",
+      "group": "Groupe",
+      "noGroup": "Aucun groupe",
+      "startLevel": "Niveau de départ",
+      "classLevel": "Celui de la classe ({{level}})",
+      "number": "Numéro d’élève",
+      "consent": "Pour un élève mineur, j'atteste que l'établissement a recueilli l'accord de son représentant légal.",
+      "search": "Rechercher (nom, e-mail, numéro)",
+      "membership": "Inscription",
+      "membershipActive": "Dans l'établissement",
+      "membershipLeft": "A quitté l’établissement",
+      "membershipSuspended": "Suspendu dans l’établissement",
+      "empty": "Aucun élève pour l'instant. Ajoutez-en un, importez un fichier ou créez un code d'invitation.",
+      "emptyFiltered": "Aucun élève ne correspond à ces critères.",
+      "account": "Compte",
+      "lastActivity": "Dernière activité",
+      "noClass": "Aucune classe",
+      "notFound": "Cet élève est introuvable.",
+      "joined": "Arrivé dans l'établissement",
+      "identity": "Identité",
+      "identityPending": "Le compte n’est pas encore activé : vous pouvez corriger son identité. Un changement d’e-mail renvoie un mot de passe temporaire.",
+      "identityOwned": "Le compte est activé : seul l’élève peut modifier son nom et son e-mail. Le numéro d’élève reste modifiable.",
+      "accountTitle": "Compte",
+      "welcome": "Renvoyer l'e-mail de bienvenue",
+      "welcomeHelp": "L'élève ne s'est pas encore connecté. Un nouveau mot de passe temporaire remplace l'ancien.",
+      "reset": "Envoyer un lien de réinitialisation",
+      "resetHelp": "L'élève reçoit un lien pour choisir un nouveau mot de passe.",
+      "suspend": "Suspendre l’accès",
+      "suspendHelp": "L’élève ne voit plus les classes ni les cours de l’établissement jusqu’à sa réactivation. Son compte et ses inscriptions sont conservés.",
+      "reactivate": "Réactiver l’accès",
+      "reactivateHelp": "L’accès de cet élève à l’établissement est suspendu.",
+      "leave": "Retirer de l'établissement",
+      "leaveHelp": "L'élève garde son compte et sa progression personnelle, mais perd l'accès aux classes et aux cours de l'établissement.",
+      "done": {
+        "welcome": "E-mail de bienvenue renvoyé à {{email}}.",
+        "reset": "Lien de réinitialisation envoyé à {{email}}.",
+        "suspend": "Accès de {{name}} suspendu.",
+        "reactivate": "Accès de {{name}} réactivé.",
+        "leave": "{{name}} ne fait plus partie de l'établissement."
+      },
+      "confirm": {
+        "welcome": "Un nouveau mot de passe temporaire sera envoyé à {{email}}.",
+        "reset": "Un lien de réinitialisation sera envoyé à {{email}}.",
+        "suspend": "{{name}} perd immédiatement l’accès aux classes et aux cours de l’établissement. Vous pourrez le réactiver à tout moment.",
+        "reactivate": "{{name}} retrouve l’accès à ses classes et à ses cours.",
+        "leave": "{{name}} quittera toutes les classes de l'établissement. Son compte est conservé et ses résultats passés restent visibles par l'école."
+      }
+    },
+    "codes": {
+      "title": "Codes d'invitation",
+      "description": "Un code permet à un élève de créer son compte et de rejoindre directement une classe.",
+      "classHelp": "Les élèves qui utilisent ces codes rejoignent cette classe.",
+      "onlyActive": "Codes utilisables uniquement",
+      "create": "Créer un code",
+      "createHelp": "Choisissez la classe, la date limite et le nombre maximal d’élèves.",
+      "usesOf_one": "Voir l’élève inscrit avec le code {{code}}",
+      "usesOf_other": "Voir les {{count}} élèves inscrits avec le code {{code}}",
+      "usesTitle": "Inscriptions avec {{code}}",
+      "usesHelp": "Les élèves qui ont quitté l’établissement n’apparaissent plus ; le compteur garde le total.",
+      "usesEmpty": "Aucun élève actuellement dans l’établissement n’a utilisé ce code.",
+      "created": "Code {{code}} créé.",
+      "empty": "Aucun code à afficher.",
+      "code": "Code",
+      "uses": "Utilisations",
+      "expires": "Valable jusqu'au",
+      "expiresHint": "90 jours au plus.",
+      "maxUses": "Nombre maximal d'élèves",
+      "maxUsesRange": "Entre 1 et 500.",
+      "status": "État",
+      "group": "Groupe {{name}}",
+      "state": {
+        "active": "Utilisable",
+        "expired": "Expiré",
+        "exhausted": "Complet",
+        "inactive": "Désactivé"
+      },
+      "copy": "Copier",
+      "copyCode": "Copier le code {{code}}",
+      "copied": "Code copié.",
+      "copyLink": "Copier le lien",
+      "linkCopied": "Lien d'inscription copié.",
+      "copyFailed": "Copie impossible : sélectionnez le code à la main.",
+      "deactivate": "Désactiver",
+      "deactivateConfirm": "Le code {{code}} ne pourra plus être utilisé. Les élèves déjà inscrits ne sont pas concernés.",
+      "deactivated": "Code désactivé.",
+      "regenerate": "Régénérer",
+      "regenerateConfirm": "Un nouveau code remplace {{code}}, qui est désactivé.",
+      "regenerated": "Nouveau code : {{code}}."
+    },
+    "imports": {
+      "title": "Import CSV",
+      "description": "Inscrire plusieurs élèves à partir d’un fichier. Rien n’est créé avant votre confirmation.",
+      "uploadTitle": "Déposer un fichier",
+      "uploadHelp": "Le fichier est vérifié ligne par ligne, puis vous confirmez.",
+      "ruleColumns": "Colonnes obligatoires : email, first_name, last_name, class. Facultatives : group, language, level, student_number.",
+      "ruleClass": "La colonne class reprend le nom exact d’une classe active (majuscules indifférentes).",
+      "ruleLimits": "Format CSV UTF-8, séparateur virgule ou point-virgule, 2 Mo et 2 000 lignes au plus.",
+      "ruleExisting": "Une adresse qui a déjà un compte élève est rattachée à la classe, sans doublon.",
+      "choose": "Choisir un fichier CSV",
+      "template": "Télécharger le modèle",
+      "reportTitle": "Vérification de {{file}}",
+      "downloadReport": "Télécharger le rapport",
+      "total": "Lignes",
+      "valid": "Lignes valides",
+      "errors": "Lignes à corriger",
+      "rows": "Lignes du fichier",
+      "line": "Ligne",
+      "rowStatus": "Résultat",
+      "status": {
+        "valid": "Nouveau compte",
+        "existing_account_will_link": "Compte existant rattaché",
+        "error": "À corriger",
+        "duplicate_in_file": "En double dans le fichier"
+      },
+      "error": {
+        "required": "Colonne {{column}} vide.",
+        "too_long": "Colonne {{column}} trop longue.",
+        "invalid_email": "Adresse e-mail invalide.",
+        "class_not_found": "Classe inconnue (ou hors de vos classes).",
+        "class_ambiguous": "Plusieurs classes portent ce nom.",
+        "group_not_found": "Groupe inconnu dans cette classe.",
+        "language_mismatch": "La langue ne correspond pas à la classe.",
+        "invalid_level": "Niveau invalide (A1 à C2).",
+        "duplicate_in_file": "Adresse présente plusieurs fois dans le fichier.",
+        "email_unavailable": "Adresse inutilisable pour un compte élève.",
+        "class_unavailable": "La classe a été archivée entre-temps.",
+        "already_enrolled": "Déjà inscrit dans cette classe.",
+        "internal_error": "Erreur inattendue sur cette ligne."
+      },
+      "hasErrors": "Certaines lignes sont à corriger. Corrigez le fichier et déposez-le à nouveau, ou importez seulement les lignes valides.",
+      "allValid_one": "Toutes les lignes sont valides : {{count}} élève prêt à être importé.",
+      "allValid_other": "Toutes les lignes sont valides : {{count}} élèves prêts à être importés.",
+      "skipErrors_one": "Importer seulement la ligne valide ({{count}}) et ignorer les autres",
+      "skipErrors_other": "Importer seulement les {{count}} lignes valides et ignorer les autres",
+      "consent": "J’atteste que l’établissement a recueilli l’accord des représentants légaux des élèves mineurs de ce fichier.",
+      "confirm_one": "Confirmer l'import ({{count}} élève)",
+      "confirm_other": "Confirmer l'import ({{count}} élèves)",
+      "started": "Import lancé. Les comptes sont créés en arrière-plan.",
+      "processing": "Création des comptes en cours…",
+      "done": "Import terminé : {{created}} compte(s) créé(s), {{linked}} rattaché(s), {{already}} déjà inscrit(s), {{failed}} en échec.",
+      "failed": "L'import a échoué. Réessayez ou contactez le support.",
+      "history": "Imports récents",
+      "noHistory": "Aucun import pour le moment.",
+      "file": "Fichier",
+      "date": "Date",
+      "open": "Ouvrir",
+      "state": {
+        "validated": "Prêt",
+        "has_errors": "À corriger",
+        "processing": "En cours",
+        "completed": "Terminé",
+        "failed": "Échec"
+      }
+    },
+    "settings": {
+      "description": "Identité, coordonnées et langues proposées par l'établissement.",
+      "identity": "Établissement",
+      "name": "Nom de l'établissement",
+      "nameHint": "Affiché aux élèves et dans les e-mails envoyés en votre nom.",
+      "timezone": "Fuseau horaire",
+      "timezoneHint": "Sert aux échéances, aux rappels et aux dates des rapports.",
+      "contact": "Contact",
+      "contactEmail": "Adresse de contact de l'établissement",
+      "contactHint": "Affichée aux élèves et utilisée par la plateforme pour vous joindre.",
+      "languages": "Langues proposées",
+      "languagesHelp": "Les classes ne peuvent être créées que dans ces langues. Une langue utilisée par une classe active ne peut pas être retirée."
     }
   }
 }

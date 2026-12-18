@@ -4,8 +4,10 @@ Order on every request: authenticated & active → must_change_password gate →
 (super-admin) → role → delegated permission → tenant (school_id from DB, never from the
 request) → assignment/ownership (checked in services; out of scope = 404)."""
 
+import contextlib
 import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from typing import Annotated
 
@@ -70,6 +72,25 @@ async def apply_principal_context(session: AsyncSession, principal: Principal) -
         school_id=principal.school_id,
         student_school_ids=principal.student_school_ids,
     )
+
+
+@asynccontextmanager
+async def elevated(session: AsyncSession, principal: Principal) -> AsyncIterator[None]:
+    """Run a block under the 'system' RLS context, then restore the principal's context.
+
+    Only for checks the service has already authorized and that must see across tenants
+    (e-mail uniqueness, linking an existing learner account). Keep the block minimal."""
+    await set_rls_context(session, role="system")
+    try:
+        yield
+    except BaseException:
+        # After a database error the transaction is aborted and the restore cannot run: it is
+        # rolled back anyway (settings are transaction-local), and the original error must
+        # surface instead of a secondary one.
+        with contextlib.suppress(Exception):
+            await apply_principal_context(session, principal)
+        raise
+    await apply_principal_context(session, principal)
 
 
 async def load_principal(

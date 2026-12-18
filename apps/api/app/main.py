@@ -9,11 +9,13 @@ from app.core.config import get_settings
 from app.core.db import dispose_engine
 from app.core.errors import install_error_handlers
 from app.core.health import router as health_router
+from app.core.jobs import close_jobs
 from app.core.logging import configure_logging
 from app.core.middleware import CsrfMiddleware, RequestIdMiddleware
 from app.core.redis import close_redis
 from app.modules.identity.router import auth_router, me_router
 from app.modules.platform.router import platform_router
+from app.modules.school.router import join_router, school_router, teach_router
 
 
 @asynccontextmanager
@@ -21,6 +23,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
     await dispose_engine()
     await close_redis()
+    await close_jobs()
 
 
 def create_app() -> FastAPI:
@@ -38,7 +41,14 @@ def create_app() -> FastAPI:
     app.add_middleware(CsrfMiddleware)
     app.add_middleware(RequestIdMiddleware)  # outermost: runs first
     app.include_router(health_router, prefix="/api")
-    for router in (auth_router, me_router, platform_router):
+    for router in (
+        auth_router,
+        me_router,
+        join_router,
+        platform_router,
+        school_router,
+        teach_router,
+    ):
         app.include_router(router, prefix="/api/v1")
     return app
 

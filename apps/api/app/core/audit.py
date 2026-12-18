@@ -5,6 +5,7 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.clock import utcnow
 from app.core.ids import uuid7
 from app.modules.platform.models import AuditLog
 
@@ -33,5 +34,8 @@ async def audit(
             target_id=target_id,
             metadata_=metadata or {},
             ip_hash=ip_hash,
+            # Client-side timestamp: no INSERT ... RETURNING, which would require read
+            # access to audit_logs (teachers and learners have none).
+            created_at=utcnow(),
         )
     )

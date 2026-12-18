@@ -96,8 +96,8 @@ def _clear_cookies(response: Response) -> None:
         response.delete_cookie(name, path="/", secure=get_settings().cookie_secure, httponly=True)
 
 
-async def _me(session: DbSession, user: User, permissions: frozenset[str] = frozenset()) -> MeOut:
-    return await service.build_me(session, user, permissions)
+async def _me(session: DbSession, user: User) -> MeOut:
+    return await service.build_me(session, user)
 
 
 @auth_router.post("/login", response_model=LoginOut)
@@ -166,7 +166,7 @@ async def first_login_password(
         body.confirm.last_name,
         principal.session_family,
     )
-    return await _me(session, user, principal.permissions)
+    return await _me(session, user)
 
 
 @auth_router.post(
@@ -311,7 +311,7 @@ async def get_me(principal: CurrentPrincipal, session: DbSession) -> MeOut:
     user = await session.get(User, principal.user_id)
     if user is None:
         raise AppError(401, "unauthenticated")
-    return await _me(session, user, principal.permissions)
+    return await _me(session, user)
 
 
 @me_router.patch("", response_model=MeOut)
@@ -328,4 +328,4 @@ async def patch_me(body: MePatchIn, principal: CurrentPrincipal, session: DbSess
             raise AppError(409, "username_taken", "Cet identifiant est déjà utilisé.")
     for key, value in changes.items():
         setattr(user, key, value)
-    return await _me(session, user, principal.permissions)
+    return await _me(session, user)

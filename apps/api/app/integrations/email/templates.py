@@ -72,3 +72,48 @@ def welcome_with_temporary_password(
         ("Se connecter", url),
     )
     return OutgoingEmail(to, "Votre compte Lingua AI", text, html, "welcome")
+
+
+def added_to_class(to: str, first_name: str, school_name: str, class_name: str) -> OutgoingEmail:
+    """An existing learner account was linked to a school class (DEC-005, §23)."""
+    url = f"{get_settings().public_base_url}/login"
+    text = (
+        f"Bonjour {first_name},\n\n{school_name} vous a inscrit(e) à la classe « {class_name} » "
+        f"sur Lingua AI. Vous la retrouverez en vous connectant avec votre compte habituel :\n"
+        f"{url}\n\nSi vous ne connaissez pas cette école, signalez-le-nous en répondant à ce "
+        "message."
+    )
+    html = _wrap(
+        "Nouvelle classe sur Lingua AI",
+        [
+            f"Bonjour {escape(first_name)},",
+            f"{escape(school_name)} vous a inscrit(e) à la classe "
+            f"« {escape(class_name)} ». Connectez-vous avec votre compte habituel.",
+        ],
+        ("Me connecter", url),
+    )
+    return OutgoingEmail(to, "Vous avez rejoint une classe", text, html, kind="added_to_class")
+
+
+def join_with_existing_account(to: str, first_name: str, school_name: str) -> OutgoingEmail:
+    """Someone used an invitation code with an e-mail that already has an account: no second
+    account; the owner joins from their own space (no account enumeration on /auth/join)."""
+    url = f"{get_settings().public_base_url}/login"
+    text = (
+        f"Bonjour {first_name},\n\nUne inscription à {school_name} a été demandée avec votre "
+        "adresse e-mail, qui possède déjà un compte Lingua AI. Connectez-vous avec ce compte, "
+        "puis choisissez « Rejoindre une classe » et saisissez le code remis par votre école :\n"
+        f"{url}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez ce message."
+    )
+    html = _wrap(
+        "Vous avez déjà un compte",
+        [
+            f"Bonjour {escape(first_name)},",
+            f"Une inscription à {escape(school_name)} a été demandée avec votre adresse, qui "
+            "possède déjà un compte. Connectez-vous, puis choisissez « Rejoindre une classe » "
+            "et saisissez le code remis par votre école.",
+            "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.",
+        ],
+        ("Me connecter", url),
+    )
+    return OutgoingEmail(to, "Vous avez déjà un compte Lingua AI", text, html, kind="join_existing")

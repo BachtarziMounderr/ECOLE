@@ -211,3 +211,37 @@ async def test_staff_cannot_write_students_of_other_schools(
             .values(first_name="Intrusion")
         )
         assert result.rowcount == 0  # type: ignore[attr-defined]
+
+
+async def test_school_staff_cannot_change_a_learners_levels(
+    app_engine: AsyncEngine, owner_db: AsyncSession
+) -> None:
+    """A learner's levels are their own (DEC-006): staff of their school read them, never
+    change or delete them, even with a raw query."""
+    from app.modules.learning.models import LearnerLanguage, LevelSource
+
+    w = await _two_schools(owner_db)
+    admin_a: User = w["admin_a"]  # type: ignore[assignment]
+    student_a: User = w["student_a"]  # type: ignore[assignment]
+    owner_db.add(
+        LearnerLanguage(
+            id=uuid7(),
+            user_id=student_a.id,
+            language_code="en",
+            level="B1",
+            level_source=LevelSource.PLACEMENT,
+        )
+    )
+    await owner_db.commit()
+    staff = {"role": "school_admin", "user_id": admin_a.id, "school_id": admin_a.school_id}
+    async with AsyncSession(app_engine) as s, s.begin():
+        await set_rls_context(s, **staff)  # type: ignore[arg-type]
+        assert len((await s.execute(select(LearnerLanguage))).all()) == 1
+        changed = await s.execute(update(LearnerLanguage).values(level="C2"))
+        assert changed.rowcount == 0  # type: ignore[attr-defined]
+        deleted = await s.execute(text("DELETE FROM learner_languages"))
+        assert deleted.rowcount == 0  # type: ignore[attr-defined]
+    async with AsyncSession(app_engine) as s, s.begin():
+        await set_rls_context(s, role="student", user_id=student_a.id)
+        mine = await s.execute(update(LearnerLanguage).values(level="B2"))
+        assert mine.rowcount == 1  # type: ignore[attr-defined]

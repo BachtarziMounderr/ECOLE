@@ -39,7 +39,11 @@ from app.modules.identity.models import (
     UserStatus,
 )
 from app.modules.identity.schemas import MembershipRef, MeOut, SchoolRef, SignupIn
-from app.modules.organization.models import MembershipStatus, SchoolMembership
+from app.modules.organization.models import (
+    MembershipStatus,
+    SchoolMembership,
+    TeacherPermissionGrant,
+)
 from app.modules.schools.models import School, SchoolStatus
 
 LOCK_AFTER_FAILURES = 5
@@ -385,8 +389,12 @@ def _age_on(birth: date, today: date) -> int:
     return today.year - birth.year - ((today.month, today.day) < (birth.month, birth.day))
 
 
-async def signup_autonomous(session: AsyncSession, data: SignupIn) -> None:
-    """§26 autonomous signup. Uniform response whether the e-mail exists (anti-enumeration)."""
+async def register_student(session: AsyncSession, data: SignupIn) -> User | None:
+    """Validate and create a self-registered learner (pending e-mail verification).
+
+    Returns None when the e-mail already has an account: the caller answers exactly as on
+    success (anti-enumeration) and e-mails the owner instead. Same Argon2 cost (timing).
+    Runs in the 'system' RLS context: the caller has authorized the operation."""
     await _system(session)
     now = utcnow()
     age = _age_on(data.birth_date, now.date())
@@ -405,11 +413,8 @@ async def signup_autonomous(session: AsyncSession, data: SignupIn) -> None:
     _weak_password(data.password, email=str(data.email))
     existing = await find_user_by_login(session, str(data.email))
     if existing is not None:
-        # Do not reveal the account exists; the owner gets a password-reset hint instead.
-        # Same Argon2 cost as the creation branch (timing).
         await hash_password_async(data.password)
-        await create_and_send_password_reset(session, existing)
-        return
+        return None
     user = User(
         id=uuid7(),
         role=UserRole.STUDENT,
@@ -425,6 +430,18 @@ async def signup_autonomous(session: AsyncSession, data: SignupIn) -> None:
     )
     session.add(user)
     await session.flush()
+    return user
+
+
+async def signup_autonomous(session: AsyncSession, data: SignupIn) -> None:
+    """§26 autonomous signup. Uniform response whether the e-mail exists (anti-enumeration)."""
+    user = await register_student(session, data)
+    if user is None:
+        # Do not reveal the account exists; the owner gets a password-reset hint instead.
+        existing = await find_user_by_login(session, str(data.email))
+        if existing is not None:
+            await create_and_send_password_reset(session, existing)
+        return
     await audit(session, "auth.signup", actor_id=user.id, actor_role="student")
     await create_and_send_email_verification(session, user)
 
@@ -663,13 +680,22 @@ async def mfa_disable(session: AsyncSession, user_id: uuid.UUID, password: str, 
 # --- /me ---------------------------------------------------------------------------------------
 
 
-def _collation_key(text: str) -> str:
+def collation_key(text: str) -> str:
     """French-friendly ordering independent of the database collation (É sorts with E)."""
     decomposed = unicodedata.normalize("NFKD", text)
     return "".join(c for c in decomposed if not unicodedata.combining(c)).casefold()
 
 
-async def build_me(session: AsyncSession, user: User, permissions: frozenset[str]) -> MeOut:
+async def build_me(session: AsyncSession, user: User) -> MeOut:
+    """Always read from the database (login, MFA and /me answer the same thing)."""
+    permissions: list[str] = []
+    if user.role == UserRole.TEACHER:
+        grants = await session.execute(
+            select(TeacherPermissionGrant.permission).where(
+                TeacherPermissionGrant.teacher_id == user.id
+            )
+        )
+        permissions = [str(p) for p in grants.scalars().all()]
     school_ref = None
     if user.school_id is not None:
         school = await session.get(School, user.school_id)
@@ -688,7 +714,7 @@ async def build_me(session: AsyncSession, user: User, permissions: frozenset[str
         )
         memberships = sorted(
             (MembershipRef(school_id=r.id, school_name=r.name) for r in rows),
-            key=lambda m: _collation_key(m.school_name),
+            key=lambda m: collation_key(m.school_name),
         )
     return MeOut(
         id=user.id,

@@ -4,7 +4,6 @@ Upload: checked by signature, size (20 MB) and pages (100), stored privately, te
 by a background job. Access: the owner, the school admin, or anyone who can read a course
 whose lesson shows the document. Browsers only get 5-minute presigned URLs."""
 
-import asyncio
 import contextlib
 import hashlib
 import re
@@ -124,14 +123,10 @@ async def upload(
     if len(data) > pdf.MAX_BYTES:
         raise AppError(413, "file_too_large", "Le fichier dépasse 20 Mo.")
     try:
-        pages = await asyncio.wait_for(
-            asyncio.to_thread(pdf.inspect_pdf, data), timeout=PARSE_TIMEOUT_SECONDS
-        )
+        pages = await pdf.inspect_isolated(data, time_limit=PARSE_TIMEOUT_SECONDS)
     except pdf.PdfRejectedError as exc:
-        status = 415 if exc.code == "not_a_pdf" else 422
+        status = {"not_a_pdf": 415, "file_too_large": 413}.get(exc.code, 422)
         raise AppError(status, exc.code, exc.detail) from None
-    except TimeoutError:
-        raise AppError(422, "invalid_pdf", "Ce PDF est trop complexe à analyser.") from None
     school_id = (
         None if principal.role == UserRole.SUPER_ADMIN else school_scope.school_id_of(principal)
     )
@@ -281,10 +276,8 @@ async def extract_document_text(_ctx: dict[str, Any], document_id: str) -> str:
             return "skipped"
         try:
             data = await get_storage().get(doc.storage_key)
-            text = await asyncio.wait_for(
-                asyncio.to_thread(pdf.extract_text, data), timeout=EXTRACT_TIMEOUT_SECONDS
-            )
-        except (StorageError, pdf.PdfRejectedError, TimeoutError) as exc:
+            text = await pdf.extract_isolated(data, time_limit=EXTRACT_TIMEOUT_SECONDS)
+        except (StorageError, pdf.PdfRejectedError) as exc:
             doc.extraction_status = ExtractionStatus.FAILED
             doc.error_code = getattr(exc, "code", None) or type(exc).__name__[:40]
             doc.extracted_at = utcnow()

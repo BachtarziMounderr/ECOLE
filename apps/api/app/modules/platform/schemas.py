@@ -52,6 +52,8 @@ class SettingsOut(BaseModel):
     bridge_lookback_days: int
     ai_daily_messages_per_user: int
     conversation_retention_months: int
+    placement_up_threshold: float
+    placement_down_threshold: float
 
 
 class SettingsPatch(StrictModel):
@@ -65,6 +67,8 @@ class SettingsPatch(StrictModel):
     bridge_lookback_days: int | None = Field(default=None, ge=1, le=90)
     ai_daily_messages_per_user: int | None = Field(default=None, ge=0, le=1000)
     conversation_retention_months: int | None = Field(default=None, ge=1, le=60)
+    placement_up_threshold: float | None = Field(default=None, ge=1, le=100)
+    placement_down_threshold: float | None = Field(default=None, ge=0, le=99)
 
     @model_validator(mode="after")
     def _not_empty(self) -> "SettingsPatch":

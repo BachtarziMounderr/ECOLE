@@ -3,8 +3,9 @@
     uv run python -m app.seeds.demo            # seed if the database has no school yet
     uv run python -m app.seeds.demo --reset    # wipe tenant data (dev/test only) and reseed
 
-Two schools, their staff, classes in English and German, students (one shared by both schools),
-and autonomous learners. All demo accounts share DEMO_PASSWORD (documented in README).
+Two schools, their staff, classes in English and German, students (one shared by both
+schools), autonomous learners, and a few published courses in the platform library (DEC-003,
+DEC-009). All demo accounts share DEMO_PASSWORD (documented in README).
 The super-admin `superadmin` has no MFA yet (first login walks through the mandatory TOTP
 setup); `ops` is a super-admin with TOTP already enrolled on DEMO_TOTP_SECRET.
 """
@@ -38,6 +39,7 @@ from app.modules.organization.models import (
     TeacherPermissionGrant,
 )
 from app.modules.schools.models import School, SchoolLanguage
+from app.seeds.library import seed_library
 
 DEMO_PASSWORD = "Lingua-Demo-2026"  # noqa: S105 — public demo credential, refused in production
 DOMAIN = "demo.example.com"
@@ -214,6 +216,7 @@ async def seed(session: AsyncSession) -> Seeded:
             created_by=u["prof.anglais"].id,
         )
     )
+    await seed_library(session, u["superadmin"])
     await session.commit()
     return out
 

@@ -6,7 +6,7 @@ import uuid
 from fastapi import APIRouter, Response, status
 
 from app.core.authz import DbSession, Student
-from app.modules.learning import practice
+from app.modules.learning import onboarding, practice
 
 router = APIRouter(prefix="/learning", tags=["learning"])
 
@@ -73,3 +73,82 @@ async def answer_ai_practice(
     session: DbSession,
 ) -> practice.AnswerResult:
     return await practice.answer_ai_practice(session, principal, item_id, body)
+
+
+# --- languages and placement test (Phase 7, API_SPEC §3.12) --------------------------------
+
+
+@router.get("/languages", response_model=onboarding.LanguagesOut)
+async def list_languages(principal: Student, session: DbSession) -> onboarding.LanguagesOut:
+    return await onboarding.list_languages(session, principal)
+
+
+@router.post(
+    "/languages",
+    response_model=onboarding.LearnerLanguageOut,
+    status_code=status.HTTP_201_CREATED,
+)
+async def add_language(
+    body: onboarding.LanguageIn, principal: Student, session: DbSession
+) -> onboarding.LearnerLanguageOut:
+    return await onboarding.add_language(session, principal, body)
+
+
+@router.patch("/languages/{code}", response_model=onboarding.LearnerLanguageOut)
+async def update_language(
+    code: str, body: onboarding.LanguagePatch, principal: Student, session: DbSession
+) -> onboarding.LearnerLanguageOut:
+    return await onboarding.update_language(session, principal, code, body)
+
+
+@router.delete("/languages/{code}", status_code=status.HTTP_204_NO_CONTENT)
+async def archive_language(code: str, principal: Student, session: DbSession) -> None:
+    await onboarding.archive_language(session, principal, code)
+
+
+@router.post(
+    "/languages/{code}/placement",
+    response_model=onboarding.PlacementOut,
+    status_code=status.HTTP_201_CREATED,
+    responses={200: {"description": "A test in progress is resumed"}},
+)
+async def start_placement(
+    code: str,
+    body: onboarding.PlacementStart,
+    principal: Student,
+    session: DbSession,
+    response: Response,
+) -> onboarding.PlacementOut:
+    out, created = await onboarding.start_placement(session, principal, code, body)
+    if not created:
+        response.status_code = status.HTTP_200_OK
+    return out
+
+
+@router.get("/placement/{session_id}", response_model=onboarding.PlacementOut)
+async def get_placement(
+    session_id: uuid.UUID, principal: Student, session: DbSession
+) -> onboarding.PlacementOut:
+    return await onboarding.get_placement(session, principal, session_id)
+
+
+@router.post("/placement/{session_id}/answers", response_model=onboarding.PlacementOut)
+async def answer_placement(
+    session_id: uuid.UUID,
+    body: onboarding.PlacementAnswersIn,
+    principal: Student,
+    session: DbSession,
+) -> onboarding.PlacementOut:
+    return await onboarding.answer_block(session, principal, session_id, body)
+
+
+@router.post("/placement/{session_id}/abandon", status_code=status.HTTP_204_NO_CONTENT)
+async def abandon_placement(session_id: uuid.UUID, principal: Student, session: DbSession) -> None:
+    await onboarding.abandon_placement(session, principal, session_id)
+
+
+@router.post("/placement/{session_id}/accept", response_model=onboarding.LearnerLanguageOut)
+async def accept_placement(
+    session_id: uuid.UUID, principal: Student, session: DbSession
+) -> onboarding.LearnerLanguageOut:
+    return await onboarding.accept_placement(session, principal, session_id)

@@ -121,6 +121,13 @@ async def update_settings(
             "≤ montée de niveau.",
             errors=[{"field": "thresholds", "code": "incoherent_thresholds", "message": ""}],
         )
+    if not merged["placement_down_threshold"] < merged["placement_up_threshold"]:
+        raise AppError(
+            422,
+            "validation_error",
+            "Test de niveau : le seuil de descente doit être inférieur au seuil de montée.",
+            errors=[{"field": "placement", "code": "incoherent_thresholds", "message": ""}],
+        )
     now = utcnow()
     for key, value in changes.items():
         row = await session.get(PlatformSetting, key)

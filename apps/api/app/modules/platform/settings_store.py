@@ -19,6 +19,9 @@ class PedagogySettings:
     bridge_lookback_days: int = 14
     ai_daily_messages_per_user: int = 60
     conversation_retention_months: int = 12
+    # Placement test (§19, DEC-070): success rate of a block to move up / down a level.
+    placement_up_threshold: float = 70
+    placement_down_threshold: float = 50
 
 
 async def load_raw_settings(session: AsyncSession) -> dict[str, Any]:

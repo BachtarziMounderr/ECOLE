@@ -23,6 +23,7 @@ from app.domain.unlocking import unlocked_lessons
 from app.modules.content import documents
 from app.modules.content.models import (
     BlockKind,
+    ContentScope,
     Course,
     CourseAssignment,
     Document,
@@ -35,7 +36,7 @@ from app.modules.content.models import (
     ReviewStatus,
 )
 from app.modules.content.schemas import BlockOut
-from app.modules.learning.models import LessonProgress, LessonStatus
+from app.modules.learning.models import LearnerLanguage, LessonProgress, LessonStatus
 from app.modules.organization.models import (
     ClassEnrollment,
     ClassStatus,
@@ -55,7 +56,7 @@ class LearnerCourse(BaseModel):
     description: str | None
     language_code: str
     cefr_level: str
-    school_id: uuid.UUID
+    school_id: uuid.UUID | None  # None: the platform library (autonomous learner, DEC-009)
     school_name: str
     lesson_count: int
     sequential_unlock: bool
@@ -166,12 +167,44 @@ def _visible_assignment(principal: Principal) -> Any:
     return and_(CourseAssignment.school_id.in_(principal.student_school_ids), enrolled, in_group)
 
 
+LIBRARY_NAME = "Bibliothèque Lingua AI"
+
+
+async def _library_courses(
+    session: AsyncSession, principal: Principal, course_id: uuid.UUID | None
+) -> list[tuple[Course, uuid.UUID | None, str]]:
+    """An autonomous learner (no active school) follows the published global courses of
+    their languages at their level, when Parcours 1 is on for that language (DEC-009).
+    The `learner_library` RLS policy enforces the same rule in the database."""
+    query = (
+        select(Course)
+        .join(
+            LearnerLanguage,
+            and_(
+                LearnerLanguage.user_id == principal.user_id,
+                LearnerLanguage.language_code == Course.language_code,
+                LearnerLanguage.level == Course.cefr_level,
+            ),
+        )
+        .where(
+            Course.scope == ContentScope.GLOBAL,
+            Course.status == PublicationStatus.PUBLISHED,
+            LearnerLanguage.archived_at.is_(None),
+            LearnerLanguage.path_school_enabled.is_(True),
+        )
+        .order_by(Course.language_code, Course.title, Course.id)
+    )
+    if course_id is not None:
+        query = query.where(Course.id == course_id)
+    return [(course, None, LIBRARY_NAME) for course in (await session.scalars(query)).all()]
+
+
 async def _visible_courses(
     session: AsyncSession, principal: Principal, course_id: uuid.UUID | None = None
-) -> list[tuple[Course, uuid.UUID, str]]:
+) -> list[tuple[Course, uuid.UUID | None, str]]:
     """Visible courses with the school they are followed in (first assignment wins)."""
     if not principal.student_school_ids:
-        return []
+        return await _library_courses(session, principal, course_id)
     query = (
         select(Course, CourseAssignment.school_id, School.name)
         .join(CourseAssignment, CourseAssignment.course_id == Course.id)
@@ -182,7 +215,7 @@ async def _visible_courses(
     if course_id is not None:
         query = query.where(Course.id == course_id)
     seen: set[uuid.UUID] = set()
-    result: list[tuple[Course, uuid.UUID, str]] = []
+    result: list[tuple[Course, uuid.UUID | None, str]] = []
     for course, school_id, school_name in (await session.execute(query)).all():
         if course.id not in seen:
             seen.add(course.id)
@@ -244,7 +277,7 @@ def _state(unlocked: bool, row: LessonProgress | None) -> LessonState:
 
 
 def _course_out(
-    course: Course, school_id: uuid.UUID, school_name: str, lessons: int
+    course: Course, school_id: uuid.UUID | None, school_name: str, lessons: int
 ) -> dict[str, Any]:
     return {
         "id": course.id,
@@ -350,7 +383,7 @@ class OpenLesson:
     course: Course
     lesson: Lesson
     lessons: list[Lesson]  # the course's published lessons, in order
-    school_id: uuid.UUID  # school the course is followed in
+    school_id: uuid.UUID | None  # school the course is followed in; None for the library
 
     @property
     def next_lesson_id(self) -> uuid.UUID | None:

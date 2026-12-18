@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet } from '@tanstack/react-router'
-import { BookOpen, Layers, MessagesSquare, Sun, TrendingUp } from 'lucide-react'
+import { BookOpen, Languages, Layers, MessagesSquare, Sun, TrendingUp } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { AppShell, type NavItem } from '@/components/layout/app-shell'
 import { requireRole } from '@/features/auth/session'
@@ -18,6 +18,7 @@ function AppLayout() {
     { label: t('nav.student.speak'), icon: MessagesSquare },
     { label: t('nav.student.review'), icon: Layers },
     { label: t('nav.student.progress'), icon: TrendingUp },
+    { label: t('nav.student.languages'), icon: Languages, to: '/app/languages' },
   ]
   return (
     <AppShell me={me} nav={nav} variant="student">

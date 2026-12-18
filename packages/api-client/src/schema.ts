@@ -848,6 +848,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/learning/languages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Languages */
+        get: operations["list_languages_api_v1_learning_languages_get"];
+        put?: never;
+        /** Add Language */
+        post: operations["add_language_api_v1_learning_languages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning/languages/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Archive Language */
+        delete: operations["archive_language_api_v1_learning_languages__code__delete"];
+        options?: never;
+        head?: never;
+        /** Update Language */
+        patch: operations["update_language_api_v1_learning_languages__code__patch"];
+        trace?: never;
+    };
+    "/api/v1/learning/languages/{code}/placement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Placement */
+        post: operations["start_placement_api_v1_learning_languages__code__placement_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/learning/lessons/{lesson_id}": {
         parameters: {
             query?: never;
@@ -927,6 +980,74 @@ export interface paths {
         get: operations["reinforcement_api_v1_learning_lessons__lesson_id__reinforcement_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning/placement/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Placement */
+        get: operations["get_placement_api_v1_learning_placement__session_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning/placement/{session_id}/abandon": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Abandon Placement */
+        post: operations["abandon_placement_api_v1_learning_placement__session_id__abandon_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning/placement/{session_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept Placement */
+        post: operations["accept_placement_api_v1_learning_placement__session_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning/placement/{session_id}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer Placement */
+        post: operations["answer_placement_api_v1_learning_placement__session_id__answers_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2091,6 +2212,15 @@ export interface components {
             /** Target Type */
             target_type: string | null;
         };
+        /** AvailableLanguage */
+        AvailableLanguage: {
+            /** Code */
+            code: string;
+            /** Name Fr */
+            name_fr: string;
+            /** Native Name */
+            native_name: string;
+        };
         /** BlockIn */
         BlockIn: {
             /** Body */
@@ -2869,17 +2999,6 @@ export interface components {
             /** School Name */
             school_name: string;
         };
-        /** LanguageIn */
-        LanguageIn: {
-            /** Code */
-            code: string;
-            /** Name Fr */
-            name_fr: string;
-            /** Native Name */
-            native_name: string;
-            /** Tts Voice Default */
-            tts_voice_default?: string | null;
-        };
         /** LanguageOut */
         LanguageOut: {
             /** Code */
@@ -2893,16 +3012,14 @@ export interface components {
             /** Tts Voice Default */
             tts_voice_default: string | null;
         };
-        /** LanguagePatch */
-        LanguagePatch: {
-            /** Is Active */
-            is_active?: boolean | null;
-            /** Name Fr */
-            name_fr?: string | null;
-            /** Native Name */
-            native_name?: string | null;
-            /** Tts Voice Default */
-            tts_voice_default?: string | null;
+        /** LanguagesOut */
+        LanguagesOut: {
+            /** Available */
+            available: components["schemas"]["AvailableLanguage"][];
+            /** Languages */
+            languages: components["schemas"]["LearnerLanguageOut"][];
+            /** Needs Onboarding */
+            needs_onboarding: boolean;
         };
         /**
          * LearnerAssessmentInfo
@@ -2941,11 +3058,8 @@ export interface components {
              * @default 0
              */
             progress_pct: number;
-            /**
-             * School Id
-             * Format: uuid
-             */
-            school_id: string;
+            /** School Id */
+            school_id: string | null;
             /** School Name */
             school_name: string;
             /** Sequential Unlock */
@@ -2980,11 +3094,8 @@ export interface components {
              * @default 0
              */
             progress_pct: number;
-            /**
-             * School Id
-             * Format: uuid
-             */
-            school_id: string;
+            /** School Id */
+            school_id: string | null;
             /** School Name */
             school_name: string;
             /** Sequential Unlock */
@@ -3043,6 +3154,37 @@ export interface components {
             type: string;
             /** Usage */
             usage: string;
+        };
+        /** LearnerLanguageOut */
+        LearnerLanguageOut: {
+            /** Archived */
+            archived: boolean;
+            /** Language Code */
+            language_code: string;
+            /** Level */
+            level: string | null;
+            level_source: components["schemas"]["LevelSource"] | null;
+            /** Library Course Count */
+            library_course_count: number;
+            /** Managed By School */
+            managed_by_school: boolean;
+            /** Name Fr */
+            name_fr: string;
+            /** Path Communication Enabled */
+            path_communication_enabled: boolean;
+            /** Path School Enabled */
+            path_school_enabled: boolean;
+            placement: components["schemas"]["OpenPlacement"] | null;
+            /**
+             * School Path
+             * @enum {string}
+             */
+            school_path: "school" | "library" | "unavailable";
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
         };
         /** LearnerLesson */
         LearnerLesson: {
@@ -3224,6 +3366,11 @@ export interface components {
             /** Label Fr */
             label_fr?: string | null;
         };
+        /**
+         * LevelSource
+         * @enum {string}
+         */
+        LevelSource: "placement" | "school" | "complete_beginner" | "level_change";
         /** LibraryCourse */
         LibraryCourse: {
             /** Cefr Level */
@@ -3452,6 +3599,17 @@ export interface components {
             id: string;
             kind: components["schemas"]["NotionKind"];
         };
+        /** OpenPlacement */
+        OpenPlacement: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Result Level */
+            result_level: string | null;
+            status: components["schemas"]["PlacementStatus"];
+        };
         /** OrderIn */
         OrderIn: {
             /** Ids */
@@ -3545,6 +3703,68 @@ export interface components {
             /** Last Name */
             last_name: string;
         };
+        /** PlacementAnswer */
+        PlacementAnswer: {
+            /** Answer */
+            answer: unknown;
+            /** Key */
+            key: string;
+        };
+        /** PlacementAnswersIn */
+        PlacementAnswersIn: {
+            /** Answers */
+            answers: components["schemas"]["PlacementAnswer"][];
+        };
+        /** PlacementItemOut */
+        PlacementItemOut: {
+            /** Key */
+            key: string;
+            /** Prompt */
+            prompt: {
+                [key: string]: unknown;
+            };
+            /** Skill */
+            skill: string;
+            /** Type */
+            type: string;
+        };
+        /** PlacementOut */
+        PlacementOut: {
+            /** Block Number */
+            block_number: number;
+            /** Id */
+            id: string | null;
+            /** Items */
+            items: components["schemas"]["PlacementItemOut"][];
+            /** Language Code */
+            language_code: string;
+            /** Max Blocks */
+            max_blocks: number;
+            result: components["schemas"]["PlacementResult"] | null;
+            status: components["schemas"]["PlacementStatus"];
+        };
+        /** PlacementResult */
+        PlacementResult: {
+            /** Applied */
+            applied: boolean;
+            /** Current Level */
+            current_level: string | null;
+            /** Level */
+            level: string;
+        };
+        /** PlacementStart */
+        PlacementStart: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "test" | "complete_beginner";
+        };
+        /**
+         * PlacementStatus
+         * @enum {string}
+         */
+        PlacementStatus: "in_progress" | "completed" | "abandoned";
         /** ProfileConfirmation */
         ProfileConfirmation: {
             /** First Name */
@@ -3755,6 +3975,10 @@ export interface components {
             level_window_conversations: number;
             /** Level Window Lessons */
             level_window_lessons: number;
+            /** Placement Down Threshold */
+            placement_down_threshold: number;
+            /** Placement Up Threshold */
+            placement_up_threshold: number;
         };
         /**
          * SettingsPatch
@@ -3777,6 +4001,10 @@ export interface components {
             level_window_conversations?: number | null;
             /** Level Window Lessons */
             level_window_lessons?: number | null;
+            /** Placement Down Threshold */
+            placement_down_threshold?: number | null;
+            /** Placement Up Threshold */
+            placement_up_threshold?: number | null;
         };
         /** SignupIn */
         SignupIn: {
@@ -4051,6 +4279,50 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** LanguageIn */
+        app__modules__learning__onboarding__LanguageIn: {
+            /** Language Code */
+            language_code: string;
+            /**
+             * Path Communication Enabled
+             * @default true
+             */
+            path_communication_enabled: boolean;
+            /**
+             * Path School Enabled
+             * @default true
+             */
+            path_school_enabled: boolean;
+        };
+        /** LanguagePatch */
+        app__modules__learning__onboarding__LanguagePatch: {
+            /** Path Communication Enabled */
+            path_communication_enabled?: boolean | null;
+            /** Path School Enabled */
+            path_school_enabled?: boolean | null;
+        };
+        /** LanguageIn */
+        app__modules__platform__schemas__LanguageIn: {
+            /** Code */
+            code: string;
+            /** Name Fr */
+            name_fr: string;
+            /** Native Name */
+            native_name: string;
+            /** Tts Voice Default */
+            tts_voice_default?: string | null;
+        };
+        /** LanguagePatch */
+        app__modules__platform__schemas__LanguagePatch: {
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Name Fr */
+            name_fr?: string | null;
+            /** Native Name */
+            native_name?: string | null;
+            /** Tts Voice Default */
+            tts_voice_default?: string | null;
         };
     };
     responses: never;
@@ -5942,6 +6214,165 @@ export interface operations {
             };
         };
     };
+    list_languages_api_v1_learning_languages_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LanguagesOut"];
+                };
+            };
+        };
+    };
+    add_language_api_v1_learning_languages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__modules__learning__onboarding__LanguageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearnerLanguageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_language_api_v1_learning_languages__code__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_language_api_v1_learning_languages__code__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__modules__learning__onboarding__LanguagePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearnerLanguageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_placement_api_v1_learning_languages__code__placement_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlacementStart"];
+            };
+        };
+        responses: {
+            /** @description A test in progress is resumed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     learner_lesson_api_v1_learning_lessons__lesson_id__get: {
         parameters: {
             query?: never;
@@ -6095,6 +6526,132 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReinforcementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_placement_api_v1_learning_placement__session_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    abandon_placement_api_v1_learning_placement__session_id__abandon_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_placement_api_v1_learning_placement__session_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearnerLanguageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_placement_api_v1_learning_placement__session_id__answers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlacementAnswersIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementOut"];
                 };
             };
             /** @description Validation Error */
@@ -6298,7 +6855,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["LanguageIn"];
+                "application/json": components["schemas"]["app__modules__platform__schemas__LanguageIn"];
             };
         };
         responses: {
@@ -6333,7 +6890,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["LanguagePatch"];
+                "application/json": components["schemas"]["app__modules__platform__schemas__LanguagePatch"];
             };
         };
         responses: {

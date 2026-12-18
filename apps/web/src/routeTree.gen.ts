@@ -24,6 +24,8 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TeachRouteImport } from './routes/teach'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AppIndexRouteImport } from './routes/app/index'
+import { Route as AppLanguagesRouteImport } from './routes/app/languages'
+import { Route as AppOnboardingRouteImport } from './routes/app/onboarding'
 import { Route as ContentDocumentsRouteImport } from './routes/content/documents'
 import { Route as PlatformIndexRouteImport } from './routes/platform/index'
 import { Route as PlatformAuditRouteImport } from './routes/platform/audit'
@@ -39,6 +41,7 @@ import { Route as TeachImportsRouteImport } from './routes/teach/imports'
 import { Route as TeachInvitationsRouteImport } from './routes/teach/invitations'
 import { Route as TeachStudentsRouteImport } from './routes/teach/students'
 import { Route as AppLearnIndexRouteImport } from './routes/app/learn/index'
+import { Route as AppPlacementCodeRouteImport } from './routes/app/placement/$code'
 import { Route as ContentCoursesIndexRouteImport } from './routes/content/courses/index'
 import { Route as ContentCoursesCourseIdRouteImport } from './routes/content/courses/$courseId'
 import { Route as ContentLessonsLessonIdRouteImport } from './routes/content/lessons/$lessonId'
@@ -127,6 +130,16 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLanguagesRoute = AppLanguagesRouteImport.update({
+  id: '/languages',
+  path: '/languages',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOnboardingRoute = AppOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => AppRoute,
+} as any)
 const ContentDocumentsRoute = ContentDocumentsRouteImport.update({
   id: '/documents',
   path: '/documents',
@@ -200,6 +213,11 @@ const TeachStudentsRoute = TeachStudentsRouteImport.update({
 const AppLearnIndexRoute = AppLearnIndexRouteImport.update({
   id: '/learn/',
   path: '/learn/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPlacementCodeRoute = AppPlacementCodeRouteImport.update({
+  id: '/placement/$code',
+  path: '/placement/$code',
   getParentRoute: () => AppRoute,
 } as any)
 const ContentCoursesIndexRoute = ContentCoursesIndexRouteImport.update({
@@ -279,6 +297,8 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/teach': typeof TeachRouteWithChildren
   '/verify-email': typeof VerifyEmailRoute
+  '/app/languages': typeof AppLanguagesRoute
+  '/app/onboarding': typeof AppOnboardingRoute
   '/content/documents': typeof ContentDocumentsRoute
   '/platform/audit': typeof PlatformAuditRoute
   '/platform/languages': typeof PlatformLanguagesRoute
@@ -294,6 +314,7 @@ export interface FileRoutesByFullPath {
   '/platform/': typeof PlatformIndexRoute
   '/school/': typeof SchoolIndexRoute
   '/teach/': typeof TeachIndexRoute
+  '/app/placement/$code': typeof AppPlacementCodeRoute
   '/content/courses/$courseId': typeof ContentCoursesCourseIdRoute
   '/content/lessons/$lessonId': typeof ContentLessonsLessonIdRoute
   '/platform/schools/$schoolId': typeof PlatformSchoolsSchoolIdRoute
@@ -319,6 +340,8 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/app/languages': typeof AppLanguagesRoute
+  '/app/onboarding': typeof AppOnboardingRoute
   '/content/documents': typeof ContentDocumentsRoute
   '/platform/audit': typeof PlatformAuditRoute
   '/platform/languages': typeof PlatformLanguagesRoute
@@ -334,6 +357,7 @@ export interface FileRoutesByTo {
   '/platform': typeof PlatformIndexRoute
   '/school': typeof SchoolIndexRoute
   '/teach': typeof TeachIndexRoute
+  '/app/placement/$code': typeof AppPlacementCodeRoute
   '/content/courses/$courseId': typeof ContentCoursesCourseIdRoute
   '/content/lessons/$lessonId': typeof ContentLessonsLessonIdRoute
   '/platform/schools/$schoolId': typeof PlatformSchoolsSchoolIdRoute
@@ -364,6 +388,8 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/teach': typeof TeachRouteWithChildren
   '/verify-email': typeof VerifyEmailRoute
+  '/app/languages': typeof AppLanguagesRoute
+  '/app/onboarding': typeof AppOnboardingRoute
   '/content/documents': typeof ContentDocumentsRoute
   '/platform/audit': typeof PlatformAuditRoute
   '/platform/languages': typeof PlatformLanguagesRoute
@@ -379,6 +405,7 @@ export interface FileRoutesById {
   '/platform/': typeof PlatformIndexRoute
   '/school/': typeof SchoolIndexRoute
   '/teach/': typeof TeachIndexRoute
+  '/app/placement/$code': typeof AppPlacementCodeRoute
   '/content/courses/$courseId': typeof ContentCoursesCourseIdRoute
   '/content/lessons/$lessonId': typeof ContentLessonsLessonIdRoute
   '/platform/schools/$schoolId': typeof PlatformSchoolsSchoolIdRoute
@@ -410,6 +437,8 @@ export interface FileRouteTypes {
     | '/signup'
     | '/teach'
     | '/verify-email'
+    | '/app/languages'
+    | '/app/onboarding'
     | '/content/documents'
     | '/platform/audit'
     | '/platform/languages'
@@ -425,6 +454,7 @@ export interface FileRouteTypes {
     | '/platform/'
     | '/school/'
     | '/teach/'
+    | '/app/placement/$code'
     | '/content/courses/$courseId'
     | '/content/lessons/$lessonId'
     | '/platform/schools/$schoolId'
@@ -450,6 +480,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/verify-email'
+    | '/app/languages'
+    | '/app/onboarding'
     | '/content/documents'
     | '/platform/audit'
     | '/platform/languages'
@@ -465,6 +497,7 @@ export interface FileRouteTypes {
     | '/platform'
     | '/school'
     | '/teach'
+    | '/app/placement/$code'
     | '/content/courses/$courseId'
     | '/content/lessons/$lessonId'
     | '/platform/schools/$schoolId'
@@ -494,6 +527,8 @@ export interface FileRouteTypes {
     | '/signup'
     | '/teach'
     | '/verify-email'
+    | '/app/languages'
+    | '/app/onboarding'
     | '/content/documents'
     | '/platform/audit'
     | '/platform/languages'
@@ -509,6 +544,7 @@ export interface FileRouteTypes {
     | '/platform/'
     | '/school/'
     | '/teach/'
+    | '/app/placement/$code'
     | '/content/courses/$courseId'
     | '/content/lessons/$lessonId'
     | '/platform/schools/$schoolId'
@@ -648,6 +684,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/languages': {
+      id: '/app/languages'
+      path: '/languages'
+      fullPath: '/app/languages'
+      preLoaderRoute: typeof AppLanguagesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/onboarding': {
+      id: '/app/onboarding'
+      path: '/onboarding'
+      fullPath: '/app/onboarding'
+      preLoaderRoute: typeof AppOnboardingRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/content/documents': {
       id: '/content/documents'
       path: '/documents'
@@ -753,6 +803,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLearnIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/placement/$code': {
+      id: '/app/placement/$code'
+      path: '/placement/$code'
+      fullPath: '/app/placement/$code'
+      preLoaderRoute: typeof AppPlacementCodeRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/content/courses/': {
       id: '/content/courses/'
       path: '/courses'
@@ -841,7 +898,10 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppLanguagesRoute: typeof AppLanguagesRoute
+  AppOnboardingRoute: typeof AppOnboardingRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppPlacementCodeRoute: typeof AppPlacementCodeRoute
   AppLearnIndexRoute: typeof AppLearnIndexRoute
   AppLearnAssessmentLessonIdRoute: typeof AppLearnAssessmentLessonIdRoute
   AppLearnCoursesCourseIdRoute: typeof AppLearnCoursesCourseIdRoute
@@ -849,7 +909,10 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppLanguagesRoute: AppLanguagesRoute,
+  AppOnboardingRoute: AppOnboardingRoute,
   AppIndexRoute: AppIndexRoute,
+  AppPlacementCodeRoute: AppPlacementCodeRoute,
   AppLearnIndexRoute: AppLearnIndexRoute,
   AppLearnAssessmentLessonIdRoute: AppLearnAssessmentLessonIdRoute,
   AppLearnCoursesCourseIdRoute: AppLearnCoursesCourseIdRoute,

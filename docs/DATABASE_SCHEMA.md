@@ -180,14 +180,13 @@ erDiagram
 ## 5. Apprentissage
 
 ### `learner_languages` (§22)
-`id, user_id, language_code, level cefr, level_source enum(placement, school, complete_beginner, level_change), path_school_enabled bool, path_communication_enabled bool, started_at, last_activity_at` — UNIQUE(user_id, language_code).
+`id, user_id, language_code, level cefr NULL (à définir : test ou A1), level_source enum(placement, school, complete_beginner, level_change) NULL, path_school_enabled bool, path_communication_enabled bool, started_at, last_activity_at, placement_note, archived_at NULL` — UNIQUE(user_id, language_code).
 
 ### `level_change_proposals` (§21, DEC-021)
 `id, user_id, language_code, path enum(school, communication), direction enum(up, reinforce_lower), window_avg numeric, window_activity_ids uuid[], status enum(pending, accepted, declined, expired), decided_at, created_at`.
 
-### `placement_items` / `placement_sessions` (§19, DEC-027)
-`placement_items`: `id, language_code, cefr_level, skill, exercise_id, is_active, validated_by NULL`.
-`placement_sessions`: `id, user_id, language_code, status(in_progress, completed, abandoned), current_level, answers jsonb, result_level, skipped_as_beginner bool, started_at, completed_at`.
+### `placement_sessions` (§19, DEC-027, DEC-070)
+`id, user_id, language_code, status(in_progress, completed, abandoned), bank_version, current_level, block_keys jsonb, results jsonb {niveau: taux}, answers jsonb, result_level NULL, applied bool, started_at, finished_at` — index unique partiel : une seule session `in_progress` par (user_id, language_code). RLS propriétaire. Les items et corrigés sont dans la banque versionnée du code (`app/modules/learning/placement_bank.py`) : pas de table `placement_items` au MVP.
 
 ### `lesson_progress`
 `id, user_id, lesson_id, school_id NULL (contexte de classe), status enum(locked, available, in_progress, validated, needs_reinforcement), best_score numeric(5,2), last_score, attempts int, validated_at, updated_at` — UNIQUE(user_id, lesson_id).

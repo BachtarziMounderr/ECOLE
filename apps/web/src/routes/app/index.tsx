@@ -1,18 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { BookOpen, Layers, MessagesSquare } from 'lucide-react'
+import { BookOpen, Languages, Layers, MessagesSquare } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { Section } from '@/components/layout/page'
 import { PhotoCredits, coverFor } from '@/components/media/photos'
 import { Alert } from '@/components/ui/alert'
+import { LevelBadge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { TextField } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ClassCover } from '@/features/dashboard/class-cover'
 import { Hero } from '@/features/dashboard/hero'
+import { LANGUAGES_KEY } from '@/features/learn/languages'
 import { Upcoming } from '@/features/dashboard/upcoming'
 import { api, unwrap } from '@/lib/api'
 import { errorMessage } from '@/lib/errors'
@@ -20,6 +22,17 @@ import { errorMessage } from '@/lib/errors'
 export const Route = createFileRoute('/app/')({
   validateSearch: (search: Record<string, unknown>): { join?: string } =>
     typeof search.join === 'string' && search.join.length <= 40 ? { join: search.join } : {},
+  // A new learner without any language starts with onboarding (§26). An invitation code in the
+  // URL is handled here first: joining a class brings the class's language.
+  beforeLoad: async ({ context, search }) => {
+    if (search.join) return
+    const languages = await context.queryClient.fetchQuery({
+      queryKey: LANGUAGES_KEY,
+      queryFn: () => unwrap(api.GET('/api/v1/learning/languages')),
+      staleTime: 10_000,
+    })
+    if (languages.needs_onboarding && !languages.languages.some((l) => !l.archived)) throw redirect({ to: '/app/onboarding' })
+  },
   component: Home,
 })
 
@@ -85,6 +98,7 @@ function Home() {
               <span className="text-muted text-sm">{t('learn.dashboard')}</span>
             </span>
           </Link>
+          <MyLanguages />
           <JoinClass />
           <Upcoming
             title={t('dashboard.student.upcoming')}
@@ -136,6 +150,42 @@ function JoinClass() {
         </Button>
       </form>
       {mutation.isError ? <Alert tone="error">{errorMessage(mutation.error, t)}</Alert> : null}
+    </Section>
+  )
+}
+
+function MyLanguages() {
+  const { t } = useTranslation()
+  const languages = useQuery({ queryKey: LANGUAGES_KEY, queryFn: () => unwrap(api.GET('/api/v1/learning/languages')) })
+  const active = languages.data?.languages.filter((l) => !l.archived) ?? []
+  return (
+    <Section title={t('languages.title')}>
+      {languages.isPending ? <Skeleton className="h-24" /> : null}
+      {languages.isError ? <Alert tone="error">{t('common.loadError')}</Alert> : null}
+      {languages.data ? (
+        <div className="border-line bg-surface flex flex-col gap-3 rounded-[var(--radius-lg)] border p-5">
+          {active.length ? (
+            <ul className="flex flex-col gap-2">
+              {active.map((l) => (
+                <li key={l.language_code} className="flex items-center justify-between gap-3">
+                  <span className="font-medium">{l.name_fr}</span>
+                  {l.level ? <LevelBadge level={l.level} /> : <span className="text-muted text-sm">{t('languages.noLevel')}</span>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-muted text-sm">{t('languages.none')}</p>
+          )}
+          {active.some((l) => !l.level) ? (
+            <Link to="/app/onboarding" className="text-primary text-sm font-medium underline-offset-4 hover:underline">
+              {t('languages.defineLevel')}
+            </Link>
+          ) : null}
+          <Link to="/app/languages" className="text-primary inline-flex items-center gap-2 text-sm font-medium underline-offset-4 hover:underline">
+            <Languages className="size-4" aria-hidden="true" /> {t('languages.manage')}
+          </Link>
+        </div>
+      ) : null}
     </Section>
   )
 }

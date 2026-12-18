@@ -45,6 +45,8 @@ Deux écoles (École Horizon : anglais + allemand ; Institut Tassili : anglais),
 
 Code d'invitation de démo : `HORIZON-B1-2026` (classe Anglais B1).
 
+Bibliothèque de démo (cours globaux publiés) : allemand A1, anglais A2, anglais B1 — visibles par les autonomes de ce niveau (`sofiane` en B1). Un nouveau compte autonome passe par l'onboarding : langues, parcours, puis test de niveau ou « débutant complet (A1) ». Cours de démo des professeurs construits depuis des PDF : `cd apps/api && uv run python -m app.seeds.pdf_courses --pdf-dir ../..` (pile démarrée ; à relancer après `pnpm e2e`, qui réinitialise la démo).
+
 Tests : `cd apps/api && uv run pytest` · `pnpm test:web` · `pnpm e2e` (pile complète démarrée ; réinitialise les données de démo et les compteurs Redis, sauf `E2E_SKIP_SEED=1`).
 
 Client API typé : `pnpm gen:api` régénère `packages/api-client` depuis le contrat OpenAPI de FastAPI.

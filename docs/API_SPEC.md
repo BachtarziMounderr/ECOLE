@@ -155,13 +155,11 @@ Notation des corps : `{champ: type}` ; `?` = optionnel ; `[T]` = liste ; `Page[T
 | GET | `/levels` | → `[CefrLevel]` | |
 | PATCH | `/levels/{code}` | `{label_fr?, description_fr?}` | |
 | GET | `/settings` | → `{key: value}` | |
-| PATCH | `/settings` | `{lesson_pass_threshold?: 1..100, level_up_threshold?, level_down_threshold?, level_window_lessons?, level_window_conversations?, bridge_lookback_days?, ai_daily_messages_per_user?, conversation_retention_months?, …}` → settings (validation de cohérence : down < pass < up) | 422 |
+| PATCH | `/settings` | `{lesson_pass_threshold?: 1..100, level_up_threshold?, level_down_threshold?, level_window_lessons?, level_window_conversations?, bridge_lookback_days?, ai_daily_messages_per_user?, conversation_retention_months?, placement_up_threshold?, placement_down_threshold?}` → settings (validation de cohérence : down < pass < up ; test de niveau : descente < montée) | 422 |
 | GET | `/ai-usage` | `?from&to&school_id&feature` → agrégats | |
 | GET | `/audit-logs` | `?school_id&action&actor_id&cursor` → `Page[AuditLog]` | |
 | GET/POST | `/situations` | POST `{category, slug, title_fr, objective_fr, min_level, max_level, scenario_prompt, starter_questions}` | 409 slug |
 | PATCH/DELETE | `/situations/{id}` | | |
-| GET/POST | `/placement-items` | POST `{language_code, cefr_level, skill, exercise: ExerciseIn}` | |
-| PATCH | `/placement-items/{id}` | `{is_active?, validated?: bool, exercise?}` | |
 
 ### 3.4 `schools` — `/api/v1/platform/schools` (SA)
 | Méthode | Chemin | Requête → Réponse | Erreurs |
@@ -282,10 +280,15 @@ Les éléments générés sont créés en `draft` (`origin=ai_generated`) et n'a
 ### 3.13 `learning` — langues, parcours, Parcours 1 (§12, §13, §22, §26, §36, §37)
 | Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
 |---|---|---|---|---|
-| GET | `/learning/languages` | ÉL | → `[LearnerLanguage{language_code, level, level_source, path_school_enabled, path_communication_enabled, path_school_available, due_reviews_count}]` | |
-| POST | `/learning/languages` | ÉL | `{language_code, path_school: bool, path_communication: bool}` → 201 (niveau à définir : test ou A1, sauf niveau fourni par l'école) | 409, 422 |
-| PATCH | `/learning/languages/{code}` | ÉL | `{path_school_enabled?, path_communication_enabled?}` (P1 refusé si indisponible, DEC-009) | 409 path_unavailable |
-| DELETE | `/learning/languages/{code}` | ÉL | archivage (données conservées) | |
+| GET | `/learning/languages` | ÉL | → `{languages: [{language_code, name_fr, level?, level_source?, path_school_enabled, path_communication_enabled, school_path: school|library|unavailable, library_course_count, managed_by_school, archived, started_at, placement?: {id, status, result_level}}], available: [{code, name_fr, native_name}], needs_onboarding}` (DEC-070) | |
+| POST | `/learning/languages` | ÉL | `{language_code, path_school_enabled, path_communication_enabled}` (≥ 1 parcours) → 201 ; niveau à définir (test ou A1) ; une langue arrêtée est reprise avec son niveau | 409 language_exists, 422 language_unavailable |
+| PATCH | `/learning/languages/{code}` | ÉL | `{path_school_enabled?, path_communication_enabled?}` (au moins un parcours reste actif) | 404, 422 |
+| DELETE | `/learning/languages/{code}` | ÉL | arrêt (archivage, données conservées) → 204 | 404, 409 managed_by_school |
+| POST | `/learning/languages/{code}/placement` | ÉL | `{mode: test|complete_beginner}` → 201 `PlacementOut{id?, language_code, status, block_number, max_blocks, items: [{key, type, skill, prompt}], result?: {level, applied, current_level}}` ; 200 si un test en cours est repris ; débutant complet → A1 immédiat | 404, 409 level_already_set, 429 |
+| GET | `/learning/placement/{session_id}` | ÉL (propriétaire) | → `PlacementOut` | 404 |
+| POST | `/learning/placement/{session_id}/answers` | ÉL (propriétaire) | `{answers: [{key, answer}]}` (le bloc entier, ≤ 5) → bloc suivant ou résultat | 404, 409 placement_closed, 422 |
+| POST | `/learning/placement/{session_id}/abandon` | ÉL (propriétaire) | → 204 | 404, 409 |
+| POST | `/learning/placement/{session_id}/accept` | ÉL (propriétaire) | applique un résultat en attente → `LearnerLanguage` | 404, 409 nothing_to_accept |
 | GET | `/learning/courses?language=` | ÉL | → cours accessibles : publiés et affectés à ses classes/groupes actifs (DEC-067) ; globaux des autonomes en Phase 7 (DEC-009) `[{id, title, language_code, cefr_level, school_id, school_name, lesson_count, sequential_unlock}]` ; `validated_count`, `progress_pct` (Phase 8) | |
 | GET | `/learning/courses/{id}` | ÉL | → `{course, lessons: [{id, title, objective, position, exercise_count, unlocked}]}` + `status` (locked/available/in_progress/validated/needs_reinforcement), `best_score` | 404 |
 | GET | `/learning/lessons/{id}` | ÉL | → `{lesson, blocks, exercises (entraînement seulement, énoncé mélangé sans answer_key ni explication), documents, next_lesson_id, progress, assessment: {mode, exercise_count, pass_threshold}}` | 404, 423 lesson_locked |
@@ -298,13 +301,9 @@ Les éléments générés sont créés en `draft` (`origin=ai_generated`) et n'a
 | POST | `/learning/lessons/{id}/ai-practice` | ÉL | `{count: 3..10, focus: lesson\|failed_notions}` → 201 `{batch_id, exercises: [AIPracticeExercise], rejected_count}` (non compté, DEC-026/069) | 404, 409 source_too_short, 429, 503 |
 | POST | `/learning/ai-practice/{item_id}/answer` | ÉL (propriétaire) | `{answer}` → `AnswerResult` | 404, 422, 429, 503 |
 
-### 3.14 `placement` — test de niveau (§19, §20, DEC-027)
-| Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
-|---|---|---|---|---|
-| POST | `/learning/{lang}/placement` | ÉL | `{mode: test\|complete_beginner}` → `complete_beginner` : `{result_level: A1}` immédiat ; `test` : 201 `{session_id, item}` | 409 session_in_progress |
-| POST | `/learning/placement/{session_id}/answer` | ÉL (propriétaire) | `{item_id, answer, response_time_ms}` → `{next_item?, finished, result_level?}` | 404, 409 |
-| POST | `/learning/placement/{session_id}/abandon` | ÉL | → 204 | |
-| POST | `/learning/placement/{session_id}/accept` | ÉL | → `LearnerLanguage` (niveau appliqué, `level_source=placement`) | 409 not_finished |
+### 3.14 `placement` — test de niveau (§19, §20, DEC-027, DEC-070)
+
+Routes décrites en §3.13 (`/learning/languages/{code}/placement`, `/learning/placement/{session_id}/…`). La banque d'items est versionnée dans le code (DEC-070) : pas de route `/placement-items` au MVP.
 
 ### 3.15 `memory` — notions, SRS, flashcards (§16–§18, DEC-023/024)
 | Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |

@@ -134,7 +134,8 @@
       "learn": "Apprendre",
       "speak": "Parler",
       "review": "Réviser",
-      "progress": "Progrès"
+      "progress": "Progrès",
+      "languages": "Mes langues"
     },
     "teacher": {
       "home": "Accueil",
@@ -318,7 +319,13 @@
       "ai": "Usage de l'IA",
       "aiDaily": "Messages IA par élève et par jour",
       "retention": "Conservation des conversations (mois)",
-      "coherence": "La baisse doit rester sous la validation, elle-même au plus égale à la montée."
+      "coherence": "La baisse doit rester sous la validation, elle-même au plus égale à la montée.",
+      "placement": "Test de niveau",
+      "placementUp": "Seuil de montée (%)",
+      "placementUpHint": "Réussite d'un bloc à partir de laquelle le test passe au niveau supérieur.",
+      "placementDown": "Seuil de descente (%)",
+      "placementDownHint": "Réussite d'un bloc en dessous de laquelle le test redescend d'un niveau.",
+      "placementCoherence": "Le seuil de descente doit être inférieur au seuil de montée."
     },
     "languages": {
       "title": "Langues et niveaux",
@@ -1199,5 +1206,92 @@
       "needs_reinforcement": "À renforcer",
       "in_progress": "En cours"
     }
+  },
+  "languages": {
+    "title": "Mes langues",
+    "description": "Chaque langue a son niveau, sa progression et ses révisions. Choisissez les parcours que vous suivez pour chacune.",
+    "none": "Vous n'apprenez encore aucune langue.",
+    "noLevel": "Niveau à définir",
+    "levelHelp": "Passez le test de niveau (une dizaine de minutes) ou commencez directement au niveau A1.",
+    "takeTest": "Passer le test de niveau",
+    "resumeTest": "Reprendre le test",
+    "retakeTest": "Repasser le test de niveau",
+    "beginnerDone": "{{language}} : vous commencez au niveau A1.",
+    "resultWaiting": "Votre dernier test indique le niveau {{level}}. Votre niveau actuel reste {{current}} tant que vous ne l'acceptez pas.",
+    "paths": "Parcours",
+    "pathCommunication": "Parcours 2 — Communication",
+    "pathCommunicationHelp": "Conversations avec l'IA dans des situations de la vie courante.",
+    "pathSchool": "Parcours 1 — Cours",
+    "p1School": "Disponible avec les cours de votre classe.",
+    "p1Library_one": "Disponible : {{count}} cours de la bibliothèque à votre niveau.",
+    "p1Library_other": "Disponible : {{count}} cours de la bibliothèque à votre niveau.",
+    "p1Unavailable": "Indisponible pour le moment : aucun cours à votre niveau pour l'instant. Rejoignez une classe avec un code d'invitation pour suivre ses cours.",
+    "openCourses": "Voir mes cours",
+    "archive": "Arrêter cette langue",
+    "archiveTitle": "Arrêter {{language}} ?",
+    "archiveHelp": "La langue disparaît de votre tableau de bord. Votre niveau et votre historique sont conservés : vous pourrez la reprendre plus tard.",
+    "archived": "{{language}} arrêté. Vous pouvez la reprendre à tout moment.",
+    "managedBySchool": "Langue suivie avec votre classe : votre école la gère.",
+    "addTitle": "Ajouter une langue",
+    "addHelp": "Vous pouvez apprendre plusieurs langues en même temps.",
+    "language": "Langue",
+    "choose": "Choisir une langue",
+    "resume": "{{language}} (reprendre)",
+    "add": "Ajouter la langue",
+    "added": "{{language}} ajouté à vos langues.",
+    "onePath": "Choisissez au moins un parcours.",
+    "defineLevel": "Définir mon niveau",
+    "manage": "Gérer mes langues",
+    "source": {
+      "placement": "Test de niveau",
+      "school": "Niveau donné par l'école",
+      "complete_beginner": "Débutant complet",
+      "level_change": "Niveau ajusté",
+      "none": ""
+    }
+  },
+  "onboarding": {
+    "title": "Bienvenue sur Lingua AI",
+    "description": "Deux étapes pour commencer : vos langues, puis votre niveau.",
+    "steps": "Étapes",
+    "step1": "Langues et parcours",
+    "step2": "Niveau",
+    "languagesTitle": "Quelles langues voulez-vous apprendre ?",
+    "languagesHelp": "Cochez une ou plusieurs langues, puis les parcours qui vous intéressent.",
+    "p1Help": "Cours structurés, disponibles si des cours existent à votre niveau ou avec votre classe.",
+    "continue": "Continuer",
+    "levelsTitle": "Votre niveau",
+    "levelsHelp": "Définissez le niveau de chaque langue pour accéder à votre espace.",
+    "done": "Accéder à mon espace",
+    "moreLanguages": "Ajouter ou modifier des langues"
+  },
+  "placement": {
+    "title": "Test de niveau — {{language}}",
+    "intro": "Les questions s'adaptent à vos réponses : plus difficiles si vous réussissez, plus faciles sinon. Comptez cinq questions par étape, au plus cinq étapes.",
+    "unknownLanguage": "Ajoutez d'abord cette langue à vos langues.",
+    "beginner": "Je suis débutant complet (A1)",
+    "beginnerHelp": "Vous ne connaissez pas du tout cette langue ? Inutile de passer le test : commencez directement au niveau A1.",
+    "step": "Étape {{n}} sur {{max}} au plus",
+    "stepHelp": "Répondez à toutes les questions que vous pouvez. Une question sans réponse compte comme une erreur.",
+    "skill": {
+      "vocabulary": "Vocabulaire",
+      "grammar": "Grammaire",
+      "reading": "Compréhension",
+      "listening": "Compréhension orale",
+      "writing": "Expression écrite",
+      "speaking": "Expression orale"
+    },
+    "next": "Valider cette étape",
+    "unanswered_one": "{{count}} question sans réponse",
+    "unanswered_other": "{{count}} questions sans réponse",
+    "closed": "Ce test est terminé.",
+    "resultTitle": "Résultat — {{language}}",
+    "resultLevel": "Niveau estimé :",
+    "applied": "Votre niveau est maintenant {{level}}. Il pourra évoluer avec vos résultats.",
+    "beginnerApplied": "Vous commencez au niveau A1.",
+    "keepOrAccept": "Votre niveau actuel est {{current}}. Voulez-vous passer au niveau {{level}} ?",
+    "accept": "Passer au niveau {{level}}",
+    "keep": "Garder le niveau {{level}}",
+    "toDashboard": "Aller à mon espace"
   }
 }

@@ -27,10 +27,16 @@ const schema = z
     bridge_lookback_days: int(1, 90),
     ai_daily_messages_per_user: int(0, 1000),
     conversation_retention_months: int(1, 60),
+    placement_up_threshold: pct.min(1),
+    placement_down_threshold: pct.max(99),
   })
   .refine((v) => v.level_down_threshold < v.lesson_pass_threshold && v.lesson_pass_threshold <= v.level_up_threshold, {
     path: ['lesson_pass_threshold'],
     message: 'platform.settings.coherence',
+  })
+  .refine((v) => v.placement_down_threshold < v.placement_up_threshold, {
+    path: ['placement_up_threshold'],
+    message: 'platform.settings.placementCoherence',
   })
 type Values = z.output<typeof schema>
 type Field = keyof Values
@@ -84,6 +90,11 @@ function SettingsPage() {
             {field('lesson_pass_threshold', t('platform.settings.passThreshold'), t('platform.settings.passHint'))}
             {field('level_up_threshold', t('platform.settings.upThreshold'), t('platform.settings.upHint'))}
             {field('level_down_threshold', t('platform.settings.downThreshold'), t('platform.settings.downHint'))}
+          </fieldset>
+          <fieldset className="border-line bg-surface grid gap-4 rounded-[var(--radius-md)] border p-5 sm:grid-cols-2">
+            <legend className="px-1 font-medium">{t('platform.settings.placement')}</legend>
+            {field('placement_up_threshold', t('platform.settings.placementUp'), t('platform.settings.placementUpHint'))}
+            {field('placement_down_threshold', t('platform.settings.placementDown'), t('platform.settings.placementDownHint'))}
           </fieldset>
           <fieldset className="border-line bg-surface grid gap-4 rounded-[var(--radius-md)] border p-5 sm:grid-cols-3">
             <legend className="px-1 font-medium">{t('platform.settings.windows')}</legend>

@@ -2,6 +2,11 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { demo, lastMailTo, login, logout, totp } from './helpers'
 
+const SHOTS = process.env.E2E_SHOTS_DIR
+async function shot(page: Page, name: string, info: { project: { name: string } }) {
+  if (SHOTS && info.project.name === 'desktop-chromium') await page.screenshot({ path: `${SHOTS}/p7-${name}.png`, fullPage: true })
+}
+
 async function expectAccessible(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([])
@@ -103,8 +108,66 @@ test('autonomous signup → e-mail confirmation → first login', async ({ page 
   await page.getByLabel('E-mail ou identifiant').fill(email)
   await page.getByLabel('Mot de passe', { exact: true }).fill('Grenade-Oasis-4417')
   await page.getByRole('button', { name: 'Se connecter' }).click()
+
+  // Onboarding (§26): languages and paths, then the level of each (§19, §20).
+  await expect(page).toHaveURL(/\/app\/onboarding$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Bienvenue sur Lingua AI' })).toBeVisible()
+  await page.getByRole('checkbox', { name: /Allemand/ }).check()
+  await page.getByRole('checkbox', { name: /Anglais/ }).check()
+  await expectAccessible(page)
+  await shot(page, '1-onboarding', info)
+  await page.getByRole('button', { name: 'Continuer' }).click()
+  const german = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Allemand' }) })
+  await german.getByRole('button', { name: 'Je suis débutant complet (A1)' }).click()
+  await expect(german.getByText('Débutant complet')).toBeVisible()
+  await expectAccessible(page)
+  await shot(page, '2-levels', info)
+
+  // English: the adaptive test, answered at random until it estimates a level.
+  const english = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Anglais' }) })
+  await english.getByRole('link', { name: 'Passer le test de niveau' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Test de niveau — Anglais' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Je suis débutant complet (A1)' })).toBeVisible()
+  await expect(page.getByText('Étape 1 sur 5 au plus')).toBeVisible()
+  await expectAccessible(page)
+  await shot(page, '3-test', info)
+  const submit = page.getByRole('button', { name: 'Valider cette étape' })
+  for (let block = 0; block < 5 && (await submit.isVisible()); block++) {
+    for (const question of await page.getByRole('list').last().getByRole('listitem').all()) {
+      const radio = question.getByRole('radio').first()
+      if (await radio.count()) await radio.check()
+      for (const input of await question.getByRole('textbox').all()) await input.fill('x')
+    }
+    await submit.click()
+    await expect(page.getByText(`Étape ${block + 2} sur 5 au plus`).or(page.getByText('Niveau estimé'))).toBeVisible()
+  }
+  await expect(page.getByRole('heading', { name: 'Résultat — Anglais' })).toBeVisible()
+  await expect(page.getByText(/Votre niveau est maintenant (A1|A2|B1|B2|C1)/)).toBeVisible()
+  await expectAccessible(page)
+  await shot(page, '4-result', info)
+  await page.getByRole('link', { name: 'Aller à mon espace' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Bonjour Malik' })).toBeVisible()
   await expect(page.getByText('Tu apprends en autonomie.')).toBeVisible()
+  const languages = page.getByRole('complementary').getByRole('listitem')
+  await expect(languages.filter({ hasText: 'Allemand' }).getByText('A1')).toBeVisible()
+
+  // My languages: each one with its level and paths; a stopped language can be resumed.
+  await page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Mes langues' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Mes langues' })).toBeVisible()
+  // German A1: the platform library has a course at that level (DEC-009).
+  await expect(german.getByText(/1 cours de la bibliothèque/)).toBeVisible()
+  await expectAccessible(page)
+  await shot(page, '5-languages', info)
+  await german.getByRole('button', { name: 'Voir mes cours' }).click()
+  await expect(page.getByRole('heading', { name: 'Sich vorstellen — se présenter' })).toBeVisible()
+  await expect(page.getByText('Bibliothèque Lingua AI').first()).toBeVisible()
+  await page.goBack()
+  await german.getByRole('button', { name: 'Arrêter cette langue' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Arrêter cette langue' }).click()
+  await expect(page.getByRole('heading', { name: 'Allemand' })).toHaveCount(0)
+  await page.getByLabel('Langue', { exact: true }).selectOption({ label: 'Allemand (reprendre)' })
+  await page.getByRole('button', { name: 'Ajouter la langue' }).click()
+  await expect(german.getByText('Débutant complet')).toBeVisible()
 })
 
 test('a minor must have guardian consent to sign up', async ({ page }) => {

@@ -717,6 +717,29 @@
         "title": "AuditLogOut",
         "type": "object"
       },
+      "AvailableLanguage": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "name_fr": {
+            "title": "Name Fr",
+            "type": "string"
+          },
+          "native_name": {
+            "title": "Native Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name_fr",
+          "native_name"
+        ],
+        "title": "AvailableLanguage",
+        "type": "object"
+      },
       "BlockIn": {
         "additionalProperties": false,
         "properties": {
@@ -2816,47 +2839,6 @@
         "title": "JoinedOut",
         "type": "object"
       },
-      "LanguageIn": {
-        "additionalProperties": false,
-        "properties": {
-          "code": {
-            "pattern": "^[a-z]{2,3}$",
-            "title": "Code",
-            "type": "string"
-          },
-          "name_fr": {
-            "maxLength": 80,
-            "minLength": 1,
-            "title": "Name Fr",
-            "type": "string"
-          },
-          "native_name": {
-            "maxLength": 80,
-            "minLength": 1,
-            "title": "Native Name",
-            "type": "string"
-          },
-          "tts_voice_default": {
-            "anyOf": [
-              {
-                "maxLength": 80,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Tts Voice Default"
-          }
-        },
-        "required": [
-          "code",
-          "name_fr",
-          "native_name"
-        ],
-        "title": "LanguageIn",
-        "type": "object"
-      },
       "LanguageOut": {
         "properties": {
           "code": {
@@ -2897,60 +2879,33 @@
         "title": "LanguageOut",
         "type": "object"
       },
-      "LanguagePatch": {
-        "additionalProperties": false,
+      "LanguagesOut": {
         "properties": {
-          "is_active": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Is Active"
+          "available": {
+            "items": {
+              "$ref": "#/components/schemas/AvailableLanguage"
+            },
+            "title": "Available",
+            "type": "array"
           },
-          "name_fr": {
-            "anyOf": [
-              {
-                "maxLength": 80,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Name Fr"
+          "languages": {
+            "items": {
+              "$ref": "#/components/schemas/LearnerLanguageOut"
+            },
+            "title": "Languages",
+            "type": "array"
           },
-          "native_name": {
-            "anyOf": [
-              {
-                "maxLength": 80,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Native Name"
-          },
-          "tts_voice_default": {
-            "anyOf": [
-              {
-                "maxLength": 80,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Tts Voice Default"
+          "needs_onboarding": {
+            "title": "Needs Onboarding",
+            "type": "boolean"
           }
         },
-        "title": "LanguagePatch",
+        "required": [
+          "languages",
+          "available",
+          "needs_onboarding"
+        ],
+        "title": "LanguagesOut",
         "type": "object"
       },
       "LearnerAssessmentInfo": {
@@ -3018,9 +2973,16 @@
             "type": "integer"
           },
           "school_id": {
-            "format": "uuid",
-            "title": "School Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "School Id"
           },
           "school_name": {
             "title": "School Name",
@@ -3097,9 +3059,16 @@
             "type": "integer"
           },
           "school_id": {
-            "format": "uuid",
-            "title": "School Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "School Id"
           },
           "school_name": {
             "title": "School Name",
@@ -3221,6 +3190,99 @@
           "prompt"
         ],
         "title": "LearnerExercise",
+        "type": "object"
+      },
+      "LearnerLanguageOut": {
+        "properties": {
+          "archived": {
+            "title": "Archived",
+            "type": "boolean"
+          },
+          "language_code": {
+            "title": "Language Code",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "level_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LevelSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "library_course_count": {
+            "title": "Library Course Count",
+            "type": "integer"
+          },
+          "managed_by_school": {
+            "title": "Managed By School",
+            "type": "boolean"
+          },
+          "name_fr": {
+            "title": "Name Fr",
+            "type": "string"
+          },
+          "path_communication_enabled": {
+            "title": "Path Communication Enabled",
+            "type": "boolean"
+          },
+          "path_school_enabled": {
+            "title": "Path School Enabled",
+            "type": "boolean"
+          },
+          "placement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OpenPlacement"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "school_path": {
+            "enum": [
+              "school",
+              "library",
+              "unavailable"
+            ],
+            "title": "School Path",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "language_code",
+          "name_fr",
+          "level",
+          "level_source",
+          "path_school_enabled",
+          "path_communication_enabled",
+          "school_path",
+          "library_course_count",
+          "managed_by_school",
+          "archived",
+          "started_at",
+          "placement"
+        ],
+        "title": "LearnerLanguageOut",
         "type": "object"
       },
       "LearnerLesson": {
@@ -3768,6 +3830,16 @@
         },
         "title": "LevelPatch",
         "type": "object"
+      },
+      "LevelSource": {
+        "enum": [
+          "placement",
+          "school",
+          "complete_beginner",
+          "level_change"
+        ],
+        "title": "LevelSource",
+        "type": "string"
       },
       "LibraryCourse": {
         "properties": {
@@ -4447,6 +4519,36 @@
         "title": "NotionRef",
         "type": "object"
       },
+      "OpenPlacement": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "result_level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Level"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PlacementStatus"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "result_level"
+        ],
+        "title": "OpenPlacement",
+        "type": "object"
+      },
       "OrderIn": {
         "additionalProperties": false,
         "properties": {
@@ -4782,6 +4884,190 @@
         ],
         "title": "PersonIn",
         "type": "object"
+      },
+      "PlacementAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "title": "Answer"
+          },
+          "key": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "answer"
+        ],
+        "title": "PlacementAnswer",
+        "type": "object"
+      },
+      "PlacementAnswersIn": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/PlacementAnswer"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Answers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "answers"
+        ],
+        "title": "PlacementAnswersIn",
+        "type": "object"
+      },
+      "PlacementItemOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "prompt": {
+            "additionalProperties": true,
+            "title": "Prompt",
+            "type": "object"
+          },
+          "skill": {
+            "title": "Skill",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "type",
+          "skill",
+          "prompt"
+        ],
+        "title": "PlacementItemOut",
+        "type": "object"
+      },
+      "PlacementOut": {
+        "properties": {
+          "block_number": {
+            "title": "Block Number",
+            "type": "integer"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlacementItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "language_code": {
+            "title": "Language Code",
+            "type": "string"
+          },
+          "max_blocks": {
+            "title": "Max Blocks",
+            "type": "integer"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlacementResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/PlacementStatus"
+          }
+        },
+        "required": [
+          "id",
+          "language_code",
+          "status",
+          "block_number",
+          "max_blocks",
+          "items",
+          "result"
+        ],
+        "title": "PlacementOut",
+        "type": "object"
+      },
+      "PlacementResult": {
+        "properties": {
+          "applied": {
+            "title": "Applied",
+            "type": "boolean"
+          },
+          "current_level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Level"
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          }
+        },
+        "required": [
+          "level",
+          "applied",
+          "current_level"
+        ],
+        "title": "PlacementResult",
+        "type": "object"
+      },
+      "PlacementStart": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "enum": [
+              "test",
+              "complete_beginner"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "title": "PlacementStart",
+        "type": "object"
+      },
+      "PlacementStatus": {
+        "enum": [
+          "in_progress",
+          "completed",
+          "abandoned"
+        ],
+        "title": "PlacementStatus",
+        "type": "string"
       },
       "ProfileConfirmation": {
         "additionalProperties": false,
@@ -5360,6 +5646,14 @@
           "level_window_lessons": {
             "title": "Level Window Lessons",
             "type": "integer"
+          },
+          "placement_down_threshold": {
+            "title": "Placement Down Threshold",
+            "type": "number"
+          },
+          "placement_up_threshold": {
+            "title": "Placement Up Threshold",
+            "type": "number"
           }
         },
         "required": [
@@ -5370,7 +5664,9 @@
           "level_window_conversations",
           "bridge_lookback_days",
           "ai_daily_messages_per_user",
-          "conversation_retention_months"
+          "conversation_retention_months",
+          "placement_up_threshold",
+          "placement_down_threshold"
         ],
         "title": "SettingsOut",
         "type": "object"
@@ -5482,6 +5778,32 @@
               }
             ],
             "title": "Level Window Lessons"
+          },
+          "placement_down_threshold": {
+            "anyOf": [
+              {
+                "maximum": 99.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placement Down Threshold"
+          },
+          "placement_up_threshold": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placement Up Threshold"
           }
         },
         "title": "SettingsPatch",
@@ -6296,6 +6618,158 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "app__modules__learning__onboarding__LanguageIn": {
+        "additionalProperties": false,
+        "properties": {
+          "language_code": {
+            "maxLength": 8,
+            "minLength": 2,
+            "title": "Language Code",
+            "type": "string"
+          },
+          "path_communication_enabled": {
+            "default": true,
+            "title": "Path Communication Enabled",
+            "type": "boolean"
+          },
+          "path_school_enabled": {
+            "default": true,
+            "title": "Path School Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "language_code"
+        ],
+        "title": "LanguageIn",
+        "type": "object"
+      },
+      "app__modules__learning__onboarding__LanguagePatch": {
+        "additionalProperties": false,
+        "properties": {
+          "path_communication_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path Communication Enabled"
+          },
+          "path_school_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path School Enabled"
+          }
+        },
+        "title": "LanguagePatch",
+        "type": "object"
+      },
+      "app__modules__platform__schemas__LanguageIn": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "pattern": "^[a-z]{2,3}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "name_fr": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name Fr",
+            "type": "string"
+          },
+          "native_name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Native Name",
+            "type": "string"
+          },
+          "tts_voice_default": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tts Voice Default"
+          }
+        },
+        "required": [
+          "code",
+          "name_fr",
+          "native_name"
+        ],
+        "title": "LanguageIn",
+        "type": "object"
+      },
+      "app__modules__platform__schemas__LanguagePatch": {
+        "additionalProperties": false,
+        "properties": {
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "name_fr": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Fr"
+          },
+          "native_name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Native Name"
+          },
+          "tts_voice_default": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tts Voice Default"
+          }
+        },
+        "title": "LanguagePatch",
         "type": "object"
       }
     }
@@ -8980,6 +9454,206 @@
         ]
       }
     },
+    "/api/v1/learning/languages": {
+      "get": {
+        "operationId": "list_languages_api_v1_learning_languages_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LanguagesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Languages",
+        "tags": [
+          "learning"
+        ]
+      },
+      "post": {
+        "operationId": "add_language_api_v1_learning_languages_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__learning__onboarding__LanguageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerLanguageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Language",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/learning/languages/{code}": {
+      "delete": {
+        "operationId": "archive_language_api_v1_learning_languages__code__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Archive Language",
+        "tags": [
+          "learning"
+        ]
+      },
+      "patch": {
+        "operationId": "update_language_api_v1_learning_languages__code__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__learning__onboarding__LanguagePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerLanguageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Language",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/learning/languages/{code}/placement": {
+      "post": {
+        "operationId": "start_placement_api_v1_learning_languages__code__placement_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlacementStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "A test in progress is resumed"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Placement",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
     "/api/v1/learning/lessons/{lesson_id}": {
       "get": {
         "operationId": "learner_lesson_api_v1_learning_lessons__lesson_id__get",
@@ -9203,6 +9877,181 @@
           }
         },
         "summary": "Reinforcement",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/learning/placement/{session_id}": {
+      "get": {
+        "operationId": "get_placement_api_v1_learning_placement__session_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Placement",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/learning/placement/{session_id}/abandon": {
+      "post": {
+        "operationId": "abandon_placement_api_v1_learning_placement__session_id__abandon_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Abandon Placement",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/learning/placement/{session_id}/accept": {
+      "post": {
+        "operationId": "accept_placement_api_v1_learning_placement__session_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerLanguageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Accept Placement",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/learning/placement/{session_id}/answers": {
+      "post": {
+        "operationId": "answer_placement_api_v1_learning_placement__session_id__answers_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlacementAnswersIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer Placement",
         "tags": [
           "learning"
         ]
@@ -9498,7 +10347,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LanguageIn"
+                "$ref": "#/components/schemas/app__modules__platform__schemas__LanguageIn"
               }
             }
           },
@@ -9550,7 +10399,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LanguagePatch"
+                "$ref": "#/components/schemas/app__modules__platform__schemas__LanguagePatch"
               }
             }
           },

@@ -5,7 +5,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Float, ForeignKey, Index, SmallInteger, String, UniqueConstraint, func
+from sqlalchemy import Float, ForeignKey, Index, SmallInteger, String, UniqueConstraint, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -25,13 +25,58 @@ class LearnerLanguage(UUIDPk, Base):
 
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     language_code: Mapped[str] = mapped_column(ForeignKey("languages.code"))
-    level: Mapped[str] = mapped_column(ForeignKey("cefr_levels.code"))
-    level_source: Mapped[LevelSource] = mapped_column(pg_enum(LevelSource, "level_source"))
+    # None until the learner takes the placement test or picks "complete beginner" (§19, §20).
+    level: Mapped[str | None] = mapped_column(ForeignKey("cefr_levels.code"))
+    level_source: Mapped[LevelSource | None] = mapped_column(pg_enum(LevelSource, "level_source"))
     path_school_enabled: Mapped[bool] = mapped_column(default=True)
     path_communication_enabled: Mapped[bool] = mapped_column(default=True)
     started_at: Mapped[datetime] = mapped_column(server_default=func.now())
     last_activity_at: Mapped[datetime | None]
     placement_note: Mapped[str | None] = mapped_column(String(200))
+    # Stopped by the learner: the history stays (§22), the language leaves the dashboard.
+    archived_at: Mapped[datetime | None]
+
+
+# --- Placement test (Phase 7, §19, DEC-070) ----------------------------------------------
+
+
+class PlacementStatus(enum.StrEnum):
+    IN_PROGRESS = "in_progress"
+    COMPLETED = "completed"
+    ABANDONED = "abandoned"
+
+
+class PlacementSession(UUIDPk, Base):
+    """An adaptive placement test: blocks of items, one level per block. Items and keys come
+    from the versioned bank on the server; only the keys served are stored here."""
+
+    __tablename__ = "placement_sessions"
+    __table_args__ = (
+        Index("ix_placement_sessions_user_language", "user_id", "language_code"),
+        Index(
+            "uq_placement_sessions_one_open",
+            "user_id",
+            "language_code",
+            unique=True,
+            postgresql_where=text("status = 'in_progress'"),
+        ),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    language_code: Mapped[str] = mapped_column(ForeignKey("languages.code"))
+    status: Mapped[PlacementStatus] = mapped_column(
+        pg_enum(PlacementStatus, "placement_status"), default=PlacementStatus.IN_PROGRESS
+    )
+    bank_version: Mapped[str] = mapped_column(String(20))
+    current_level: Mapped[str] = mapped_column(ForeignKey("cefr_levels.code"))
+    block_keys: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    # {level: success ratio 0..1} of the blocks answered so far.
+    results: Mapped[dict[str, float]] = mapped_column(JSONB, default=dict)
+    answers: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    result_level: Mapped[str | None] = mapped_column(ForeignKey("cefr_levels.code"))
+    applied: Mapped[bool] = mapped_column(default=False)
+    started_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    finished_at: Mapped[datetime | None]
 
 
 # --- Parcours 1: progress, assessments, answers (Phase 8, DEC-020, DEC-069) ---------------

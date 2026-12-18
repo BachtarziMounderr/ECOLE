@@ -13,6 +13,7 @@ from app.modules.content.models import (
     ExerciseOrigin,
     ExerciseType,
     ExerciseUsage,
+    ExtractionStatus,
     NotionKind,
     PublicationStatus,
     ReviewStatus,
@@ -302,3 +303,25 @@ class LibraryCourse(BaseModel):
     cefr_level: str
     status: PublicationStatus
     granted: bool
+
+
+class DocumentOut(BaseModel):
+    id: uuid.UUID
+    scope: ContentScope
+    original_filename: str
+    size_bytes: int
+    page_count: int
+    extraction_status: ExtractionStatus
+    error_code: str | None
+    owner_id: uuid.UUID
+    created_at: datetime
+    can_delete: bool
+
+
+class DownloadUrlOut(BaseModel):
+    url: str
+    expires_at: datetime
+
+
+class DocumentTextOut(BaseModel):
+    extracted_text: str

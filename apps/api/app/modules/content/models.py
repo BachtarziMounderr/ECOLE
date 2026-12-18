@@ -173,6 +173,13 @@ class Lesson(UUIDPk, Timestamps, Base):
 
 class LessonBlock(UUIDPk, Base):
     __tablename__ = "lesson_blocks"
+    __table_args__ = (
+        Index(
+            "ix_lesson_blocks_document",
+            text("(body->>'document_id')"),
+            postgresql_where=text("kind = 'document'"),
+        ),
+    )
 
     lesson_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("lessons.id", ondelete="CASCADE"), index=True
@@ -264,3 +271,39 @@ class ExerciseNotion(Base):
     school_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("schools.id", ondelete="CASCADE")
     )
+
+
+class ExtractionStatus(enum.StrEnum):
+    PENDING = "pending"
+    PROCESSING = "processing"
+    DONE = "done"
+    NO_TEXT = "no_text"  # scanned document: no text layer (REQ-CNT-013)
+    FAILED = "failed"
+
+
+class Document(UUIDPk, Base):
+    """An uploaded PDF (REQ-CNT-012). The file lives in private object storage; lessons point to
+    it through `document` blocks."""
+
+    __tablename__ = "documents"
+    __table_args__ = (
+        CheckConstraint("size_bytes > 0", name="size_positive"),
+        CheckConstraint("page_count BETWEEN 1 AND 100", name="page_count_range"),
+    )
+
+    school_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("schools.id", ondelete="CASCADE"), index=True
+    )
+    owner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    original_filename: Mapped[str] = mapped_column(String(200))
+    storage_key: Mapped[str] = mapped_column(String(300), unique=True)
+    size_bytes: Mapped[int]
+    sha256: Mapped[str] = mapped_column(String(64))
+    page_count: Mapped[int] = mapped_column(SmallInteger)
+    extraction_status: Mapped[ExtractionStatus] = mapped_column(
+        pg_enum(ExtractionStatus, "extraction_status"), default=ExtractionStatus.PENDING
+    )
+    extracted_text: Mapped[str | None] = mapped_column(Text)
+    error_code: Mapped[str | None] = mapped_column(String(40))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    extracted_at: Mapped[datetime | None]

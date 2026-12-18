@@ -41,6 +41,7 @@ class Settings(BaseSettings):
     # "smtp" sends real mail (Mailpit in dev); "memory" keeps mail in-process (tests).
     email_backend: Literal["smtp", "memory"] = "smtp"
 
+    storage_backend: Literal["s3", "memory"] = "s3"
     s3_endpoint_url: str = "http://localhost:8333"
     s3_public_endpoint_url: str = "http://localhost:8333"
     s3_access_key: str = "lingua-s3"

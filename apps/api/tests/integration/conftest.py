@@ -16,6 +16,7 @@ from app.core.config import get_settings
 from app.core.middleware import CSRF_COOKIE, CSRF_HEADER
 from app.core.redis import get_redis
 from app.integrations.email.sender import get_memory_outbox
+from app.integrations.storage import MemoryStorage, get_storage
 from app.main import create_app
 
 REFERENCE_TABLES = {"languages", "cefr_levels", "platform_settings", "alembic_version"}
@@ -55,6 +56,9 @@ async def _clean_state(owner_engine: AsyncEngine) -> AsyncIterator[None]:
             await conn.execute(text(f"TRUNCATE {', '.join(tables)} RESTART IDENTITY CASCADE"))
     await get_redis().flushdb()
     get_memory_outbox().outbox.clear()
+    storage = get_storage()
+    if isinstance(storage, MemoryStorage):
+        storage.objects.clear()
 
 
 def _add_csrf(client: AsyncClient):  # type: ignore[no-untyped-def]

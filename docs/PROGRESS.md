@@ -4,7 +4,7 @@
 > Statuts : Non commencé · En cours · Implémenté · Testé · Validé · Bloqué.
 
 ## Phase courante
-**Phase 6A** — 6A.1 (modèle et API des contenus) terminée le 2026-12-18 ; suite : 6A.2 dépôt de PDF, 6A.3 génération de brouillons (fournisseur simulé), 6A.4 interface auteur + E2E.
+**Phase 6A** — 6A.1 (modèle et API des contenus) et 6A.2 (dépôt de PDF) terminées le 2026-12-18 ; suite : 6A.3 génération de brouillons (fournisseur simulé), 6A.4 interface auteur + E2E.
 
 | Phase | Statut | Notes |
 |---|---|---|
@@ -14,13 +14,14 @@
 | 3 | Testé | Design system « Encre & Safran », écrans d'auth complets, 4 espaces avec navigation, i18n FR, client API généré, données de démo, E2E + axe |
 | 4 | Testé | Écoles, administrateurs, langues, niveaux, paramètres, tableau de bord, audit (DEC-060) ; bibliothèque → 6A, IA → 10 |
 | 5 | Testé | Espace école : professeurs, classes, groupes, élèves (création/rattachement, suspension, départ), codes d'invitation + inscription par code, import CSV asynchrone, paramètres ; espace professeur selon permissions déléguées ; revue de sécurité traitée (DEC-061) |
-| 6A | En cours | 6A.1 Testé : cours, leçons, blocs, 8 types d'exercices, notions, portées, affectations, publication, archivage, bibliothèque globale et copie école (DEC-063) |
+| 6A | En cours | 6A.1 Testé : cours, leçons, blocs, 8 types d'exercices, notions, portées, affectations, publication, archivage, bibliothèque globale et copie école (DEC-063) ; 6A.2 Testé : dépôt PDF contrôlé, stockage S3 privé, extraction de texte en tâche de fond (DEC-064) |
 | 6B–15 | Non commencé | |
 
 ## Progression MVP
 Exigences MVP validées : 0 / 293 (275 Must + 18 Should ; 13 Futur hors MVP) — **0 %**.
 
 ## Journal
+- **2026-12-18** — Phase 6A.2 : dépôt de PDF (signature, 20 Mo, 100 pages, PDF chiffré/endommagé refusé, nom nettoyé, 30/h), stockage S3 privé avec URL présignée de 5 min, extraction du texte en tâche de fond (`no_text` pour un scan), bloc « document » dans les leçons, suppression protégée si utilisé, accès par la bibliothèque et sa copie (DEC-064). Dépendances pypdf (BSD) et boto3 (Apache 2.0). Vérifié contre SeaweedFS réel : URL présignée 200, accès non signé 403. Tests exécutés : **API 403 passés**, ruff + mypy strict OK ; client régénéré, web tsc OK.
 - **2026-12-18** — Phase 6A.1 : modèle des contenus (8 tables, RLS lecture/écriture, migration up/down/up vérifiée), API `/content` (cours, leçons, blocs, exercices, notions, affectations, publication, archivage, copie d'un cours de la bibliothèque) et mise à disposition de la bibliothèque par le Super-Admin. Validation stricte des 8 types d'exercices et correcteur déterministe (TDD, 41 tests). Texte nettoyé de tout balisage. Revue des politiques RLS : notions globales fermées aux sessions anonymes. Tests exécutés : **API 383 passés** (dont 22 d'intégration contenus avec IDOR sur 23 routes et RLS directe), ruff + mypy strict OK ; client API régénéré, web tsc OK.
 - **2026-12-18** — Refonte visuelle demandée par le PO (DEC-062) : rail encre, bandeaux photographiques, couvertures de classe, colonne d'actions ; 7 photos Wikimedia Commons auto-hébergées et créditées. Vérifié par captures (clair, sombre, mobile) ; web eslint + tsc OK ; **Playwright 31 passés, 1 ignoré**, axe WCAG 2.2 AA sans violation. Revue de sécurité automatique du commit Phase 5 : budget de vérification d'e-mails décompté par ligne CSV (corrigé, API 320 passés) ; rattachement sans accord de l'élève → KI-018, décision PO attendue.
 - **2026-12-18** — Phase 5 terminée (DEC-061). Revue de sécurité indépendante : 1 faille élevée (prise de contrôle d'un compte en attente par une autre école) et 5 moyennes/faibles (activité visible entre écoles, écriture RLS sur les niveaux, énumération par CSV bornée, réadmission par un professeur, droits non revérifiés au traitement CSV) corrigées avec tests de non-régression ; limite de corps de requête Caddy. Ajoutés en relisant la matrice : attestation de consentement à l'import (REQ-CSV-014), suspension/réactivation d'un élève, historique d'un code, nom et fuseau horaire de l'école. Tests exécutés : **API 319 passés**, ruff + mypy strict OK ; web eslint + tsc OK, vitest 5/5 ; **Playwright 31 passés, 1 ignoré volontairement**. Reste partiel : indicateurs P1 du tableau de bord (KI-016), test de concurrence des codes (REQ-INV-009).

@@ -263,7 +263,8 @@ Rôles : SA (scope `global`), AD (scope `school`/`class` de son école), PR (sco
 ### 3.11 `documents` — PDF (DEC-003)
 | Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
 |---|---|---|---|---|
-| POST | `/content/documents` | SA, AD, PR | multipart `file` (PDF, ≤ 20 Mo, ≤ 100 pages ; type vérifié par signature, pas par extension) → 202 `{document_id, extraction_status: pending}` | 413, 415 |
+| POST | `/content/documents` | SA, AD, PR | multipart `file` (PDF, ≤ 20 Mo, ≤ 100 pages ; type vérifié par signature, pas par extension) → 202 `Document{id, extraction_status: pending, …}` | 413 file_too_large, 415 not_a_pdf, 422 invalid_pdf\|pdf_encrypted\|too_many_pages, 429 |
+| GET | `/content/documents` | SA, AD, PR | → documents utilisables dans une leçon (SA : bibliothèque ; AD : école ; PR : les siens) | |
 | GET | `/content/documents/{id}` | propriétaire, AD école, accès via leçon | → `{id, original_filename, page_count, extraction_status, size_bytes}` | 404 |
 | GET | `/content/documents/{id}/download-url` | idem + élève ayant accès à la leçon | → `{url, expires_at}` (présignée 5 min) | 404 |
 | GET | `/content/documents/{id}/text` | auteurs | → `{extracted_text}` | 404, 409 no_text |

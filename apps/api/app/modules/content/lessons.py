@@ -12,7 +12,7 @@ from app.core.authz import Principal
 from app.core.errors import AppError
 from app.core.ids import uuid7
 from app.domain.exercises import ExerciseSpecError, validate_exercise
-from app.modules.content import access, courses
+from app.modules.content import access, courses, documents
 from app.modules.content.models import (
     BlockKind,
     ContentScope,
@@ -33,6 +33,7 @@ from app.modules.content.schemas import (
     BlockOut,
     BlockPatch,
     BulkPublishIn,
+    DocumentBody,
     ExerciseIn,
     ExerciseOut,
     ExercisePatch,
@@ -206,12 +207,13 @@ def _block_out(block: LessonBlock) -> BlockOut:
     )
 
 
-def _block_body(kind: BlockKind, body: dict[str, object]) -> dict[str, object]:
-    if kind == BlockKind.DOCUMENT:
-        # PDF documents arrive with the upload pipeline (Phase 6A.2).
-        raise AppError(
-            422, "documents_unavailable", "L'ajout de documents PDF n'est pas encore disponible."
-        )
+async def _block_body(
+    session: AsyncSession,
+    principal: Principal,
+    course: Course,
+    kind: BlockKind,
+    body: dict[str, object],
+) -> dict[str, object]:
     try:
         parsed = BLOCK_BODIES[kind].model_validate(body)
     except ValidationError as exc:
@@ -228,6 +230,8 @@ def _block_body(kind: BlockKind, body: dict[str, object]) -> dict[str, object]:
                 for e in exc.errors(include_url=False, include_context=False, include_input=False)
             ],
         ) from None
+    if isinstance(parsed, DocumentBody):
+        await documents.usable_in_course(session, principal, course, parsed.document_id)
     return parsed.model_dump(mode="json", exclude_none=True)
 
 
@@ -236,7 +240,7 @@ async def create_block(
 ) -> BlockOut:
     lesson, course = await access.editable_lesson(session, principal, lesson_id)
     _writable(course)
-    content = _block_body(body.kind, body.body)
+    content = await _block_body(session, principal, course, body.kind, body.body)
     if body.position is None:
         position = await _next_position(
             session, LessonBlock.position, LessonBlock.lesson_id == lesson.id
@@ -266,7 +270,7 @@ async def patch_block(
 ) -> BlockOut:
     block, _, course = await access.editable_block(session, principal, block_id)
     _writable(course)
-    block.body = _block_body(block.kind, body.body)
+    block.body = await _block_body(session, principal, course, block.kind, body.body)
     await session.flush()
     return _block_out(block)
 

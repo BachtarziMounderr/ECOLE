@@ -20,6 +20,8 @@ dependencies = [
   "cryptography>=46",
   "pyotp>=2.9",
   "aiosmtplib>=4",
+  "pypdf>=6",
+  "boto3>=1.40",
 ]
 
 [dependency-groups]
@@ -52,6 +54,11 @@ python_version = "3.13"
 strict = true
 plugins = ["pydantic.mypy"]
 exclude = ["migrations/"]
+
+[[tool.mypy.overrides]]
+# boto3 ships no type information; it is confined to app/integrations/storage.py.
+module = ["boto3", "botocore.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

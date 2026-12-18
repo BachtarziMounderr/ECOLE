@@ -30,6 +30,7 @@ for key in ("DATABASE_URL", "MIGRATION_DATABASE_URL"):
         os.environ[key] = _to_test_db(base)
 os.environ["ENVIRONMENT"] = "test"
 os.environ["EMAIL_BACKEND"] = "memory"
+os.environ["STORAGE_BACKEND"] = "memory"
 os.environ["LLM_PROVIDER"] = "mock"
 os.environ["LLM_API_KEY"] = ""
 os.environ["COOKIE_SECURE"] = "true"

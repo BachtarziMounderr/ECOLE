@@ -4,11 +4,13 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Response, status
+from fastapi import APIRouter, Depends, File, Query, Response, UploadFile, status
 
 from app.core.authz import DbSession, Principal, Staff, SuperAdmin, require_roles
+from app.core.jobs import enqueue
 from app.core.pagination import Cursor, Limit, Page
-from app.modules.content import access, courses, lessons, notions
+from app.integrations.pdf import MAX_BYTES as MAX_PDF_BYTES
+from app.modules.content import access, courses, documents, lessons, notions
 from app.modules.content.models import ContentScope, PublicationStatus
 from app.modules.content.schemas import (
     AssignmentIn,
@@ -21,6 +23,9 @@ from app.modules.content.schemas import (
     CourseDetail,
     CoursePatch,
     CourseSummary,
+    DocumentOut,
+    DocumentTextOut,
+    DownloadUrlOut,
     ExerciseIn,
     ExerciseOut,
     ExercisePatch,
@@ -282,6 +287,64 @@ async def create_notion(
     if not created:
         response.status_code = status.HTTP_200_OK
     return notion
+
+
+# --- documents ----------------------------------------------------------------------------
+
+
+@content_router.post("/documents", response_model=DocumentOut, status_code=202)
+async def upload_document(
+    principal: Author, session: DbSession, file: Annotated[UploadFile, File()]
+) -> DocumentOut:
+    data = await file.read(MAX_PDF_BYTES + 1)
+    doc = await documents.upload(session, principal, data, file.filename)
+    out = DocumentOut.model_validate(documents.out(doc, principal))
+    # The worker reads the row in its own transaction: commit before enqueueing.
+    await session.commit()
+    await enqueue("extract_document_text", str(doc.id))
+    return out
+
+
+@content_router.get("/documents", response_model=list[DocumentOut])
+async def list_documents(principal: Author, session: DbSession) -> list[DocumentOut]:
+    return [
+        DocumentOut.model_validate(documents.out(doc, principal))
+        for doc in await documents.list_documents(session, principal)
+    ]
+
+
+@content_router.get("/documents/{document_id}", response_model=DocumentOut)
+async def get_document(
+    document_id: uuid.UUID, principal: Author, session: DbSession
+) -> DocumentOut:
+    doc = await documents.readable_document(session, principal, document_id)
+    return DocumentOut.model_validate(documents.out(doc, principal))
+
+
+@content_router.get("/documents/{document_id}/download-url", response_model=DownloadUrlOut)
+async def document_download_url(
+    document_id: uuid.UUID, principal: Author, session: DbSession
+) -> DownloadUrlOut:
+    doc = await documents.readable_document(session, principal, document_id)
+    return DownloadUrlOut.model_validate(documents.download_url(doc))
+
+
+@content_router.get("/documents/{document_id}/text", response_model=DocumentTextOut)
+async def document_text(
+    document_id: uuid.UUID, principal: Author, session: DbSession
+) -> DocumentTextOut:
+    doc = await documents.readable_document(session, principal, document_id)
+    return DocumentTextOut(extracted_text=documents.text_of(doc))
+
+
+@content_router.delete("/documents/{document_id}", status_code=204)
+async def delete_document(
+    document_id: uuid.UUID, principal: Author, session: DbSession
+) -> Response:
+    key = await documents.delete_document(session, principal, document_id)
+    await session.commit()
+    await documents.remove_object(key)
+    return _no_content()
 
 
 # --- library grants -----------------------------------------------------------------------

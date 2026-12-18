@@ -22,6 +22,7 @@ from app.core.db import get_session_factory
 from app.core.errors import AppError, not_found
 from app.core.ids import uuid7
 from app.core.pagination import Page, decode_cursor, page_of
+from app.core.rate_limit import hit
 from app.core.rls import set_rls_context
 from app.modules.identity.models import User, UserRole, UserStatus
 from app.modules.organization.models import (
@@ -39,6 +40,9 @@ from app.modules.school.enrollment import LinkOutcome, NewStudent, create_or_lin
 from app.modules.school.models import CsvImport, ImportStatus
 from app.modules.school.schemas import ImportOut, ImportRowOut, ImportSummary
 from app.modules.schools.models import School
+
+# E-mail existence checks per staff member and hour, CSV rows and manual creations combined.
+EMAIL_LOOKUPS_PER_HOUR = 4000
 
 log = structlog.get_logger()
 
@@ -254,7 +258,17 @@ async def upload(
         raise AppError(413, "file_too_large", "Le fichier dépasse 2 Mo.")
     if not filename.lower().endswith(".csv"):
         raise AppError(415, "unsupported_file", "Seuls les fichiers .csv sont acceptés.")
-    rows = await _validate_rows(session, principal, _parse(_decode(raw)))
+    parsed = _parse(_decode(raw))
+    # Each row tells whether an e-mail has an account: charge the shared per-person budget per
+    # e-mail checked, not per file (DEC-061).
+    await hit(
+        "school_email_lookup",
+        str(principal.user_id),
+        limit=EMAIL_LOOKUPS_PER_HOUR,
+        window_seconds=3600,
+        cost=max(len(parsed), 1),
+    )
+    rows = await _validate_rows(session, principal, parsed)
     valid = sum(1 for r in rows if _row_ok(r))
     item = CsvImport(
         id=uuid7(),

@@ -272,6 +272,12 @@ async def create_student(
 ) -> StudentCreated:
     # Each creation tells whether an e-mail already has an account: bound the pace (DEC-061).
     await hit("school_student_create", str(principal.user_id), limit=300, window_seconds=3600)
+    await hit(
+        "school_email_lookup",
+        str(principal.user_id),
+        limit=imports.EMAIL_LOOKUPS_PER_HOUR,
+        window_seconds=3600,
+    )
     return await students.create_student(session, principal, body)
 
 

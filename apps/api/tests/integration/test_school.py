@@ -992,3 +992,26 @@ async def test_code_usage_history(
     await _admin(other_client, owner_db, other)
     hidden = await other_client.get(f"{API}/invitation-codes/{code['id']}/uses")
     assert hidden.status_code == 404
+
+
+async def test_email_lookups_share_a_per_row_budget(
+    client: AsyncClient, owner_db: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Each CSV row (and each manual creation) checks whether an e-mail has an account: the
+    budget is charged per e-mail, not per file."""
+    monkeypatch.setattr(imports, "EMAIL_LOOKUPS_PER_HOUR", 3)
+    school = await _school(owner_db, "École A")
+    cls = await make_class(owner_db, school)
+    await _admin(client, owner_db, school)
+    content = (
+        b"email,first_name,last_name,class\n"
+        b"a@example.com,A,A,Anglais B1\nb@example.com,B,B,Anglais B1\n"
+    )
+    first = await client.post(f"{API}/imports", files={"file": ("a.csv", content, "text/csv")})
+    assert first.status_code == 201
+    created = await client.post(f"{API}/students", json=_student_body(cls, "c@example.com"))
+    assert created.status_code == 201  # 3rd lookup
+    second = await client.post(f"{API}/imports", files={"file": ("b.csv", content, "text/csv")})
+    assert second.status_code == 429
+    refused = await client.post(f"{API}/students", json=_student_body(cls, "d@example.com"))
+    assert refused.status_code == 429

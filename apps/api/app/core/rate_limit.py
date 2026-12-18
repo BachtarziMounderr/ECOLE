@@ -11,14 +11,17 @@ def hash_identifier(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()[:32]
 
 
-async def hit(bucket: str, identifier: str, *, limit: int, window_seconds: int) -> None:
-    """Count one hit; raise 429 with Retry-After when the window budget is exhausted."""
+async def hit(
+    bucket: str, identifier: str, *, limit: int, window_seconds: int, cost: int = 1
+) -> None:
+    """Count `cost` hits (default one); raise 429 with Retry-After when the window budget is
+    exhausted."""
     key = f"rl:{bucket}:{hash_identifier(identifier)}"
     redis = get_redis()
     # SET NX EX first: the window always carries an expiry, even if the process dies mid-way.
     pipe = redis.pipeline(transaction=True)
     pipe.set(key, 0, ex=window_seconds, nx=True)
-    pipe.incr(key)
+    pipe.incrby(key, cost)
     _, count = await pipe.execute()
     if count > limit:
         ttl = await redis.ttl(key)

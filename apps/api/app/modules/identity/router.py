@@ -11,6 +11,7 @@ from app.core.authz import (
     MFA_COOKIE,
     CurrentPrincipal,
     DbSession,
+    Student,
 )
 from app.core.config import get_settings
 from app.core.errors import AppError
@@ -18,10 +19,11 @@ from app.core.middleware import CSRF_COOKIE
 from app.core.rate_limit import hash_identifier, hit
 from app.core.rls import set_rls_context
 from app.core.security.tokens import TokenError, decode_access_token
-from app.modules.identity import service
+from app.modules.identity import account, service
 from app.modules.identity.models import User, UserRole
 from app.modules.identity.schemas import (
     ChangePasswordIn,
+    DeleteAccountIn,
     EmailIn,
     FirstLoginPasswordIn,
     LoginIn,
@@ -217,6 +219,12 @@ async def change_password(
     )
 
 
+@auth_router.post("/logout-others", status_code=status.HTTP_204_NO_CONTENT)
+async def logout_others(principal: CurrentPrincipal, session: DbSession) -> None:
+    """Signs out every other device; this one stays signed in (REQ-AUTH-011)."""
+    await account.logout_others(session, principal.user_id, principal.session_family)
+
+
 # --- MFA: reachable with a pending-MFA cookie (login step 2) or a full session ------------
 
 
@@ -329,3 +337,13 @@ async def patch_me(body: MePatchIn, principal: CurrentPrincipal, session: DbSess
     for key, value in changes.items():
         setattr(user, key, value)
     return await _me(session, user)
+
+
+@me_router.post("/delete-account", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_account(
+    body: DeleteAccountIn, response: Response, principal: Student, session: DbSession
+) -> None:
+    """A learner deletes their own account (REQ-PRIV-004, DEC-053); password required."""
+    await hit("delete_account", str(principal.user_id), limit=5, window_seconds=900)
+    await account.delete_account(session, principal.user_id, body.password)
+    _clear_cookies(response)

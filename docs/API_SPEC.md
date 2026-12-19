@@ -129,6 +129,7 @@ Notation des corps : `{champ: type}` ; `?` = optionnel ; `[T]` = liste ; `Page[T
 | POST | `/forgot-password` | pub | `{email}` → 202 (toujours) | 429 |
 | POST | `/reset-password` | pub | `{token, new_password}` → 204 (révoque tous les refresh) | 410, 422 |
 | POST | `/change-password` | tous | `{current_password, new_password}` → 204 | 401, 422 |
+| POST | `/logout-others` | tous | → 204 ; révoque toutes les autres sessions, celle-ci reste (REQ-AUTH-011) | |
 | POST | `/mfa/setup` | SA, AD | — → `{otpauth_uri, secret_masked}` | |
 | POST | `/mfa/enable` | SA, AD | `{totp}` → `{recovery_codes: [str]}` (affichés une fois) | 422 invalid_totp |
 | POST | `/mfa/verify` | SA, AD (mfa_pending) | `{totp \| recovery_code}` → cookies complets | 401, 429 |
@@ -140,11 +141,11 @@ Notation des corps : `{champ: type}` ; `?` = optionnel ; `[T]` = liste ; `Page[T
 | Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
 |---|---|---|---|---|
 | GET | `/me` | tous | → `Me` | |
-| PATCH | `/me` | tous | `{first_name?, last_name?, username?, ui_locale?, timezone?}` → `Me` | 409 username |
+| PATCH | `/me` | tous | `{first_name?, last_name?, username?, ui_locale?, timezone?}` → `Me` | 409 username, 422 fuseau inconnu |
 | POST | `/me/join-class` | ÉL | `{code}` + `Idempotency-Key` → `{school, class, group?}` (crée appartenance + inscription) (DEC-005) | 410 invitation_code_invalid, 409 already_enrolled |
 | GET | `/me/memberships` | ÉL | → `[{school, classes:[{id,name,language_code,cefr_level,teachers:[name]}], status}]` | |
 | GET | `/me/data-export` | ÉL | → 202 job, lien envoyé par e-mail (loi 18-07) | |
-| DELETE | `/me` | ÉL | `{password}` → 202 (suppression planifiée, DEC-042) | 401 |
+| POST | `/me/delete-account` | ÉL | `{password}` → 204, cookies effacés ; suppression **immédiate** : identité anonymisée, Parcours 2, notifications et abonnements push effacés, sessions révoquées, résultats P1 conservés sous identifiant anonyme (DEC-053, DEC-078) ; 5 / 15 min | 401 invalid_credentials, 429 |
 
 ### 3.3 `platform` — `/api/v1/platform` (SA ; §35, §41)
 | Méthode | Chemin | Requête → Réponse | Erreurs |

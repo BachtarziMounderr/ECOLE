@@ -24,6 +24,7 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TeachRouteImport } from './routes/teach'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AppIndexRouteImport } from './routes/app/index'
+import { Route as AppAccountRouteImport } from './routes/app/account'
 import { Route as AppHistoryRouteImport } from './routes/app/history'
 import { Route as AppLanguagesRouteImport } from './routes/app/languages'
 import { Route as AppNotificationsRouteImport } from './routes/app/notifications'
@@ -31,6 +32,7 @@ import { Route as AppOnboardingRouteImport } from './routes/app/onboarding'
 import { Route as AppProgressRouteImport } from './routes/app/progress'
 import { Route as ContentDocumentsRouteImport } from './routes/content/documents'
 import { Route as PlatformIndexRouteImport } from './routes/platform/index'
+import { Route as PlatformAccountRouteImport } from './routes/platform/account'
 import { Route as PlatformAiRouteImport } from './routes/platform/ai'
 import { Route as PlatformAuditRouteImport } from './routes/platform/audit'
 import { Route as PlatformLanguagesRouteImport } from './routes/platform/languages'
@@ -38,12 +40,14 @@ import { Route as PlatformNotificationsRouteImport } from './routes/platform/not
 import { Route as PlatformSettingsRouteImport } from './routes/platform/settings'
 import { Route as PlatformSituationsRouteImport } from './routes/platform/situations'
 import { Route as SchoolIndexRouteImport } from './routes/school/index'
+import { Route as SchoolAccountRouteImport } from './routes/school/account'
 import { Route as SchoolImportsRouteImport } from './routes/school/imports'
 import { Route as SchoolInvitationsRouteImport } from './routes/school/invitations'
 import { Route as SchoolNotificationsRouteImport } from './routes/school/notifications'
 import { Route as SchoolSettingsRouteImport } from './routes/school/settings'
 import { Route as SchoolTeachersRouteImport } from './routes/school/teachers'
 import { Route as TeachIndexRouteImport } from './routes/teach/index'
+import { Route as TeachAccountRouteImport } from './routes/teach/account'
 import { Route as TeachImportsRouteImport } from './routes/teach/imports'
 import { Route as TeachInvitationsRouteImport } from './routes/teach/invitations'
 import { Route as TeachNotificationsRouteImport } from './routes/teach/notifications'
@@ -152,6 +156,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAccountRoute = AppAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppHistoryRoute = AppHistoryRouteImport.update({
   id: '/history',
   path: '/history',
@@ -185,6 +194,11 @@ const ContentDocumentsRoute = ContentDocumentsRouteImport.update({
 const PlatformIndexRoute = PlatformIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => PlatformRoute,
+} as any)
+const PlatformAccountRoute = PlatformAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => PlatformRoute,
 } as any)
 const PlatformAiRoute = PlatformAiRouteImport.update({
@@ -222,6 +236,11 @@ const SchoolIndexRoute = SchoolIndexRouteImport.update({
   path: '/',
   getParentRoute: () => SchoolRoute,
 } as any)
+const SchoolAccountRoute = SchoolAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => SchoolRoute,
+} as any)
 const SchoolImportsRoute = SchoolImportsRouteImport.update({
   id: '/imports',
   path: '/imports',
@@ -250,6 +269,11 @@ const SchoolTeachersRoute = SchoolTeachersRouteImport.update({
 const TeachIndexRoute = TeachIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => TeachRoute,
+} as any)
+const TeachAccountRoute = TeachAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => TeachRoute,
 } as any)
 const TeachImportsRoute = TeachImportsRouteImport.update({
@@ -433,23 +457,27 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/teach': typeof TeachRouteWithChildren
   '/verify-email': typeof VerifyEmailRoute
+  '/app/account': typeof AppAccountRoute
   '/app/history': typeof AppHistoryRoute
   '/app/languages': typeof AppLanguagesRoute
   '/app/notifications': typeof AppNotificationsRoute
   '/app/onboarding': typeof AppOnboardingRoute
   '/app/progress': typeof AppProgressRoute
   '/content/documents': typeof ContentDocumentsRoute
+  '/platform/account': typeof PlatformAccountRoute
   '/platform/ai': typeof PlatformAiRoute
   '/platform/audit': typeof PlatformAuditRoute
   '/platform/languages': typeof PlatformLanguagesRoute
   '/platform/notifications': typeof PlatformNotificationsRoute
   '/platform/settings': typeof PlatformSettingsRoute
   '/platform/situations': typeof PlatformSituationsRoute
+  '/school/account': typeof SchoolAccountRoute
   '/school/imports': typeof SchoolImportsRoute
   '/school/invitations': typeof SchoolInvitationsRoute
   '/school/notifications': typeof SchoolNotificationsRoute
   '/school/settings': typeof SchoolSettingsRoute
   '/school/teachers': typeof SchoolTeachersRoute
+  '/teach/account': typeof TeachAccountRoute
   '/teach/imports': typeof TeachImportsRoute
   '/teach/invitations': typeof TeachInvitationsRoute
   '/teach/notifications': typeof TeachNotificationsRoute
@@ -498,23 +526,27 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/app/account': typeof AppAccountRoute
   '/app/history': typeof AppHistoryRoute
   '/app/languages': typeof AppLanguagesRoute
   '/app/notifications': typeof AppNotificationsRoute
   '/app/onboarding': typeof AppOnboardingRoute
   '/app/progress': typeof AppProgressRoute
   '/content/documents': typeof ContentDocumentsRoute
+  '/platform/account': typeof PlatformAccountRoute
   '/platform/ai': typeof PlatformAiRoute
   '/platform/audit': typeof PlatformAuditRoute
   '/platform/languages': typeof PlatformLanguagesRoute
   '/platform/notifications': typeof PlatformNotificationsRoute
   '/platform/settings': typeof PlatformSettingsRoute
   '/platform/situations': typeof PlatformSituationsRoute
+  '/school/account': typeof SchoolAccountRoute
   '/school/imports': typeof SchoolImportsRoute
   '/school/invitations': typeof SchoolInvitationsRoute
   '/school/notifications': typeof SchoolNotificationsRoute
   '/school/settings': typeof SchoolSettingsRoute
   '/school/teachers': typeof SchoolTeachersRoute
+  '/teach/account': typeof TeachAccountRoute
   '/teach/imports': typeof TeachImportsRoute
   '/teach/invitations': typeof TeachInvitationsRoute
   '/teach/notifications': typeof TeachNotificationsRoute
@@ -568,23 +600,27 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/teach': typeof TeachRouteWithChildren
   '/verify-email': typeof VerifyEmailRoute
+  '/app/account': typeof AppAccountRoute
   '/app/history': typeof AppHistoryRoute
   '/app/languages': typeof AppLanguagesRoute
   '/app/notifications': typeof AppNotificationsRoute
   '/app/onboarding': typeof AppOnboardingRoute
   '/app/progress': typeof AppProgressRoute
   '/content/documents': typeof ContentDocumentsRoute
+  '/platform/account': typeof PlatformAccountRoute
   '/platform/ai': typeof PlatformAiRoute
   '/platform/audit': typeof PlatformAuditRoute
   '/platform/languages': typeof PlatformLanguagesRoute
   '/platform/notifications': typeof PlatformNotificationsRoute
   '/platform/settings': typeof PlatformSettingsRoute
   '/platform/situations': typeof PlatformSituationsRoute
+  '/school/account': typeof SchoolAccountRoute
   '/school/imports': typeof SchoolImportsRoute
   '/school/invitations': typeof SchoolInvitationsRoute
   '/school/notifications': typeof SchoolNotificationsRoute
   '/school/settings': typeof SchoolSettingsRoute
   '/school/teachers': typeof SchoolTeachersRoute
+  '/teach/account': typeof TeachAccountRoute
   '/teach/imports': typeof TeachImportsRoute
   '/teach/invitations': typeof TeachInvitationsRoute
   '/teach/notifications': typeof TeachNotificationsRoute
@@ -639,23 +675,27 @@ export interface FileRouteTypes {
     | '/signup'
     | '/teach'
     | '/verify-email'
+    | '/app/account'
     | '/app/history'
     | '/app/languages'
     | '/app/notifications'
     | '/app/onboarding'
     | '/app/progress'
     | '/content/documents'
+    | '/platform/account'
     | '/platform/ai'
     | '/platform/audit'
     | '/platform/languages'
     | '/platform/notifications'
     | '/platform/settings'
     | '/platform/situations'
+    | '/school/account'
     | '/school/imports'
     | '/school/invitations'
     | '/school/notifications'
     | '/school/settings'
     | '/school/teachers'
+    | '/teach/account'
     | '/teach/imports'
     | '/teach/invitations'
     | '/teach/notifications'
@@ -704,23 +744,27 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/verify-email'
+    | '/app/account'
     | '/app/history'
     | '/app/languages'
     | '/app/notifications'
     | '/app/onboarding'
     | '/app/progress'
     | '/content/documents'
+    | '/platform/account'
     | '/platform/ai'
     | '/platform/audit'
     | '/platform/languages'
     | '/platform/notifications'
     | '/platform/settings'
     | '/platform/situations'
+    | '/school/account'
     | '/school/imports'
     | '/school/invitations'
     | '/school/notifications'
     | '/school/settings'
     | '/school/teachers'
+    | '/teach/account'
     | '/teach/imports'
     | '/teach/invitations'
     | '/teach/notifications'
@@ -773,23 +817,27 @@ export interface FileRouteTypes {
     | '/signup'
     | '/teach'
     | '/verify-email'
+    | '/app/account'
     | '/app/history'
     | '/app/languages'
     | '/app/notifications'
     | '/app/onboarding'
     | '/app/progress'
     | '/content/documents'
+    | '/platform/account'
     | '/platform/ai'
     | '/platform/audit'
     | '/platform/languages'
     | '/platform/notifications'
     | '/platform/settings'
     | '/platform/situations'
+    | '/school/account'
     | '/school/imports'
     | '/school/invitations'
     | '/school/notifications'
     | '/school/settings'
     | '/school/teachers'
+    | '/teach/account'
     | '/teach/imports'
     | '/teach/invitations'
     | '/teach/notifications'
@@ -952,6 +1000,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/account': {
+      id: '/app/account'
+      path: '/account'
+      fullPath: '/app/account'
+      preLoaderRoute: typeof AppAccountRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/history': {
       id: '/app/history'
       path: '/history'
@@ -999,6 +1054,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/platform/'
       preLoaderRoute: typeof PlatformIndexRouteImport
+      parentRoute: typeof PlatformRoute
+    }
+    '/platform/account': {
+      id: '/platform/account'
+      path: '/account'
+      fullPath: '/platform/account'
+      preLoaderRoute: typeof PlatformAccountRouteImport
       parentRoute: typeof PlatformRoute
     }
     '/platform/ai': {
@@ -1050,6 +1112,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SchoolIndexRouteImport
       parentRoute: typeof SchoolRoute
     }
+    '/school/account': {
+      id: '/school/account'
+      path: '/account'
+      fullPath: '/school/account'
+      preLoaderRoute: typeof SchoolAccountRouteImport
+      parentRoute: typeof SchoolRoute
+    }
     '/school/imports': {
       id: '/school/imports'
       path: '/imports'
@@ -1090,6 +1159,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/teach/'
       preLoaderRoute: typeof TeachIndexRouteImport
+      parentRoute: typeof TeachRoute
+    }
+    '/teach/account': {
+      id: '/teach/account'
+      path: '/account'
+      fullPath: '/teach/account'
+      preLoaderRoute: typeof TeachAccountRouteImport
       parentRoute: typeof TeachRoute
     }
     '/teach/imports': {
@@ -1320,6 +1396,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppAccountRoute: typeof AppAccountRoute
   AppHistoryRoute: typeof AppHistoryRoute
   AppLanguagesRoute: typeof AppLanguagesRoute
   AppNotificationsRoute: typeof AppNotificationsRoute
@@ -1342,6 +1419,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAccountRoute: AppAccountRoute,
   AppHistoryRoute: AppHistoryRoute,
   AppLanguagesRoute: AppLanguagesRoute,
   AppNotificationsRoute: AppNotificationsRoute,
@@ -1383,6 +1461,7 @@ const ContentRouteWithChildren =
   ContentRoute._addFileChildren(ContentRouteChildren)
 
 interface PlatformRouteChildren {
+  PlatformAccountRoute: typeof PlatformAccountRoute
   PlatformAiRoute: typeof PlatformAiRoute
   PlatformAuditRoute: typeof PlatformAuditRoute
   PlatformLanguagesRoute: typeof PlatformLanguagesRoute
@@ -1395,6 +1474,7 @@ interface PlatformRouteChildren {
 }
 
 const PlatformRouteChildren: PlatformRouteChildren = {
+  PlatformAccountRoute: PlatformAccountRoute,
   PlatformAiRoute: PlatformAiRoute,
   PlatformAuditRoute: PlatformAuditRoute,
   PlatformLanguagesRoute: PlatformLanguagesRoute,
@@ -1411,6 +1491,7 @@ const PlatformRouteWithChildren = PlatformRoute._addFileChildren(
 )
 
 interface SchoolRouteChildren {
+  SchoolAccountRoute: typeof SchoolAccountRoute
   SchoolImportsRoute: typeof SchoolImportsRoute
   SchoolInvitationsRoute: typeof SchoolInvitationsRoute
   SchoolNotificationsRoute: typeof SchoolNotificationsRoute
@@ -1427,6 +1508,7 @@ interface SchoolRouteChildren {
 }
 
 const SchoolRouteChildren: SchoolRouteChildren = {
+  SchoolAccountRoute: SchoolAccountRoute,
   SchoolImportsRoute: SchoolImportsRoute,
   SchoolInvitationsRoute: SchoolInvitationsRoute,
   SchoolNotificationsRoute: SchoolNotificationsRoute,
@@ -1446,6 +1528,7 @@ const SchoolRouteWithChildren =
   SchoolRoute._addFileChildren(SchoolRouteChildren)
 
 interface TeachRouteChildren {
+  TeachAccountRoute: typeof TeachAccountRoute
   TeachImportsRoute: typeof TeachImportsRoute
   TeachInvitationsRoute: typeof TeachInvitationsRoute
   TeachNotificationsRoute: typeof TeachNotificationsRoute
@@ -1457,6 +1540,7 @@ interface TeachRouteChildren {
 }
 
 const TeachRouteChildren: TeachRouteChildren = {
+  TeachAccountRoute: TeachAccountRoute,
   TeachImportsRoute: TeachImportsRoute,
   TeachInvitationsRoute: TeachInvitationsRoute,
   TeachNotificationsRoute: TeachNotificationsRoute,

@@ -2,6 +2,7 @@
 
 import uuid
 from datetime import date
+from zoneinfo import available_timezones
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
@@ -96,6 +97,10 @@ class ResetPasswordIn(StrictModel):
     new_password: str = Field(min_length=1, max_length=128)
 
 
+class DeleteAccountIn(StrictModel):
+    password: str = Field(min_length=1, max_length=128)
+
+
 class ChangePasswordIn(StrictModel):
     current_password: str = Field(min_length=1, max_length=128)
     new_password: str = Field(min_length=1, max_length=128)
@@ -130,3 +135,10 @@ class MePatchIn(StrictModel):
     username: str | None = Field(default=None, pattern=USERNAME_PATTERN)
     ui_locale: str | None = Field(default=None, pattern=r"^(fr|en|de|ar)$")
     timezone: str | None = Field(default=None, max_length=64)
+
+    @field_validator("timezone")
+    @classmethod
+    def _known_zone(cls, value: str | None) -> str | None:
+        if value is not None and value not in available_timezones():
+            raise ValueError("unknown time zone")
+        return value

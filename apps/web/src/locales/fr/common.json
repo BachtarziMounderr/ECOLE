@@ -48,7 +48,8 @@
       "signup": "Créer un compte apprenant",
       "verified": "Adresse confirmée. Vous pouvez vous connecter.",
       "resetDone": "Mot de passe modifié. Connectez-vous avec le nouveau.",
-      "loggedOut": "Vous êtes déconnecté."
+      "loggedOut": "Vous êtes déconnecté.",
+      "accountDeleted": "Votre compte a été supprimé. Vos données personnelles ont été effacées."
     },
     "signup": {
       "title": "Créer un compte apprenant",
@@ -2051,5 +2052,53 @@
     "iosOld": "Les notifications nécessitent iOS 16.4 ou plus récent. Vos notifications restent visibles ici.",
     "pushUnsupported": "Ce navigateur ne permet pas les notifications, ou elles ne sont pas configurées sur ce serveur. Vos notifications restent visibles ici.",
     "platforms": "Android, Windows, macOS et Linux : navigateurs récents. iPhone et iPad : application installée sur l’écran d’accueil (iOS 16.4 ou plus)."
+  },
+  "account": {
+    "title": "Mon compte",
+    "description": "Votre profil, votre mot de passe et vos appareils.",
+    "offline": "Vous êtes hors ligne. Ces réglages pourront être modifiés quand la connexion sera revenue.",
+    "profile": {
+      "title": "Profil",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "email": "Adresse e-mail",
+      "emailHint": "Pour changer d'adresse, contactez votre école ou le support.",
+      "timezone": "Fuseau horaire",
+      "timezoneHint": "Sert aux rappels et à l'affichage des dates.",
+      "locale": "Langue de l'interface",
+      "localeHint": "Seul le français est disponible pour le moment.",
+      "french": "Français"
+    },
+    "password": {
+      "title": "Mot de passe",
+      "description": "Votre mot de passe actuel est demandé pour le changer.",
+      "current": "Mot de passe actuel",
+      "new": "Nouveau mot de passe",
+      "confirm": "Confirmer le nouveau mot de passe",
+      "submit": "Changer le mot de passe",
+      "changed": "Mot de passe changé."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "description": "Rappels et notifications sur cet appareil.",
+      "open": "Gérer les notifications"
+    },
+    "devices": {
+      "title": "Autres appareils",
+      "description": "Déconnecte tous vos autres appareils. Celui-ci reste connecté.",
+      "action": "Déconnecter mes autres appareils",
+      "confirmTitle": "Déconnecter vos autres appareils ?",
+      "confirmBody": "Les autres appareils devront se reconnecter avec votre mot de passe.",
+      "done": "Vos autres appareils sont déconnectés."
+    },
+    "delete": {
+      "title": "Supprimer mon compte",
+      "description": "Votre identité, vos conversations et vos notifications sont effacées. Vos résultats de cours restent dans les statistiques de l'école, sans votre nom.",
+      "action": "Supprimer mon compte",
+      "confirmTitle": "Supprimer définitivement votre compte ?",
+      "confirmBody": "Cette action est irréversible. Saisissez votre mot de passe pour confirmer.",
+      "password": "Mot de passe",
+      "confirm": "Supprimer définitivement"
+    }
   }
 }

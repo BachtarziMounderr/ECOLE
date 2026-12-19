@@ -346,3 +346,22 @@ Une revue indépendante du commit 699db65 n'a trouvé aucun problème grave, mai
 - **Envoi des push.**
   - Les envois sont concurrents : 20 au plus en parallèle, délai de 5 s par envoi, lots de 100.
   - Ainsi, un service push lent ne bloque plus les verrous jusqu'au délai d'expiration de la tâche, ce qui provoquait un renvoi.
+
+### DEC-078 — Paramètres du compte et suppression du compte (REQ-AUTH-011, REQ-PRIV-004) — Décision CTO — 2026-12-19
+- **Page « Mon compte »** dans les quatre espaces (`/app/account`, `/teach/account`, `/school/account`, `/platform/account`). On l'ouvre en cliquant sur son nom dans l'en-tête. Elle contient :
+  - le profil : prénom, nom, fuseau horaire (fuseau inconnu refusé en 422) ;
+  - l'e-mail, en lecture seule (changement via l'école ou le support) ;
+  - la langue de l'interface, affichée mais désactivée avec la mention « Seul le français est disponible » (DEC-050) ;
+  - le changement de mot de passe, avec l'ancien exigé ;
+  - un lien vers le centre de notifications (préférences) ;
+  - « Déconnecter mes autres appareils » (`POST /auth/logout-others`), qui laisse la session courante ouverte.
+  Hors ligne, la page indique que ces réglages attendent la connexion.
+- **Suppression du compte, élève seulement**, après confirmation du mot de passe (`POST /me/delete-account`, 5 essais par 15 min).
+  - La suppression est **immédiate**, ce qui respecte le délai « sous 30 jours ».
+  - Identité anonymisée : e-mail `deleted+<id>@invalid`, identifiant, noms, date de naissance, données du représentant, mot de passe et MFA.
+  - Le Parcours 2 de l'élève est effacé : conversations, retours, statistiques d'erreurs de communication. Ses notifications, abonnements push et préférences le sont aussi.
+  - Toutes les sessions sont révoquées et l'action est journalisée (`account.deleted`).
+  - Les résultats du Parcours 1 restent rattachés à l'identifiant anonyme, pour l'historique des écoles (DEC-008, DEC-053).
+  - Côté navigateur, on se désabonne des push et on efface les données hors ligne. Puis retour à la connexion avec le message « Votre compte a été supprimé ».
+- **Comptes du personnel.** Ils sont gérés par leur école ou la plateforme, donc pas de suppression en libre-service : la route est réservée au rôle élève (403 sinon).
+- **Hors périmètre.** L'export des données (`/me/data-export`, API_SPEC) n'est pas dans la matrice MVP et n'est pas livré ; il reste à faire à la demande du PO.

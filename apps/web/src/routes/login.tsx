@@ -12,7 +12,7 @@ import { homeFor, meQuery } from '@/features/auth/session'
 import { api, unwrap } from '@/lib/api'
 import { errorMessage } from '@/lib/errors'
 
-const NOTICES = ['verified', 'resetDone', 'loggedOut'] as const
+const NOTICES = ['verified', 'resetDone', 'loggedOut', 'accountDeleted'] as const
 
 export const Route = createFileRoute('/login')({
   validateSearch: z.object({ notice: z.enum(NOTICES).optional().catch(undefined) }),

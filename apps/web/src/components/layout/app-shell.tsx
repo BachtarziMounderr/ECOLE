@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { ACCOUNT_PATH } from "@/features/account/page";
 import type { LucideIcon } from "lucide-react";
 import { LogOut } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -167,9 +168,21 @@ export function AppShell({
             <LogoMark />
           </Link>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">
-              {me.first_name} {me.last_name}
-            </p>
+            {/* The name opens the account settings (REQ-AUTH-011); offline they need a connection. */}
+            {online ? (
+              <Link
+                to={ACCOUNT_PATH[me.role as Role]}
+                title={t("nav.account")}
+                className="hover:text-primary focus-visible:outline-primary block w-fit max-w-full truncate rounded-sm text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                {me.first_name} {me.last_name}
+                <span className="sr-only"> · {t("nav.account")}</span>
+              </Link>
+            ) : (
+              <p className="truncate text-sm font-semibold">
+                {me.first_name} {me.last_name}
+              </p>
+            )}
             <p className="text-muted truncate text-xs">
               {t(`roles.${me.role}`)}
               {context ? ` · ${context}` : ""}

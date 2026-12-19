@@ -163,7 +163,8 @@
       "settings": "Paramètres pédagogiques",
       "ai": "IA et coûts",
       "audit": "Journal d'audit",
-      "languages": "Langues et niveaux"
+      "languages": "Langues et niveaux",
+      "situations": "Situations"
     },
     "content": {
       "documents": "Documents PDF"
@@ -338,8 +339,8 @@
       "code": "Code",
       "nameFr": "Nom en français",
       "native": "Nom d'origine",
-      "voice": "Voix de synthèse par défaut",
-      "voiceHint": "Identifiant de voix du fournisseur TTS (configuré en phase IA).",
+      "voice": "Voix de synthèse",
+      "voiceHint": "Nom d'une voix du navigateur ou code de langue (ex. : en-GB, de-DE). Vide = voix par défaut de l'appareil.",
       "active": "Active",
       "activate": "Activer",
       "deactivate": "Désactiver",
@@ -350,7 +351,10 @@
       "label": "Libellé",
       "descriptionField": "Description",
       "levelSaved": "Niveau {{code}} mis à jour.",
-      "languageSaved": "Langue mise à jour."
+      "languageSaved": "Langue mise à jour.",
+      "editVoice": "Modifier la voix",
+      "voiceDefault": "Voix de l'appareil",
+      "voiceTitle": "Voix de synthèse — {{language}}"
     },
     "audit": {
       "title": "Journal d'audit",
@@ -364,6 +368,77 @@
       "details": "Détails",
       "system": "Système",
       "empty": "Aucune entrée pour ces filtres."
+    },
+    "ai": {
+      "title": "IA et coûts",
+      "description": "Interrupteur général, budgets mensuels et consommation estimée. Aucun message ni contenu d'élève n'est affiché ici.",
+      "controls": "Contrôle",
+      "status": "État de l'IA",
+      "on": "Activée",
+      "off": "Désactivée",
+      "monthSpend": "Dépense estimée ce mois",
+      "budget": "Budget mensuel de la plateforme",
+      "noLimit": "Sans limite",
+      "budgetHint": "0 = sans limite. À 80 % une alerte s'affiche ; à 100 % les fonctions IA sont suspendues jusqu'au mois suivant.",
+      "turnOff": "Désactiver l'IA",
+      "turnOn": "Réactiver l'IA",
+      "editBudget": "Modifier le budget",
+      "budgetUsd": "Budget mensuel (USD)",
+      "saved": "Paramètres IA enregistrés.",
+      "alert": "Attention : 80 % du budget IA mensuel est déjà consommé.",
+      "usage": "Consommation",
+      "usageHelp": "Coûts estimés à partir des prix publics des modèles (paliers gratuits inclus dans l'estimation).",
+      "period": "Période",
+      "days_one": "{{count}} dernier jour",
+      "days_other": "{{count}} derniers jours",
+      "calls": "Appels",
+      "errors": "Échecs",
+      "cost": "Coût estimé",
+      "tokens": "Jetons",
+      "latency": "Latence moyenne",
+      "feature": "Fonction",
+      "none": "Aucun appel sur la période.",
+      "byFeature": "Consommation par fonction",
+      "byDay": "Consommation par jour",
+      "bySchool": "Consommation par école",
+      "day": "Jour",
+      "school": "École",
+      "schoolBudget": "Budget du mois",
+      "spentOf": "{{spent}} sur {{budget}}",
+      "platformScope": "Plateforme (apprenants, conversations)",
+      "schoolBudgetTitle": "Budget IA — {{school}}",
+      "schoolBudgetHint": "Couvre l'IA utilisée dans le cadre de l'école (brouillons des enseignants, corrections, entraînements). 0 = sans limite propre.",
+      "featureName": {
+        "conversation": "Conversations (Parcours 2)",
+        "correction": "Corrections de textes",
+        "generation": "Génération d'exercices",
+        "placement": "Test de niveau",
+        "tts": "Synthèse vocale"
+      }
+    },
+    "situations": {
+      "title": "Situations de communication",
+      "description": "La bibliothèque des situations proposées dans « Parler ». Le scénario, rédigé en anglais pour l'IA, est joué dans la langue étudiée.",
+      "add": "Nouvelle situation",
+      "edit": "Modifier la situation",
+      "editHint": "Les mots-clés relient la situation aux notions vues en cours (pont leçons → conversations).",
+      "name": "Titre",
+      "levels": "Niveaux",
+      "used": "Conversations",
+      "inactive": "Désactivée",
+      "activate": "Activer",
+      "deactivate": "Désactiver",
+      "saved": "Situation enregistrée.",
+      "slug": "Identifiant",
+      "slugHint": "Minuscules, chiffres et tirets ; il ne pourra plus être modifié.",
+      "category": "Catégorie",
+      "objective": "Objectif pour l'élève",
+      "scenario": "Scénario (pour l'IA, en anglais)",
+      "scenarioHint": "Le rôle de l'IA, le contexte et l'objectif à atteindre.",
+      "minLevel": "Niveau minimum",
+      "maxLevel": "Niveau maximum",
+      "keywords": "Mots-clés",
+      "keywordsHint": "Séparés par des virgules, en anglais ou en allemand (ex. : going to, plans, morgen)."
     }
   },
   "join": {
@@ -1429,5 +1504,119 @@
       "curveAria": "Mémoire estimée de cette notion : {{value}} % à la fin de la période."
     },
     "allDoneShort": "Rien à réviser aujourd'hui"
+  },
+  "speak": {
+    "title": "Parler",
+    "description": "Converse avec l’IA dans des situations de la vie réelle. Elle s’adapte à ton niveau, corrige tes phrases et t’aide à réutiliser ce que tu apprends en cours.",
+    "back": "Retour aux situations",
+    "disabled": {
+      "title": "Le parcours Communication est désactivé",
+      "body": "Tu l’as désactivé pour cette langue.",
+      "link": "Gérer mes langues"
+    },
+    "noLevel": {
+      "title": "Ton niveau n’est pas encore connu",
+      "body": "Passe le test de positionnement pour que les conversations soient adaptées à ton niveau.",
+      "link": "Passer le test"
+    },
+    "unavailable": {
+      "title": "Conversations momentanément indisponibles",
+      "disabled": "L’IA est désactivée par la plateforme. Les cours et les révisions restent accessibles.",
+      "budget": "Le budget IA du mois est atteint. Les conversations reviennent le mois prochain ; les cours et les révisions restent accessibles."
+    },
+    "quota": {
+      "title": "Tu as utilisé tous tes messages IA pour aujourd’hui",
+      "resets": "Ils reviennent {{time}}. Les cours et les révisions restent accessibles.",
+      "tomorrow": "Ils reviennent demain. Les cours et les révisions restent accessibles.",
+      "left_one": "Il te reste {{count}} message IA aujourd’hui (sur {{limit}}).",
+      "left_other": "Il te reste {{count}} messages IA aujourd’hui (sur {{limit}})."
+    },
+    "resume": "Reprendre ma conversation en cours",
+    "recommended": "Activité recommandée",
+    "reason": {
+      "bridge": "Elle te fera réutiliser ce que tu as vu récemment en cours.",
+      "recurring_errors": "Elle t’aidera à travailler les erreurs qui reviennent souvent.",
+      "level": "Une situation adaptée à ton niveau, que tu n’as pas pratiquée récemment."
+    },
+    "targets": "Notions à réutiliser",
+    "start": "Commencer",
+    "startNamed": "Commencer la situation « {{title}} »",
+    "situations": "Toutes les situations",
+    "situationsHelp": "Situations disponibles pour le niveau {{level}}.",
+    "noSituation": "Aucune situation n’est disponible pour ton niveau pour le moment.",
+    "category": {
+      "daily_life": "Vie quotidienne",
+      "travel": "Voyage",
+      "work": "Travail",
+      "general_communication": "Communication générale"
+    },
+    "history": {
+      "title": "Mes conversations",
+      "description": "Tes conversations sont privées : ni tes enseignants ni ton école n’y ont accès.",
+      "situation": "Situation",
+      "date": "Date",
+      "messages": "Messages",
+      "score": "Score",
+      "open": "Ouvrir",
+      "inProgress": "En cours",
+      "continue": "Continuer",
+      "see": "Voir",
+      "empty": "Tu n’as pas encore eu de conversation. Choisis une situation pour commencer."
+    },
+    "freeConversation": "Conversation libre",
+    "turns": "{{count}} / {{max}} messages",
+    "goalReached": "Objectif atteint",
+    "end": "Terminer la conversation",
+    "endConfirm": {
+      "title": "Terminer la conversation ?",
+      "body": "Tu verras ton bilan et les notions à réviser. Tu ne pourras plus envoyer de message dans cette conversation."
+    },
+    "delete": "Supprimer",
+    "deleteConfirm": {
+      "title": "Supprimer la conversation ?",
+      "body": "Les messages et les corrections seront effacés définitivement. Les notions ajoutées à tes révisions sont conservées."
+    },
+    "deleted": "Conversation supprimée.",
+    "targetsTitle": "Notions vues en cours à réutiliser",
+    "targetsHelp": "Essaie de les placer naturellement dans la conversation.",
+    "usage": {
+      "correct": "utilisée correctement",
+      "used_with_error": "utilisée avec une erreur",
+      "not_used": "pas encore utilisée"
+    },
+    "result": {
+      "title": "Bilan de la conversation",
+      "noScore": "Pas de score",
+      "toReview_one": "{{count}} notion ajoutée à tes révisions :",
+      "toReview_other": "{{count}} notions ajoutées à tes révisions :",
+      "review": "Réviser maintenant"
+    },
+    "thread": "Conversation",
+    "you": "Toi",
+    "partner": "Ton interlocuteur",
+    "listen": "Écouter",
+    "feedback": {
+      "title": "Corrections",
+      "correct": "Bravo, ta phrase est correcte !",
+      "grammar": "Grammaire",
+      "lexical": "Vocabulaire",
+      "syntax": "Construction de la phrase",
+      "less_natural": "Plus naturel",
+      "natural": "Plus naturel :"
+    },
+    "expressions": "Expressions à retenir",
+    "memorize": "Mémoriser",
+    "memorizeNamed": "Mémoriser « {{text}} »",
+    "memorized": "Ajoutée à tes révisions.",
+    "alreadyMemorized": "Déjà dans tes révisions.",
+    "inMemory": "Dans tes révisions",
+    "purged": "Les messages de cette conversation ont été supprimés après la durée de conservation ; son bilan reste disponible.",
+    "turnLimit": "Cette conversation a atteint sa longueur maximale. Termine-la pour voir ton bilan, puis commence-en une nouvelle.",
+    "sendFailed": "Ton message n’a pas été envoyé",
+    "yourMessage": "Ton message",
+    "placeholder": "Écris ta réponse dans la langue étudiée…",
+    "hint": "Entrée pour envoyer, Maj + Entrée pour aller à la ligne",
+    "send": "Envoyer",
+    "retry": "Réessayer"
   }
 }

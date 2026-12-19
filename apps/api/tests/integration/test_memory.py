@@ -372,3 +372,28 @@ async def test_new_notions_respect_the_daily_limit_and_the_curve(
     assert curve["forecast"][-1]["if_you_stop"] < curve["forecast"][0]["if_you_stop"]
     assert len(curve["upcoming"]) == 14 and sum(d["count"] for d in curve["upcoming"]) == 1
     assert curve["reviews"][-1]["count"] == 1 and len(curve["reviews"]) == 30
+
+
+async def test_parcours_1_errors_count_as_recurring_errors(
+    client: AsyncClient, owner_db: AsyncSession
+) -> None:
+    """AI_ARCHITECTURE §10: errors of both paths feed `learner_error_stats`; three in 30 days
+    make a recurring error, used by Parcours 2 (recommendation and AI profile)."""
+    from app.modules.communication.service import recurring_errors
+    from app.modules.memory.models import LearnerErrorStat
+
+    s = await _setup(client, owner_db)
+    await _speaks(owner_db, s["learner"])
+    fill = f"{LEARN}/exercises/{s['ids']['fill']}/answer"
+    for _ in range(3):
+        assert (await client.post(fill, json={"answer": {"answers": ["walk"]}})).status_code == 200
+    assert (await client.post(fill, json={"answer": _good_fill()})).status_code == 200
+    stat = await owner_db.scalar(select(LearnerErrorStat))
+    assert stat is not None
+    assert (stat.path, stat.occurrences, len(stat.recent)) == ("school", 3, 3)
+    found = await recurring_errors(owner_db, s["learner"].id, "en", datetime.now(UTC))
+    assert [n.front for n in found] == ["go / went"]
+
+
+def _good_fill() -> dict[str, Any]:
+    return {"answers": ["walked"]}

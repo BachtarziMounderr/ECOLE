@@ -15,7 +15,7 @@ function AppLayout() {
   const nav: NavItem[] = [
     { label: t('nav.student.today'), icon: Sun, to: '/app' },
     { label: t('nav.student.learn'), icon: BookOpen, to: '/app/learn' },
-    { label: t('nav.student.speak'), icon: MessagesSquare },
+    { label: t('nav.student.speak'), icon: MessagesSquare, to: '/app/speak' },
     { label: t('nav.student.review'), icon: Layers, to: '/app/review' },
     { label: t('nav.student.progress'), icon: TrendingUp },
     { label: t('nav.student.languages'), icon: Languages, to: '/app/languages' },

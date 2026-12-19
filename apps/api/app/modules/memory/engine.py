@@ -37,6 +37,7 @@ from app.modules.content.models import ContentScope, Notion, NotionKind
 from app.modules.content.notions import normalized_key
 from app.modules.memory.models import (
     STATE_VERSION_SEQ,
+    LearnerErrorStat,
     LearnerNotion,
     LearningPath,
     NotionSource,
@@ -50,6 +51,7 @@ from app.modules.platform.settings_store import load_pedagogy_settings
 PAST_BOUND = timedelta(days=30)
 FUTURE_BOUND = timedelta(minutes=5)
 MAX_CORRECTION_NOTIONS = 3  # personal notions created from one corrected answer
+ERROR_RATIO = 0.5  # a Parcours 1 answer below this counts as an error on its notions
 
 
 async def srs_config(session: AsyncSession) -> SrsConfig:
@@ -220,6 +222,43 @@ async def personal_notion(
     session.add(notion)
     await session.flush()
     return notion
+
+
+async def record_error(
+    session: AsyncSession,
+    *,
+    user_id: uuid.UUID,
+    notion: Notion,
+    path: LearningPath,
+    sample_at: datetime,
+) -> None:
+    """One more occurrence of an error on a notion (AI_ARCHITECTURE §10)."""
+    stat = await session.scalar(
+        select(LearnerErrorStat)
+        .where(
+            LearnerErrorStat.user_id == user_id,
+            LearnerErrorStat.notion_id == notion.id,
+            LearnerErrorStat.path == path.value,
+        )
+        .with_for_update()
+    )
+    since = sample_at.timestamp() - 30 * 86400
+    if stat is None:
+        stat = LearnerErrorStat(
+            id=uuid7(),
+            user_id=user_id,
+            notion_id=notion.id,
+            language_code=notion.language_code,
+            path=path.value,
+            occurrences=0,
+            recent=[],
+            last_occurred_at=sample_at,
+        )
+        session.add(stat)
+    recent = [t for t in stat.recent if datetime.fromisoformat(t).timestamp() >= since]
+    stat.recent = [*recent[-19:], sample_at.isoformat()]
+    stat.occurrences += 1
+    stat.last_occurred_at = sample_at
 
 
 # --- review events ----------------------------------------------------------------------------
@@ -403,6 +442,10 @@ async def record_answer(
         if training and review.source is ReviewSource.LESSON:
             review = replace(review, source=ReviewSource.TRAINING)
         await record(session, row, review, config=config)
+        if ratio < ERROR_RATIO:
+            await record_error(
+                session, user_id=user_id, notion=notion, path=encounter.path, sample_at=reviewed_at
+            )
 
 
 async def record_corrections(
@@ -449,6 +492,10 @@ async def record_corrections(
             ),
             config=config,
         )
+        if not less_natural:
+            await record_error(
+                session, user_id=user_id, notion=notion, path=encounter.path, sample_at=reviewed_at
+            )
 
 
 async def meet_all(

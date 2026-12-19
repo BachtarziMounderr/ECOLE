@@ -213,19 +213,19 @@ erDiagram
 ## 6. Parcours 2
 
 ### `situations` (§15)
-`id, category enum(daily_life, travel, work, general_communication), slug, title_fr, objective_fr, min_level, max_level, scenario_prompt text (gabarit multilingue), starter_questions jsonb, scope content_scope, school_id NULL, is_active`.
+`id, category enum situation_category(daily_life, travel, work, general_communication), slug UNIQUE, title_fr, objective_fr, scenario text (rôle et objectif pour l'IA, en anglais), min_level, max_level (FK cefr_levels), keywords jsonb (pont P1 → P2), scope content_scope, school_id NULL (CHECK portée ↔ école), is_active, created_at`. RLS : lecture par tout utilisateur authentifié (globales, ou de son école) ; écriture plateforme seulement. Bibliothèque de 20 situations : `app/seeds/situations.py` (insertion idempotente par slug).
 
 ### `conversations`
-`id, user_id, language_code, situation_id NULL, level_snapshot cefr, target_notion_ids uuid[], status enum(active, completed, abandoned), summary text NULL (mémoire roulante DEC-037), score numeric(5,2) NULL, evaluated_utterances int, provider, model, prompt_version, started_at, ended_at, purge_after date`.
+`id, user_id, language_code, situation_id NULL (SET NULL), level_snapshot, target_notion_ids jsonb (learner_notions du pont), target_usage jsonb {learner_notion_id: pire signal}, recommended_reason, status enum(active, completed, abandoned), summary NULL (mémoire roulante DEC-037), summarized_messages, user_turns, evaluated_utterances, correct_utterances, score float NULL (backend, DEC-022), goal_reached, provider, model, prompt_version, started_at, last_activity_at, ended_at, purge_after date`. RLS propriétaire.
 
 ### `conversation_messages`
-`id, conversation_id, role enum(user, assistant, system_note), content text, token_count, created_at, tts_object_key NULL`. Purgées après 12 mois (DEC-042).
+`id, conversation_id (CASCADE), user_id, role enum(user, assistant), client_id NULL (UNIQUE avec user_id : idempotence d'envoi), content, evaluable, wrote_in_target_language, new_expressions jsonb, safety_flag, created_at`. Purgés après `conversation_retention_months` (12, DEC-042) par une tâche nocturne ; la ligne `conversations` (score, dates) reste. RLS propriétaire.
 
 ### `message_feedback` (§7, mission §10)
-`id, message_id (message utilisateur), category enum(correct, grammar, lexical, syntax, less_natural), original_span text, correction text, explanation_fr text, natural_alternative text NULL, notion_id NULL, created_at`.
+`id, message_id NULL, conversation_id NULL, user_id, category enum feedback_category(correct, grammar, lexical, syntax, less_natural), original_span, correction, explanation_fr, natural_alternative, notion_id NULL (notion personnelle créée), severity, created_at` — uniquement des corrections **validées** par le backend. Supprimés avec la conversation par l'élève. RLS propriétaire.
 
 ### `learner_error_stats` (erreurs récurrentes)
-`user_id, language_code, notion_id, path, occurrences int, last_occurred_at` — PK (user_id, notion_id, path). Projection alimentée par `exercise_attempts` et `message_feedback`.
+`id, user_id, notion_id, language_code, path (school | communication), occurrences, recent jsonb (horodatages des 30 derniers jours, 20 au plus), last_occurred_at` — UNIQUE (user_id, notion_id, path). Alimentée par les réponses P1 < 50 %, les corrections de réponses libres et les erreurs de conversation ; récurrente à partir de 3 occurrences en 30 jours. RLS propriétaire (lecture professeur P1 en Phase 12, DEC-007).
 
 ## 7. IA, notifications, audit, paramètres
 

@@ -51,7 +51,8 @@ from app.modules.content.models import (
 )
 from app.modules.content.schemas import AIJobIn, AIJobOut
 from app.modules.identity.models import UserRole
-from app.modules.platform.models import AIUsage, AIUsageFeature, AIUsageStatus
+from app.modules.platform import ai_costs
+from app.modules.platform.models import AIUsageFeature
 from app.modules.platform.settings_store import load_raw_settings
 from app.prompts.content_generation.v2.schema import GenerationOutput
 
@@ -204,6 +205,7 @@ async def create_job(
     enabled, per_day = await _ai_settings(session)
     if not enabled:
         raise AppError(503, "ai_disabled", "La génération par IA est désactivée par la plateforme.")
+    await ai_costs.ensure_available(session, school_id=course.school_id)
     document: Document | None = None
     if body.source == "document":
         if body.document_id is None:
@@ -305,23 +307,13 @@ async def list_jobs(
 async def _usage(
     session: AsyncSession, job: AIGenerationJob, calls: list[gateway.CallRecord]
 ) -> None:
-    for call in calls:
-        session.add(
-            AIUsage(
-                id=uuid7(),
-                user_id=job.requested_by,
-                school_id=job.school_id,
-                feature=AIUsageFeature.GENERATION,
-                provider=call.provider,
-                model=call.model,
-                input_tokens=call.input_tokens,
-                output_tokens=call.output_tokens,
-                latency_ms=call.latency_ms,
-                estimated_cost_micros=0,  # pricing table arrives with real providers (Phase 10)
-                status=AIUsageStatus(call.status),
-                created_at=utcnow(),
-            )
-        )
+    await ai_costs.record(
+        session,
+        user_id=job.requested_by,
+        school_id=job.school_id,
+        feature=AIUsageFeature.GENERATION,
+        calls=calls,
+    )
 
 
 async def _source_for(session: AsyncSession, job: AIGenerationJob, lesson: Lesson) -> str:

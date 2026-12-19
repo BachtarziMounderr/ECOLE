@@ -10,6 +10,7 @@ import {
   Languages,
   LayoutGrid,
   Library,
+  MessagesSquare,
   ScrollText,
   SlidersHorizontal,
   Sparkles,
@@ -56,7 +57,8 @@ export function platformNav(t: TFunction): NavItem[] {
     { label: t('nav.content.documents'), icon: FileText, to: '/content/documents' },
     { label: t('nav.platform.settings'), icon: SlidersHorizontal, to: '/platform/settings' },
     { label: t('nav.platform.languages'), icon: Languages, to: '/platform/languages' },
-    { label: t('nav.platform.ai'), icon: Sparkles },
+    { label: t('nav.platform.situations'), icon: MessagesSquare, to: '/platform/situations' },
+    { label: t('nav.platform.ai'), icon: Sparkles, to: '/platform/ai' },
     { label: t('nav.platform.audit'), icon: ScrollText, to: '/platform/audit' },
   ]
 }

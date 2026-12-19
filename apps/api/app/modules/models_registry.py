@@ -1,5 +1,6 @@
 """Import every module's ORM models so Alembic autogenerate sees the full metadata."""
 
+from app.modules.communication import models as communication_models
 from app.modules.content import models as content_models
 from app.modules.identity import models as identity_models
 from app.modules.learning import models as learning_models
@@ -10,6 +11,7 @@ from app.modules.school import models as school_models
 from app.modules.schools import models as schools_models
 
 __all__ = [
+    "communication_models",
     "content_models",
     "identity_models",
     "learning_models",

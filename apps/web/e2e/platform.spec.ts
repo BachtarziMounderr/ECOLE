@@ -118,3 +118,23 @@ test('languages, levels and audit log', async () => {
   await expect(sa.getByRole('cell', { name: 'school.created' }).first()).toBeVisible()
   await expectAccessible(sa)
 })
+
+test('communication situations and AI control (Phase 10)', async () => {
+  await sa.getByRole('link', { name: 'Situations' }).click()
+  await expect(sa.getByRole('heading', { level: 1, name: 'Situations de communication' })).toBeVisible()
+  await expect(sa.getByRole('cell', { name: /^Raconter son week-end Raconter/ })).toBeVisible()
+  await expectAccessible(sa)
+  await sa.getByRole('button', { name: 'Modifier : Au restaurant' }).click()
+  await expect(sa.getByLabel("Scénario (pour l'IA, en anglais)")).toHaveValue(/waiter/)
+  await sa.getByRole('button', { name: 'Annuler' }).click()
+
+  await sa.getByRole('link', { name: 'IA et coûts' }).click()
+  await expect(sa.getByRole('heading', { level: 1, name: 'IA et coûts' })).toBeVisible()
+  await expect(sa.getByRole('table', { name: 'Consommation par fonction' })).toBeVisible()
+  await expectAccessible(sa)
+  await sa.getByRole('button', { name: 'Modifier le budget' }).first().click()
+  await sa.getByLabel('Budget mensuel (USD)').fill('50')
+  await sa.getByRole('button', { name: 'Enregistrer' }).click()
+  await expect(sa.getByText('Paramètres IA enregistrés.')).toBeVisible()
+  await expect(sa.locator('dd', { hasText: /50[,.]00/ })).toBeVisible()
+})

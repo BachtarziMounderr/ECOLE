@@ -18,12 +18,26 @@ type Json = Record<string, unknown>
 type VocabularyItem = { term: string; translation: string; example?: string }
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
 
-/** Speech synthesis voices are matched on the course language (REQ-CNT-008: audio by TTS). */
-export function speak(text: string, language: string) {
+/** Speech synthesis voices are matched on the course language (REQ-CNT-008: audio by TTS).
+ * `voice` is the language's default voice set by the platform (a voice name or a BCP 47 tag);
+ * `rate` follows the learner's level in conversations (AI_ARCHITECTURE §6). */
+export function speak(text: string, language: string, options: { rate?: number; voice?: string | null } = {}) {
   if (!('speechSynthesis' in window)) return false
   window.speechSynthesis.cancel()
   const utterance = new SpeechSynthesisUtterance(text)
   utterance.lang = language === 'de' ? 'de-DE' : 'en-GB'
+  const wanted = options.voice?.toLowerCase()
+  if (wanted) {
+    const voices = window.speechSynthesis.getVoices()
+    const voice = voices.find((v) => v.name.toLowerCase() === wanted) ?? voices.find((v) => v.lang.toLowerCase() === wanted)
+    if (voice) {
+      utterance.voice = voice
+      utterance.lang = voice.lang
+    } else if (/^[a-z]{2,3}-[a-z]{2}$/.test(wanted)) {
+      utterance.lang = options.voice ?? utterance.lang
+    }
+  }
+  if (options.rate) utterance.rate = options.rate
   window.speechSynthesis.speak(utterance)
   return true
 }

@@ -294,6 +294,65 @@
         "title": "AIPracticeOut",
         "type": "object"
       },
+      "AISettingsOut": {
+        "properties": {
+          "ai_enabled": {
+            "title": "Ai Enabled",
+            "type": "boolean"
+          },
+          "alert": {
+            "title": "Alert",
+            "type": "boolean"
+          },
+          "month_spend_usd": {
+            "title": "Month Spend Usd",
+            "type": "number"
+          },
+          "monthly_budget_usd": {
+            "title": "Monthly Budget Usd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "ai_enabled",
+          "monthly_budget_usd",
+          "month_spend_usd",
+          "alert"
+        ],
+        "title": "AISettingsOut",
+        "type": "object"
+      },
+      "AISettingsPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "ai_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Enabled"
+          },
+          "monthly_budget_usd": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Budget Usd"
+          }
+        },
+        "title": "AISettingsPatch",
+        "type": "object"
+      },
       "AdminCreate": {
         "additionalProperties": false,
         "properties": {
@@ -1287,6 +1346,203 @@
         "title": "ContentScope",
         "type": "string"
       },
+      "ConversationListItem": {
+        "properties": {
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "goal_reached": {
+            "title": "Goal Reached",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "situation_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Situation Title"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ConversationStatus"
+          },
+          "user_turns": {
+            "title": "User Turns",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "situation_title",
+          "status",
+          "started_at",
+          "ended_at",
+          "user_turns",
+          "score",
+          "goal_reached"
+        ],
+        "title": "ConversationListItem",
+        "type": "object"
+      },
+      "ConversationOut": {
+        "properties": {
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "goal_reached": {
+            "title": "Goal Reached",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "language_code": {
+            "title": "Language Code",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "max_turns": {
+            "title": "Max Turns",
+            "type": "integer"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/MessageOut"
+            },
+            "title": "Messages",
+            "type": "array"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "situation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SituationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ConversationStatus"
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/TargetOut"
+            },
+            "title": "Targets",
+            "type": "array"
+          },
+          "tts_rate": {
+            "title": "Tts Rate",
+            "type": "number"
+          },
+          "tts_voice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tts Voice"
+          },
+          "user_turns": {
+            "title": "User Turns",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "language_code",
+          "situation",
+          "level",
+          "status",
+          "started_at",
+          "ended_at",
+          "user_turns",
+          "max_turns",
+          "goal_reached",
+          "tts_voice",
+          "tts_rate",
+          "targets",
+          "messages",
+          "result"
+        ],
+        "title": "ConversationOut",
+        "type": "object"
+      },
+      "ConversationStatus": {
+        "enum": [
+          "active",
+          "completed",
+          "abandoned"
+        ],
+        "title": "ConversationStatus",
+        "type": "string"
+      },
       "CourseCreate": {
         "additionalProperties": false,
         "properties": {
@@ -1828,6 +2084,35 @@
         "title": "DayCount",
         "type": "object"
       },
+      "DayUsage": {
+        "properties": {
+          "calls": {
+            "title": "Calls",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "title": "Cost Usd",
+            "type": "number"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "errors": {
+            "title": "Errors",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "calls",
+          "errors",
+          "cost_usd"
+        ],
+        "title": "DayUsage",
+        "type": "object"
+      },
       "DocumentOut": {
         "properties": {
           "can_delete": {
@@ -2326,6 +2611,39 @@
         "title": "ExerciseUsage",
         "type": "string"
       },
+      "ExpressionOut": {
+        "properties": {
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "meaning_fr": {
+            "title": "Meaning Fr",
+            "type": "string"
+          },
+          "memorized": {
+            "title": "Memorized",
+            "type": "boolean"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "text",
+          "meaning_fr",
+          "kind",
+          "memorized"
+        ],
+        "title": "ExpressionOut",
+        "type": "object"
+      },
       "ExtractionStatus": {
         "enum": [
           "pending",
@@ -2378,6 +2696,49 @@
         "title": "FailedNotion",
         "type": "object"
       },
+      "FeatureUsage": {
+        "properties": {
+          "avg_latency_ms": {
+            "title": "Avg Latency Ms",
+            "type": "integer"
+          },
+          "calls": {
+            "title": "Calls",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "title": "Cost Usd",
+            "type": "number"
+          },
+          "errors": {
+            "title": "Errors",
+            "type": "integer"
+          },
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "input_tokens": {
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "output_tokens": {
+            "title": "Output Tokens",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "feature",
+          "calls",
+          "errors",
+          "input_tokens",
+          "output_tokens",
+          "cost_usd",
+          "avg_latency_ms"
+        ],
+        "title": "FeatureUsage",
+        "type": "object"
+      },
       "Feedback": {
         "description": "AI correction of a free text: what the learner sees.",
         "properties": {
@@ -2423,6 +2784,63 @@
           "feedback"
         ],
         "title": "Feedback",
+        "type": "object"
+      },
+      "FeedbackCategory": {
+        "enum": [
+          "correct",
+          "grammar",
+          "lexical",
+          "syntax",
+          "less_natural"
+        ],
+        "title": "FeedbackCategory",
+        "type": "string"
+      },
+      "FeedbackOut": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/FeedbackCategory"
+          },
+          "correction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correction"
+          },
+          "explanation_fr": {
+            "title": "Explanation Fr",
+            "type": "string"
+          },
+          "natural_alternative": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Natural Alternative"
+          },
+          "original_span": {
+            "title": "Original Span",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "original_span",
+          "correction",
+          "explanation_fr",
+          "natural_alternative"
+        ],
+        "title": "FeedbackOut",
         "type": "object"
       },
       "FirstLoginPasswordIn": {
@@ -4515,6 +4933,102 @@
         "title": "MembershipRef",
         "type": "object"
       },
+      "MemorizedOut": {
+        "properties": {
+          "created": {
+            "title": "Created",
+            "type": "boolean"
+          },
+          "learner_notion_id": {
+            "format": "uuid",
+            "title": "Learner Notion Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "learner_notion_id",
+          "created"
+        ],
+        "title": "MemorizedOut",
+        "type": "object"
+      },
+      "MessageOut": {
+        "properties": {
+          "content": {
+            "title": "Content",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "evaluable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaluable"
+          },
+          "feedback": {
+            "items": {
+              "$ref": "#/components/schemas/FeedbackOut"
+            },
+            "title": "Feedback",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "new_expressions": {
+            "items": {
+              "$ref": "#/components/schemas/ExpressionOut"
+            },
+            "title": "New Expressions",
+            "type": "array"
+          },
+          "notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice"
+          },
+          "role": {
+            "$ref": "#/components/schemas/MessageRole"
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "content",
+          "created_at",
+          "evaluable",
+          "feedback",
+          "new_expressions",
+          "notice"
+        ],
+        "title": "MessageOut",
+        "type": "object"
+      },
+      "MessageRole": {
+        "enum": [
+          "user",
+          "assistant"
+        ],
+        "title": "MessageRole",
+        "type": "string"
+      },
       "MfaDisableIn": {
         "additionalProperties": false,
         "properties": {
@@ -4981,6 +5495,97 @@
           "ids"
         ],
         "title": "OrderIn",
+        "type": "object"
+      },
+      "OverviewOut": {
+        "properties": {
+          "active_conversation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Conversation Id"
+          },
+          "ai_available": {
+            "title": "Ai Available",
+            "type": "boolean"
+          },
+          "ai_unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Unavailable Reason"
+          },
+          "language_code": {
+            "title": "Language Code",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "path_enabled": {
+            "title": "Path Enabled",
+            "type": "boolean"
+          },
+          "quota": {
+            "$ref": "#/components/schemas/QuotaOut"
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationListItem"
+            },
+            "title": "Recent",
+            "type": "array"
+          },
+          "recommendation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecommendationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "situations": {
+            "items": {
+              "$ref": "#/components/schemas/SituationOut"
+            },
+            "title": "Situations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "language_code",
+          "level",
+          "path_enabled",
+          "ai_available",
+          "ai_unavailable_reason",
+          "quota",
+          "recommendation",
+          "situations",
+          "active_conversation_id",
+          "recent"
+        ],
+        "title": "OverviewOut",
         "type": "object"
       },
       "Page_AuditLogOut_": {
@@ -5543,6 +6148,37 @@
         "title": "PublicationStatus",
         "type": "string"
       },
+      "QuotaOut": {
+        "properties": {
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "resets_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resets At"
+          },
+          "used": {
+            "title": "Used",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "limit",
+          "used",
+          "resets_at"
+        ],
+        "title": "QuotaOut",
+        "type": "object"
+      },
       "ReadyOut": {
         "properties": {
           "database": {
@@ -5568,6 +6204,36 @@
           "redis"
         ],
         "title": "ReadyOut",
+        "type": "object"
+      },
+      "RecommendationOut": {
+        "properties": {
+          "reason": {
+            "enum": [
+              "bridge",
+              "recurring_errors",
+              "level"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "situation": {
+            "$ref": "#/components/schemas/SituationOut"
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/TargetOut"
+            },
+            "title": "Targets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "situation",
+          "reason",
+          "targets"
+        ],
+        "title": "RecommendationOut",
         "type": "object"
       },
       "ReinforcementOut": {
@@ -5627,6 +6293,54 @@
           "new_password"
         ],
         "title": "ResetPasswordIn",
+        "type": "object"
+      },
+      "ResultOut": {
+        "properties": {
+          "correct_utterances": {
+            "title": "Correct Utterances",
+            "type": "integer"
+          },
+          "counts_for_level": {
+            "title": "Counts For Level",
+            "type": "boolean"
+          },
+          "evaluated_utterances": {
+            "title": "Evaluated Utterances",
+            "type": "integer"
+          },
+          "notions_to_review": {
+            "items": {
+              "$ref": "#/components/schemas/TargetOut"
+            },
+            "title": "Notions To Review",
+            "type": "array"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "summary_fr": {
+            "title": "Summary Fr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "score",
+          "evaluated_utterances",
+          "correct_utterances",
+          "counts_for_level",
+          "summary_fr",
+          "notions_to_review"
+        ],
+        "title": "ResultOut",
         "type": "object"
       },
       "ReviewEventSource": {
@@ -5736,6 +6450,22 @@
         ],
         "title": "ReviewStatus",
         "type": "string"
+      },
+      "SchoolBudgetPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "monthly_budget_usd": {
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Monthly Budget Usd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "monthly_budget_usd"
+        ],
+        "title": "SchoolBudgetPatch",
+        "type": "object"
       },
       "SchoolCreate": {
         "additionalProperties": false,
@@ -6154,6 +6884,59 @@
         "title": "SchoolSummary",
         "type": "object"
       },
+      "SchoolUsage": {
+        "properties": {
+          "calls": {
+            "title": "Calls",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "title": "Cost Usd",
+            "type": "number"
+          },
+          "month_spend_usd": {
+            "title": "Month Spend Usd",
+            "type": "number"
+          },
+          "monthly_budget_usd": {
+            "title": "Monthly Budget Usd",
+            "type": "number"
+          },
+          "school_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "School Id"
+          },
+          "school_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "School Name"
+          }
+        },
+        "required": [
+          "school_id",
+          "school_name",
+          "calls",
+          "cost_usd",
+          "month_spend_usd",
+          "monthly_budget_usd"
+        ],
+        "title": "SchoolUsage",
+        "type": "object"
+      },
       "SelfRating": {
         "description": "Flashcard self-assessment buttons (section 5.1).",
         "enum": [
@@ -6473,6 +7256,294 @@
         "title": "SignupIn",
         "type": "object"
       },
+      "SituationAdminOut": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/SituationCategory"
+          },
+          "conversations": {
+            "title": "Conversations",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Keywords",
+            "type": "array"
+          },
+          "max_level": {
+            "title": "Max Level",
+            "type": "string"
+          },
+          "min_level": {
+            "title": "Min Level",
+            "type": "string"
+          },
+          "objective_fr": {
+            "title": "Objective Fr",
+            "type": "string"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title_fr": {
+            "title": "Title Fr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "category",
+          "title_fr",
+          "objective_fr",
+          "scenario",
+          "min_level",
+          "max_level",
+          "keywords",
+          "is_active",
+          "conversations"
+        ],
+        "title": "SituationAdminOut",
+        "type": "object"
+      },
+      "SituationCategory": {
+        "enum": [
+          "daily_life",
+          "travel",
+          "work",
+          "general_communication"
+        ],
+        "title": "SituationCategory",
+        "type": "string"
+      },
+      "SituationIn": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/SituationCategory"
+          },
+          "is_active": {
+            "default": true,
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 30,
+            "title": "Keywords",
+            "type": "array"
+          },
+          "max_level": {
+            "title": "Max Level",
+            "type": "string"
+          },
+          "min_level": {
+            "title": "Min Level",
+            "type": "string"
+          },
+          "objective_fr": {
+            "maxLength": 300,
+            "minLength": 5,
+            "title": "Objective Fr",
+            "type": "string"
+          },
+          "scenario": {
+            "maxLength": 2000,
+            "minLength": 20,
+            "title": "Scenario",
+            "type": "string"
+          },
+          "slug": {
+            "maxLength": 80,
+            "minLength": 3,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Slug",
+            "type": "string"
+          },
+          "title_fr": {
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Title Fr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "category",
+          "title_fr",
+          "objective_fr",
+          "scenario",
+          "min_level",
+          "max_level"
+        ],
+        "title": "SituationIn",
+        "type": "object"
+      },
+      "SituationOut": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/SituationCategory"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "max_level": {
+            "title": "Max Level",
+            "type": "string"
+          },
+          "min_level": {
+            "title": "Min Level",
+            "type": "string"
+          },
+          "objective_fr": {
+            "title": "Objective Fr",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title_fr": {
+            "title": "Title Fr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "category",
+          "title_fr",
+          "objective_fr",
+          "min_level",
+          "max_level"
+        ],
+        "title": "SituationOut",
+        "type": "object"
+      },
+      "SituationPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SituationCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "keywords": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 30,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keywords"
+          },
+          "max_level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Level"
+          },
+          "min_level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Level"
+          },
+          "objective_fr": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 5,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objective Fr"
+          },
+          "scenario": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario"
+          },
+          "title_fr": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title Fr"
+          }
+        },
+        "title": "SituationPatch",
+        "type": "object"
+      },
       "Skill": {
         "enum": [
           "vocabulary",
@@ -6512,6 +7583,20 @@
           "label"
         ],
         "title": "SourceOut",
+        "type": "object"
+      },
+      "StartIn": {
+        "properties": {
+          "situation_id": {
+            "format": "uuid",
+            "title": "Situation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "situation_id"
+        ],
+        "title": "StartIn",
         "type": "object"
       },
       "StatusCounts": {
@@ -7014,6 +8099,41 @@
         "title": "SubmittedAnswer",
         "type": "object"
       },
+      "TargetOut": {
+        "properties": {
+          "front": {
+            "title": "Front",
+            "type": "string"
+          },
+          "learner_notion_id": {
+            "format": "uuid",
+            "title": "Learner Notion Id",
+            "type": "string"
+          },
+          "usage": {
+            "anyOf": [
+              {
+                "enum": [
+                  "correct",
+                  "used_with_error",
+                  "not_used"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usage"
+          }
+        },
+        "required": [
+          "learner_notion_id",
+          "front"
+        ],
+        "title": "TargetOut",
+        "type": "object"
+      },
       "TeacherIdsIn": {
         "additionalProperties": false,
         "properties": {
@@ -7197,6 +8317,116 @@
           "totp"
         ],
         "title": "TotpIn",
+        "type": "object"
+      },
+      "TurnIn": {
+        "properties": {
+          "client_id": {
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "content": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Content",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_id",
+          "content"
+        ],
+        "title": "TurnIn",
+        "type": "object"
+      },
+      "TurnOut": {
+        "properties": {
+          "assistant_message": {
+            "$ref": "#/components/schemas/MessageOut"
+          },
+          "duplicate": {
+            "title": "Duplicate",
+            "type": "boolean"
+          },
+          "goal_reached": {
+            "title": "Goal Reached",
+            "type": "boolean"
+          },
+          "turn_limit_reached": {
+            "title": "Turn Limit Reached",
+            "type": "boolean"
+          },
+          "user_message": {
+            "$ref": "#/components/schemas/MessageOut"
+          },
+          "user_turns": {
+            "title": "User Turns",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "duplicate",
+          "user_message",
+          "assistant_message",
+          "user_turns",
+          "goal_reached",
+          "turn_limit_reached"
+        ],
+        "title": "TurnOut",
+        "type": "object"
+      },
+      "UsageOut": {
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/DayUsage"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureUsage"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "schools": {
+            "items": {
+              "$ref": "#/components/schemas/SchoolUsage"
+            },
+            "title": "Schools",
+            "type": "array"
+          },
+          "since": {
+            "format": "date",
+            "title": "Since",
+            "type": "string"
+          },
+          "total_calls": {
+            "title": "Total Calls",
+            "type": "integer"
+          },
+          "total_cost_usd": {
+            "title": "Total Cost Usd",
+            "type": "number"
+          },
+          "total_errors": {
+            "title": "Total Errors",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "since",
+          "total_calls",
+          "total_errors",
+          "total_cost_usd",
+          "days",
+          "features",
+          "schools"
+        ],
+        "title": "UsageOut",
         "type": "object"
       },
       "UserSummary": {
@@ -8042,6 +9272,390 @@
         "summary": "Resend Verification",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/v1/communication/conversations/{conversation_id}": {
+      "delete": {
+        "operationId": "remove_api_v1_communication_conversations__conversation_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove",
+        "tags": [
+          "communication"
+        ]
+      },
+      "get": {
+        "operationId": "detail_api_v1_communication_conversations__conversation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Detail",
+        "tags": [
+          "communication"
+        ]
+      }
+    },
+    "/api/v1/communication/conversations/{conversation_id}/end": {
+      "post": {
+        "operationId": "end_api_v1_communication_conversations__conversation_id__end_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "End",
+        "tags": [
+          "communication"
+        ]
+      }
+    },
+    "/api/v1/communication/conversations/{conversation_id}/messages": {
+      "post": {
+        "operationId": "send_api_v1_communication_conversations__conversation_id__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TurnIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TurnOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send",
+        "tags": [
+          "communication"
+        ]
+      }
+    },
+    "/api/v1/communication/conversations/{conversation_id}/messages/{message_id}/expressions/{index}/memorize": {
+      "post": {
+        "operationId": "memorize_api_v1_communication_conversations__conversation_id__messages__message_id__expressions__index__memorize_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Message Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "index",
+            "required": true,
+            "schema": {
+              "maximum": 9,
+              "minimum": 0,
+              "title": "Index",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemorizedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Memorize",
+        "tags": [
+          "communication"
+        ]
+      }
+    },
+    "/api/v1/communication/{lang}": {
+      "get": {
+        "operationId": "overview_api_v1_communication__lang__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lang",
+            "required": true,
+            "schema": {
+              "maxLength": 8,
+              "minLength": 2,
+              "pattern": "^[a-z]{2,3}$",
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Overview",
+        "tags": [
+          "communication"
+        ]
+      }
+    },
+    "/api/v1/communication/{lang}/conversations": {
+      "get": {
+        "operationId": "history_api_v1_communication__lang__conversations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lang",
+            "required": true,
+            "schema": {
+              "maxLength": 8,
+              "minLength": 2,
+              "pattern": "^[a-z]{2,3}$",
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConversationListItem"
+                  },
+                  "title": "Response History Api V1 Communication  Lang  Conversations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "History",
+        "tags": [
+          "communication"
+        ]
+      },
+      "post": {
+        "operationId": "start_api_v1_communication__lang__conversations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lang",
+            "required": true,
+            "schema": {
+              "maxLength": 8,
+              "minLength": 2,
+              "pattern": "^[a-z]{2,3}$",
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start",
+        "tags": [
+          "communication"
         ]
       }
     },
@@ -11214,6 +12828,111 @@
         ]
       }
     },
+    "/api/v1/platform/ai": {
+      "get": {
+        "operationId": "get_ai_api_v1_platform_ai_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AISettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Ai",
+        "tags": [
+          "platform"
+        ]
+      },
+      "patch": {
+        "operationId": "update_ai_api_v1_platform_ai_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AISettingsPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AISettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Ai",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/platform/ai/usage": {
+      "get": {
+        "operationId": "ai_usage_api_v1_platform_ai_usage_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 366,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ai Usage",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
     "/api/v1/platform/audit-logs": {
       "get": {
         "operationId": "audit_logs_api_v1_platform_audit_logs_get",
@@ -11981,6 +13700,59 @@
         ]
       }
     },
+    "/api/v1/platform/schools/{school_id}/ai-budget": {
+      "put": {
+        "operationId": "school_ai_budget_api_v1_platform_schools__school_id__ai_budget_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "school_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "School Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchoolBudgetPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolUsage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "School Ai Budget",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
     "/api/v1/platform/schools/{school_id}/library": {
       "get": {
         "operationId": "get_library_api_v1_platform_schools__school_id__library_get",
@@ -12138,6 +13910,123 @@
           }
         },
         "summary": "Update Settings",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/platform/situations": {
+      "get": {
+        "operationId": "list_situations_api_v1_platform_situations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SituationAdminOut"
+                  },
+                  "title": "Response List Situations Api V1 Platform Situations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Situations",
+        "tags": [
+          "platform"
+        ]
+      },
+      "post": {
+        "operationId": "create_situation_api_v1_platform_situations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SituationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SituationAdminOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Situation",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/platform/situations/{situation_id}": {
+      "patch": {
+        "operationId": "update_situation_api_v1_platform_situations__situation_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "situation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Situation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SituationPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SituationAdminOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Situation",
         "tags": [
           "platform"
         ]

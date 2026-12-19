@@ -16,7 +16,6 @@ import { ClassCover } from '@/features/dashboard/class-cover'
 import { Hero } from '@/features/dashboard/hero'
 import { LANGUAGES_KEY } from '@/features/learn/languages'
 import { dueKey } from '@/features/memory/memory'
-import { Upcoming } from '@/features/dashboard/upcoming'
 import { api, unwrap } from '@/lib/api'
 import { errorMessage } from '@/lib/errors'
 
@@ -108,15 +107,21 @@ function Home() {
               <span className="text-muted text-sm">{t('learn.dashboard')}</span>
             </span>
           </Link>
+          <Link
+            to="/app/speak"
+            className="border-line bg-surface hover:border-primary/40 flex gap-3 rounded-[var(--radius-lg)] border p-4 transition-colors"
+          >
+            <span className="bg-primary/10 text-primary grid size-9 shrink-0 place-items-center rounded-[var(--radius-md)]">
+              <MessagesSquare aria-hidden="true" className="size-5" />
+            </span>
+            <span className="flex flex-col gap-0.5">
+              <span className="font-medium">{t('nav.student.speak')}</span>
+              <span className="text-muted text-sm">{t('dashboard.student.speak')}</span>
+            </span>
+          </Link>
           <ReviewToday />
           <MyLanguages />
           <JoinClass />
-          <Upcoming
-            title={t('dashboard.student.upcoming')}
-            items={[
-              { icon: MessagesSquare, label: t('nav.student.speak'), body: t('dashboard.student.speak') },
-            ]}
-          />
         </aside>
       </div>
     </div>

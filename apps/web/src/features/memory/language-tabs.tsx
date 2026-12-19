@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { LearnerLanguage } from '@/features/learn/languages'
 import { cn } from '@/lib/cn'
 
-/** One memory per language (REQ-SRS-016): the language shown is part of the URL. */
+/** One memory (and one set of conversations) per language: the language shown is in the URL. */
 export function LanguageTabs({
   languages,
   current,
@@ -11,7 +11,7 @@ export function LanguageTabs({
 }: {
   languages: LearnerLanguage[]
   current: string
-  to: '/app/review' | '/app/review/notions'
+  to: '/app/review' | '/app/review/notions' | '/app/speak'
 }) {
   const { t } = useTranslation()
   if (languages.length < 2) return null

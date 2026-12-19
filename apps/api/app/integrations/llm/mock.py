@@ -216,6 +216,120 @@ def correct_text(prompt: str) -> dict[str, Any]:
     }
 
 
+_BLOCK = r"<{0}>(.*?)</{0}>"
+# Deterministic errors the mock "finds" (learner text -> correction).
+_MOCK_ERRORS = {
+    "en": [
+        ("buyed", "bought", "Le verbe « buy » est irrégulier : bought."),
+        ("goed", "went", "Le verbe « go » est irrégulier : went."),
+        ("eated", "ate", "Le verbe « eat » est irrégulier : ate."),
+        ("he go ", "he goes ", "À la 3e personne du singulier, le verbe prend -s."),
+        ("she go ", "she goes ", "À la 3e personne du singulier, le verbe prend -s."),
+        ("yesterday i go", "yesterday I went", "Hier = passé : on emploie le prétérit."),
+    ],
+    "de": [
+        ("ich bin heiße", "ich heiße", "« heißen » suffit : pas de « bin »."),
+        ("ich habe gegeht", "ich bin gegangen", "« gehen » forme son Perfekt avec « sein »."),
+        ("du heißen", "du heißt", "À « du », le verbe se termine par -st / -t."),
+    ],
+}
+_MOCK_REPLIES = {
+    "en": [
+        "Nice to meet you! How about you? What did you do last weekend?",
+        "That sounds great. What are you going to do next weekend?",
+        "Interesting! Why do you like it?",
+        "I see. Can you tell me more about it?",
+        "Well done, you reached the goal of this situation! Anything else?",
+    ],
+    "de": [
+        "Schön, dich kennenzulernen! Und du? Was hast du am Wochenende gemacht?",
+        "Super. Was möchtest du nächstes Wochenende machen?",
+        "Interessant! Warum magst du das?",
+        "Ich verstehe. Kannst du mehr erzählen?",
+        "Sehr gut, du hast das Ziel erreicht! Noch etwas?",
+    ],
+}
+_MOCK_EXPRESSIONS = {
+    "en": {"text": "How about you?", "meaning_fr": "Et toi ?", "kind": "expression"},
+    "de": {"text": "Und du?", "meaning_fr": "Et toi ?", "kind": "expression"},
+}
+_FRENCH_HINTS = (" je ", " est ", " bonjour", " merci", " le ", " la ", " les ", " pas ")
+
+
+def _block(prompt: str, name: str) -> str:
+    match = re.search(_BLOCK.format(name), prompt, re.DOTALL)
+    return match.group(1).strip() if match else ""
+
+
+def conversation_turn(prompt: str) -> dict[str, Any]:
+    """Deterministic turn: a scripted reply per turn, errors from a small fixed list, target
+    notions "used" when one of their words appears in the message."""
+    profile = json.loads(_block(prompt, "learner_profile") or "{}")
+    history = json.loads(_block(prompt, "history") or "[]")
+    message = _block(prompt, "learner_message")
+    language = profile.get("language", "en") if profile.get("language") in _MOCK_REPLIES else "en"
+    lowered = f" {message.lower()} "  # lower(): same length as message
+    # 0 for the opening, then 1, 2... for the learner's messages.
+    opening = message.startswith("(The learner has just arrived")
+    turn = 0 if opening else sum(1 for m in history if m.get("role") == "user") + 1
+    feedback = []
+    for wrong, right, why in _MOCK_ERRORS[language]:
+        index = lowered.find(wrong)
+        if index >= 0:
+            span = f" {message} "[index : index + len(wrong)].strip()
+            feedback.append(
+                {
+                    "category": "grammar",
+                    "original_span": span,
+                    "correction": right.strip(),
+                    "explanation_fr": why,
+                    "natural_alternative": None,
+                    "notion_key": f"mock: {right.strip()}",
+                    "notion_kind": "error_pattern",
+                    "severity": "major",
+                }
+            )
+    if not feedback:
+        feedback = [{"category": "correct", "original_span": "", "explanation_fr": "Bravo !"}]
+    usage = []
+    for target in profile.get("target_notions", []):
+        words = [w for w in re.findall(r"[^\W\d_]{4,}", str(target.get("text", "")))]
+        hit = next((w for w in words if w.lower() in lowered), None)
+        if hit is None:
+            usage.append({"notion_id": target.get("id"), "used": False})
+            continue
+        start = lowered.find(hit.lower()) - 1
+        usage.append(
+            {
+                "notion_id": target.get("id"),
+                "used": True,
+                "correct": feedback[0]["category"] == "correct",
+                "evidence": message[start : start + len(hit)],
+            }
+        )
+    safety = "personal_data_shared" if "@" in message or "phone" in lowered else "none"
+    replies = _MOCK_REPLIES[language]
+    reply = replies[min(turn, len(replies) - 1)]
+    return {
+        "reply": reply,
+        "utterance_evaluable": len(message.split()) >= 3,
+        "wrote_in_target_language": not any(h in lowered for h in _FRENCH_HINTS),
+        "feedback": feedback,
+        "target_notion_usage": usage,
+        "new_expressions": [_MOCK_EXPRESSIONS[language]] if turn == 0 else [],
+        "situation_progress": "goal_reached" if turn >= 4 else "ongoing",
+        "safety_flag": safety,
+    }
+
+
+def conversation_summary(prompt: str) -> dict[str, Any]:
+    history = json.loads(_block(prompt, "conversation") or "[]")
+    return {
+        "summary": f"Simulated summary: {len(history)} messages exchanged so far.",
+        "open_threads": [],
+    }
+
+
 class MockProvider:
     name = "mock"
 
@@ -230,6 +344,10 @@ class MockProvider:
             raw = '{"exercises": [ {"type": "mcq"'
         elif request.feature == AIFeature.OPEN_ANSWER_CORRECTION:
             raw = json.dumps(correct_text(prompt), ensure_ascii=False)
+        elif request.feature == AIFeature.CONVERSATION_TURN:
+            raw = json.dumps(conversation_turn(prompt), ensure_ascii=False)
+        elif request.feature == AIFeature.CONVERSATION_SUMMARY:
+            raw = json.dumps(conversation_summary(prompt), ensure_ascii=False)
         elif request.feature in (AIFeature.CONTENT_GENERATION, AIFeature.PRACTICE_GENERATION):
             first_user = next(m.content for m in request.messages if m.role == "user")
             task_match, source_match = _TASK.search(first_user), _SOURCE.search(first_user)

@@ -12,14 +12,12 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.clock import utcnow
 from app.core.errors import AppError
-from app.core.ids import uuid7
-from app.core.rate_limit import hit
 from app.integrations.llm import gateway
 from app.integrations.llm.types import AIFeature, LLMMessage
 from app.modules.content.generation import anchored, neutralize, pseudonym
-from app.modules.platform.models import AIUsage, AIUsageFeature, AIUsageStatus
+from app.modules.platform import ai_costs
+from app.modules.platform.models import AIUsageFeature
 from app.modules.platform.settings_store import load_pedagogy_settings
 from app.prompts.open_answer_correction.v1.schema import OpenAnswerCorrection
 from app.prompts.practice_generation.v1.schema import GenerationOutput
@@ -42,23 +40,9 @@ async def record_usage(
     feature: AIUsageFeature,
     calls: list[gateway.CallRecord],
 ) -> None:
-    for call in calls:
-        session.add(
-            AIUsage(
-                id=uuid7(),
-                user_id=user_id,
-                school_id=school_id,
-                feature=feature,
-                provider=call.provider,
-                model=call.model,
-                input_tokens=call.input_tokens,
-                output_tokens=call.output_tokens,
-                latency_ms=call.latency_ms,
-                estimated_cost_micros=0,
-                status=AIUsageStatus(call.status),
-                created_at=utcnow(),
-            )
-        )
+    await ai_costs.record(
+        session, user_id=user_id, school_id=school_id, feature=feature, calls=calls
+    )
 
 
 def ai_unavailable() -> AppError:
@@ -85,11 +69,9 @@ async def correct_free_text(
 ) -> tuple[float, dict[str, Any]]:
     """Returns (ratio 0..1, feedback shown to the learner). Raises 503 if the AI fails and 429
     past the learner's daily AI budget (`ai_daily_messages_per_user`, shared with Parcours 2)."""
-    await hit(
-        "ai_learner_daily",
-        str(user_id),
-        limit=(await load_pedagogy_settings(session)).ai_daily_messages_per_user,
-        window_seconds=86400,
+    await ai_costs.ensure_available(session, school_id=school_id)
+    await ai_costs.consume_learner_quota(
+        user_id, (await load_pedagogy_settings(session)).ai_daily_messages_per_user
     )
     words = len(text.split())
     criteria: list[str] = list(answer_key.get("criteria", []))
@@ -168,6 +150,7 @@ async def generate_practice(
     task: dict[str, Any],
 ) -> tuple[GenerationOutput, str]:
     """Raises 503 when the provider fails. Returns the output and the source sent."""
+    await ai_costs.ensure_available(session, school_id=school_id)
     source = source[:MAX_SOURCE_CHARS]
     messages = [
         LLMMessage(role="system", content=_system("practice_generation", PRACTICE_VERSION)),

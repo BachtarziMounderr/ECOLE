@@ -31,6 +31,18 @@ function LanguagesSection() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [adding, setAdding] = useState(false)
+  const [voiceFor, setVoiceFor] = useState<{ code: string; name_fr: string; tts_voice_default: string | null } | null>(null)
+  const voice = useMutation({
+    mutationFn: (v: { code: string; voice: string }) =>
+      unwrap(
+        api.PATCH('/api/v1/platform/languages/{code}', { params: { path: { code: v.code } }, body: { tts_voice_default: v.voice || null } }),
+      ),
+    onSuccess: async () => {
+      toast.success(t('platform.languages.languageSaved'))
+      setVoiceFor(null)
+      await queryClient.invalidateQueries({ queryKey: ['platform', 'languages'] })
+    },
+  })
   const languages = useQuery({ queryKey: ['platform', 'languages'], queryFn: () => unwrap(api.GET('/api/v1/platform/languages')) })
   const toggle = useMutation({
     mutationFn: (v: { code: string; is_active: boolean }) =>
@@ -76,6 +88,7 @@ function LanguagesSection() {
               <th scope="col">{t('platform.languages.code')}</th>
               <th scope="col">{t('platform.languages.nameFr')}</th>
               <th scope="col">{t('platform.languages.native')}</th>
+              <th scope="col">{t('platform.languages.voice')}</th>
               <th scope="col">{t('platform.schools.statusFilter')}</th>
               <th scope="col">
                 <span className="sr-only">{t('platform.audit.action')}</span>
@@ -88,6 +101,11 @@ function LanguagesSection() {
                 <td className="font-mono">{l.code}</td>
                 <td>{l.name_fr}</td>
                 <td lang={l.code}>{l.native_name}</td>
+                <td>
+                  <Button size="sm" variant="ghost" onClick={() => setVoiceFor(l)} aria-label={`${t('platform.languages.editVoice')} : ${l.name_fr}`}>
+                    {l.tts_voice_default ?? t('platform.languages.voiceDefault')}
+                  </Button>
+                </td>
                 <td>
                   <StatusBadge status={l.is_active ? 'active' : 'archived'} label={l.is_active ? t('status.active') : t('common.no')} />
                 </td>
@@ -107,6 +125,33 @@ function LanguagesSection() {
           </tbody>
         </Table>
       ) : null}
+      <Dialog
+        open={voiceFor !== null}
+        onOpenChange={(open) => (open ? null : setVoiceFor(null))}
+        title={t('platform.languages.voiceTitle', { language: voiceFor?.name_fr ?? '' })}
+        description={t('platform.languages.voiceHint')}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setVoiceFor(null)}>
+              {t('common.cancel')}
+            </Button>
+            <Button type="submit" form="language-voice" loading={voice.isPending}>
+              {t('common.save')}
+            </Button>
+          </>
+        }
+      >
+        <form
+          id="language-voice"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (voiceFor) voice.mutate({ code: voiceFor.code, voice: String(new FormData(e.currentTarget).get('voice') ?? '').trim() })
+          }}
+        >
+          {voice.isError ? <Alert tone="error">{errorMessage(voice.error, t)}</Alert> : null}
+          <TextField name="voice" label={t('platform.languages.voice')} defaultValue={voiceFor?.tts_voice_default ?? ''} maxLength={80} optional />
+        </form>
+      </Dialog>
       <Dialog
         open={adding}
         onOpenChange={setAdding}

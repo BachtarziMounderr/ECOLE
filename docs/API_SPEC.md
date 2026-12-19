@@ -324,19 +324,30 @@ Routes décrites en §3.13 (`/learning/languages/{code}/placement`, `/learning/p
 
 `occurred_at` borné : refus si > `server_time + 5 min` ou plus ancien que 30 jours (`rejected: stale_event`).
 
-### 3.17 `communication` — Parcours 2 (§14, §15, §6, §7, DEC-022/028/037)
-| Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
-|---|---|---|---|---|
-| GET | `/communication/{lang}/situations` | ÉL (P2 activé) | `?category` → `[Situation{id, category, title_fr, objective_fr, min_level, max_level}]` filtrées par niveau | 409 path_disabled |
-| GET | `/communication/{lang}/recommendation` | ÉL | → `{situation, target_notions: [Notion], reason: bridge\|recurring_errors\|level}` (pont P1→P2, DEC-028) | |
-| POST | `/communication/{lang}/conversations` | ÉL | `{situation_id?, use_recommendation?: bool}` → 201 `{conversation, opening_message: Message}` | 429, 503 |
-| GET | `/communication/{lang}/conversations` | ÉL | `?status&cursor` → `Page[ConversationSummary{id, situation, score, started_at, status}]` | |
-| GET | `/communication/conversations/{id}` | ÉL (propriétaire) | → `{conversation, messages: [Message{id, role, content, feedback?: [Feedback], created_at}]}` | 404 |
-| POST | `/communication/conversations/{id}/messages` | ÉL + `Idempotency-Key` | `{content (≤ 1 000 car.)}` → `{user_message: {id, feedback: [Feedback{category: correct\|grammar\|lexical\|syntax\|less_natural, original_span, correction, explanation_fr, natural_alternative?}]}, assistant_message: Message, new_notions: [Notion], quota_remaining}` | 404, 409 conversation_closed, 429 quota_exceeded, 503 ai_provider_unavailable |
-| POST | `/communication/conversations/{id}/end` | ÉL | → `{score?, evaluated_utterances, summary_fr, notions_to_review, target_notions_usage: [{notion, used, correct}]}` (score calculé serveur, DEC-022) | 404 |
-| DELETE | `/communication/conversations/{id}` | ÉL | → 204 (messages supprimés, notions extraites conservées, DEC-042) | 404 |
+### 3.17 `communication` — Parcours 2 (§14, §15, §6, §7, DEC-022/028/037, implémenté DEC-072)
+Rôle élève uniquement (personnel : 403 ; conversation d'un autre élève : 404). Réponses en texte brut.
+| Méthode | Chemin | Requête → Réponse | Erreurs |
+|---|---|---|---|
+| GET | `/communication/{lang}` | → `Overview{level, path_enabled, ai_available, ai_unavailable_reason, quota{limit, used, resets_at}, recommendation{situation, reason: bridge\|recurring_errors\|level, targets}, situations (ouvertes au niveau), active_conversation_id, recent}` | 404 (langue absente) |
+| GET | `/communication/{lang}/conversations` | → `[ConversationListItem{id, situation_title, status, started_at, ended_at, user_turns, score, goal_reached}]` (50 dernières) | 404 |
+| POST | `/communication/{lang}/conversations` | `{situation_id}` → 201 `Conversation` avec le message d'ouverture de l'IA ; clôt la conversation active précédente de la langue | 404 (situation hors niveau), 409 path_disabled \| level_required, 429 quota_exceeded, 503 ai_disabled \| ai_budget_exhausted \| ai_unavailable |
+| GET | `/communication/conversations/{id}` | → `Conversation{situation, level, status, user_turns, max_turns (60), goal_reached, tts_voice, tts_rate, targets[{learner_notion_id, front, usage}], messages[{role, content, evaluable, feedback[], new_expressions[{index, text, meaning_fr, kind, memorized}], notice}], result?}` | 404 |
+| POST | `/communication/conversations/{id}/messages` | `{client_id (UUID, idempotence), content (1–1 000 car.)}` → `Turn{duplicate, user_message, assistant_message, user_turns, goal_reached, turn_limit_reached}` ; même `client_id` → le tour enregistré, `duplicate: true`, non refacturé | 404, 409 conversation_ended \| turn_limit \| path_disabled \| duplicate_client_id, 422, 429 quota_exceeded (+ Retry-After), 503 (rien n'est enregistré, quota rendu) |
+| POST | `/communication/conversations/{id}/end` | → `Conversation` avec `result{score, evaluated_utterances, correct_utterances, counts_for_level, summary_fr, notions_to_review}` | 404 |
+| POST | `/communication/conversations/{id}/messages/{message_id}/expressions/{index}/memorize` | → `{learner_notion_id, created}` (expression de l'IA → notion personnelle) | 404 |
+| DELETE | `/communication/conversations/{id}` | → 204 (messages et corrections effacés, notions conservées) | 404 |
+
+Super-Admin (MFA) :
+| Méthode | Chemin | Requête → Réponse |
+|---|---|---|
+| GET / POST | `/platform/situations` | liste (avec nombre de conversations) / création `{slug, category, title_fr, objective_fr, scenario, min_level, max_level, keywords[], is_active}` (409 slug_taken) |
+| PATCH | `/platform/situations/{id}` | champs modifiables, `is_active` (désactivation ; jamais de suppression) |
+| GET / PATCH | `/platform/ai` | `{ai_enabled, monthly_budget_usd, month_spend_usd, alert}` |
+| GET | `/platform/ai/usage?days=` | `{total_calls, total_errors, total_cost_usd, days[], features[], schools[]}` (coût estimé, aucun contenu) |
+| PUT | `/platform/schools/{id}/ai-budget` | `{monthly_budget_usd}` (0 = sans limite propre) |
 
 ### 3.18 `tts` — synthèse vocale (§8, DEC-038)
+**MVP (DEC-072) : non implémenté côté serveur.** La lecture utilise la synthèse vocale du navigateur, avec la voix de la langue (`languages.tts_voice_default`) et une vitesse selon le niveau. Les routes ci-dessous restent la cible si un fournisseur TTS payant est approuvé par le PO (KI-024).
 | Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
 |---|---|---|---|---|
 | POST | `/tts/messages/{message_id}` | ÉL (propriétaire du message assistant) | → `{audio_url (présignée), cached: bool}` | 404, 503 tts_unavailable (le client bascule sur Web Speech API) |

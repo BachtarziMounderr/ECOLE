@@ -28,9 +28,11 @@ import { Route as AppLanguagesRouteImport } from './routes/app/languages'
 import { Route as AppOnboardingRouteImport } from './routes/app/onboarding'
 import { Route as ContentDocumentsRouteImport } from './routes/content/documents'
 import { Route as PlatformIndexRouteImport } from './routes/platform/index'
+import { Route as PlatformAiRouteImport } from './routes/platform/ai'
 import { Route as PlatformAuditRouteImport } from './routes/platform/audit'
 import { Route as PlatformLanguagesRouteImport } from './routes/platform/languages'
 import { Route as PlatformSettingsRouteImport } from './routes/platform/settings'
+import { Route as PlatformSituationsRouteImport } from './routes/platform/situations'
 import { Route as SchoolIndexRouteImport } from './routes/school/index'
 import { Route as SchoolImportsRouteImport } from './routes/school/imports'
 import { Route as SchoolInvitationsRouteImport } from './routes/school/invitations'
@@ -45,6 +47,8 @@ import { Route as AppPlacementCodeRouteImport } from './routes/app/placement/$co
 import { Route as AppReviewIndexRouteImport } from './routes/app/review/index'
 import { Route as AppReviewNotionsRouteImport } from './routes/app/review/notions'
 import { Route as AppReviewSessionRouteImport } from './routes/app/review/session'
+import { Route as AppSpeakIndexRouteImport } from './routes/app/speak/index'
+import { Route as AppSpeakConversationIdRouteImport } from './routes/app/speak/$conversationId'
 import { Route as ContentCoursesIndexRouteImport } from './routes/content/courses/index'
 import { Route as ContentCoursesCourseIdRouteImport } from './routes/content/courses/$courseId'
 import { Route as ContentLessonsLessonIdRouteImport } from './routes/content/lessons/$lessonId'
@@ -153,6 +157,11 @@ const PlatformIndexRoute = PlatformIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PlatformRoute,
 } as any)
+const PlatformAiRoute = PlatformAiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
+  getParentRoute: () => PlatformRoute,
+} as any)
 const PlatformAuditRoute = PlatformAuditRouteImport.update({
   id: '/audit',
   path: '/audit',
@@ -166,6 +175,11 @@ const PlatformLanguagesRoute = PlatformLanguagesRouteImport.update({
 const PlatformSettingsRoute = PlatformSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => PlatformRoute,
+} as any)
+const PlatformSituationsRoute = PlatformSituationsRouteImport.update({
+  id: '/situations',
+  path: '/situations',
   getParentRoute: () => PlatformRoute,
 } as any)
 const SchoolIndexRoute = SchoolIndexRouteImport.update({
@@ -236,6 +250,16 @@ const AppReviewNotionsRoute = AppReviewNotionsRouteImport.update({
 const AppReviewSessionRoute = AppReviewSessionRouteImport.update({
   id: '/review/session',
   path: '/review/session',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSpeakIndexRoute = AppSpeakIndexRouteImport.update({
+  id: '/speak/',
+  path: '/speak/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSpeakConversationIdRoute = AppSpeakConversationIdRouteImport.update({
+  id: '/speak/$conversationId',
+  path: '/speak/$conversationId',
   getParentRoute: () => AppRoute,
 } as any)
 const ContentCoursesIndexRoute = ContentCoursesIndexRouteImport.update({
@@ -318,9 +342,11 @@ export interface FileRoutesByFullPath {
   '/app/languages': typeof AppLanguagesRoute
   '/app/onboarding': typeof AppOnboardingRoute
   '/content/documents': typeof ContentDocumentsRoute
+  '/platform/ai': typeof PlatformAiRoute
   '/platform/audit': typeof PlatformAuditRoute
   '/platform/languages': typeof PlatformLanguagesRoute
   '/platform/settings': typeof PlatformSettingsRoute
+  '/platform/situations': typeof PlatformSituationsRoute
   '/school/imports': typeof SchoolImportsRoute
   '/school/invitations': typeof SchoolInvitationsRoute
   '/school/settings': typeof SchoolSettingsRoute
@@ -335,6 +361,7 @@ export interface FileRoutesByFullPath {
   '/app/placement/$code': typeof AppPlacementCodeRoute
   '/app/review/notions': typeof AppReviewNotionsRoute
   '/app/review/session': typeof AppReviewSessionRoute
+  '/app/speak/$conversationId': typeof AppSpeakConversationIdRoute
   '/content/courses/$courseId': typeof ContentCoursesCourseIdRoute
   '/content/lessons/$lessonId': typeof ContentLessonsLessonIdRoute
   '/platform/schools/$schoolId': typeof PlatformSchoolsSchoolIdRoute
@@ -342,6 +369,7 @@ export interface FileRoutesByFullPath {
   '/school/students/$studentId': typeof SchoolStudentsStudentIdRoute
   '/app/learn/': typeof AppLearnIndexRoute
   '/app/review/': typeof AppReviewIndexRoute
+  '/app/speak/': typeof AppSpeakIndexRoute
   '/content/courses/': typeof ContentCoursesIndexRoute
   '/platform/schools/': typeof PlatformSchoolsIndexRoute
   '/school/classes/': typeof SchoolClassesIndexRoute
@@ -364,9 +392,11 @@ export interface FileRoutesByTo {
   '/app/languages': typeof AppLanguagesRoute
   '/app/onboarding': typeof AppOnboardingRoute
   '/content/documents': typeof ContentDocumentsRoute
+  '/platform/ai': typeof PlatformAiRoute
   '/platform/audit': typeof PlatformAuditRoute
   '/platform/languages': typeof PlatformLanguagesRoute
   '/platform/settings': typeof PlatformSettingsRoute
+  '/platform/situations': typeof PlatformSituationsRoute
   '/school/imports': typeof SchoolImportsRoute
   '/school/invitations': typeof SchoolInvitationsRoute
   '/school/settings': typeof SchoolSettingsRoute
@@ -381,6 +411,7 @@ export interface FileRoutesByTo {
   '/app/placement/$code': typeof AppPlacementCodeRoute
   '/app/review/notions': typeof AppReviewNotionsRoute
   '/app/review/session': typeof AppReviewSessionRoute
+  '/app/speak/$conversationId': typeof AppSpeakConversationIdRoute
   '/content/courses/$courseId': typeof ContentCoursesCourseIdRoute
   '/content/lessons/$lessonId': typeof ContentLessonsLessonIdRoute
   '/platform/schools/$schoolId': typeof PlatformSchoolsSchoolIdRoute
@@ -388,6 +419,7 @@ export interface FileRoutesByTo {
   '/school/students/$studentId': typeof SchoolStudentsStudentIdRoute
   '/app/learn': typeof AppLearnIndexRoute
   '/app/review': typeof AppReviewIndexRoute
+  '/app/speak': typeof AppSpeakIndexRoute
   '/content/courses': typeof ContentCoursesIndexRoute
   '/platform/schools': typeof PlatformSchoolsIndexRoute
   '/school/classes': typeof SchoolClassesIndexRoute
@@ -415,9 +447,11 @@ export interface FileRoutesById {
   '/app/languages': typeof AppLanguagesRoute
   '/app/onboarding': typeof AppOnboardingRoute
   '/content/documents': typeof ContentDocumentsRoute
+  '/platform/ai': typeof PlatformAiRoute
   '/platform/audit': typeof PlatformAuditRoute
   '/platform/languages': typeof PlatformLanguagesRoute
   '/platform/settings': typeof PlatformSettingsRoute
+  '/platform/situations': typeof PlatformSituationsRoute
   '/school/imports': typeof SchoolImportsRoute
   '/school/invitations': typeof SchoolInvitationsRoute
   '/school/settings': typeof SchoolSettingsRoute
@@ -432,6 +466,7 @@ export interface FileRoutesById {
   '/app/placement/$code': typeof AppPlacementCodeRoute
   '/app/review/notions': typeof AppReviewNotionsRoute
   '/app/review/session': typeof AppReviewSessionRoute
+  '/app/speak/$conversationId': typeof AppSpeakConversationIdRoute
   '/content/courses/$courseId': typeof ContentCoursesCourseIdRoute
   '/content/lessons/$lessonId': typeof ContentLessonsLessonIdRoute
   '/platform/schools/$schoolId': typeof PlatformSchoolsSchoolIdRoute
@@ -439,6 +474,7 @@ export interface FileRoutesById {
   '/school/students/$studentId': typeof SchoolStudentsStudentIdRoute
   '/app/learn/': typeof AppLearnIndexRoute
   '/app/review/': typeof AppReviewIndexRoute
+  '/app/speak/': typeof AppSpeakIndexRoute
   '/content/courses/': typeof ContentCoursesIndexRoute
   '/platform/schools/': typeof PlatformSchoolsIndexRoute
   '/school/classes/': typeof SchoolClassesIndexRoute
@@ -467,9 +503,11 @@ export interface FileRouteTypes {
     | '/app/languages'
     | '/app/onboarding'
     | '/content/documents'
+    | '/platform/ai'
     | '/platform/audit'
     | '/platform/languages'
     | '/platform/settings'
+    | '/platform/situations'
     | '/school/imports'
     | '/school/invitations'
     | '/school/settings'
@@ -484,6 +522,7 @@ export interface FileRouteTypes {
     | '/app/placement/$code'
     | '/app/review/notions'
     | '/app/review/session'
+    | '/app/speak/$conversationId'
     | '/content/courses/$courseId'
     | '/content/lessons/$lessonId'
     | '/platform/schools/$schoolId'
@@ -491,6 +530,7 @@ export interface FileRouteTypes {
     | '/school/students/$studentId'
     | '/app/learn/'
     | '/app/review/'
+    | '/app/speak/'
     | '/content/courses/'
     | '/platform/schools/'
     | '/school/classes/'
@@ -513,9 +553,11 @@ export interface FileRouteTypes {
     | '/app/languages'
     | '/app/onboarding'
     | '/content/documents'
+    | '/platform/ai'
     | '/platform/audit'
     | '/platform/languages'
     | '/platform/settings'
+    | '/platform/situations'
     | '/school/imports'
     | '/school/invitations'
     | '/school/settings'
@@ -530,6 +572,7 @@ export interface FileRouteTypes {
     | '/app/placement/$code'
     | '/app/review/notions'
     | '/app/review/session'
+    | '/app/speak/$conversationId'
     | '/content/courses/$courseId'
     | '/content/lessons/$lessonId'
     | '/platform/schools/$schoolId'
@@ -537,6 +580,7 @@ export interface FileRouteTypes {
     | '/school/students/$studentId'
     | '/app/learn'
     | '/app/review'
+    | '/app/speak'
     | '/content/courses'
     | '/platform/schools'
     | '/school/classes'
@@ -563,9 +607,11 @@ export interface FileRouteTypes {
     | '/app/languages'
     | '/app/onboarding'
     | '/content/documents'
+    | '/platform/ai'
     | '/platform/audit'
     | '/platform/languages'
     | '/platform/settings'
+    | '/platform/situations'
     | '/school/imports'
     | '/school/invitations'
     | '/school/settings'
@@ -580,6 +626,7 @@ export interface FileRouteTypes {
     | '/app/placement/$code'
     | '/app/review/notions'
     | '/app/review/session'
+    | '/app/speak/$conversationId'
     | '/content/courses/$courseId'
     | '/content/lessons/$lessonId'
     | '/platform/schools/$schoolId'
@@ -587,6 +634,7 @@ export interface FileRouteTypes {
     | '/school/students/$studentId'
     | '/app/learn/'
     | '/app/review/'
+    | '/app/speak/'
     | '/content/courses/'
     | '/platform/schools/'
     | '/school/classes/'
@@ -748,6 +796,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformIndexRouteImport
       parentRoute: typeof PlatformRoute
     }
+    '/platform/ai': {
+      id: '/platform/ai'
+      path: '/ai'
+      fullPath: '/platform/ai'
+      preLoaderRoute: typeof PlatformAiRouteImport
+      parentRoute: typeof PlatformRoute
+    }
     '/platform/audit': {
       id: '/platform/audit'
       path: '/audit'
@@ -767,6 +822,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/platform/settings'
       preLoaderRoute: typeof PlatformSettingsRouteImport
+      parentRoute: typeof PlatformRoute
+    }
+    '/platform/situations': {
+      id: '/platform/situations'
+      path: '/situations'
+      fullPath: '/platform/situations'
+      preLoaderRoute: typeof PlatformSituationsRouteImport
       parentRoute: typeof PlatformRoute
     }
     '/school/': {
@@ -867,6 +929,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppReviewSessionRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/speak/': {
+      id: '/app/speak/'
+      path: '/speak'
+      fullPath: '/app/speak/'
+      preLoaderRoute: typeof AppSpeakIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/speak/$conversationId': {
+      id: '/app/speak/$conversationId'
+      path: '/speak/$conversationId'
+      fullPath: '/app/speak/$conversationId'
+      preLoaderRoute: typeof AppSpeakConversationIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/content/courses/': {
       id: '/content/courses/'
       path: '/courses'
@@ -961,8 +1037,10 @@ interface AppRouteChildren {
   AppPlacementCodeRoute: typeof AppPlacementCodeRoute
   AppReviewNotionsRoute: typeof AppReviewNotionsRoute
   AppReviewSessionRoute: typeof AppReviewSessionRoute
+  AppSpeakConversationIdRoute: typeof AppSpeakConversationIdRoute
   AppLearnIndexRoute: typeof AppLearnIndexRoute
   AppReviewIndexRoute: typeof AppReviewIndexRoute
+  AppSpeakIndexRoute: typeof AppSpeakIndexRoute
   AppLearnAssessmentLessonIdRoute: typeof AppLearnAssessmentLessonIdRoute
   AppLearnCoursesCourseIdRoute: typeof AppLearnCoursesCourseIdRoute
   AppLearnLessonsLessonIdRoute: typeof AppLearnLessonsLessonIdRoute
@@ -975,8 +1053,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppPlacementCodeRoute: AppPlacementCodeRoute,
   AppReviewNotionsRoute: AppReviewNotionsRoute,
   AppReviewSessionRoute: AppReviewSessionRoute,
+  AppSpeakConversationIdRoute: AppSpeakConversationIdRoute,
   AppLearnIndexRoute: AppLearnIndexRoute,
   AppReviewIndexRoute: AppReviewIndexRoute,
+  AppSpeakIndexRoute: AppSpeakIndexRoute,
   AppLearnAssessmentLessonIdRoute: AppLearnAssessmentLessonIdRoute,
   AppLearnCoursesCourseIdRoute: AppLearnCoursesCourseIdRoute,
   AppLearnLessonsLessonIdRoute: AppLearnLessonsLessonIdRoute,
@@ -1002,18 +1082,22 @@ const ContentRouteWithChildren =
   ContentRoute._addFileChildren(ContentRouteChildren)
 
 interface PlatformRouteChildren {
+  PlatformAiRoute: typeof PlatformAiRoute
   PlatformAuditRoute: typeof PlatformAuditRoute
   PlatformLanguagesRoute: typeof PlatformLanguagesRoute
   PlatformSettingsRoute: typeof PlatformSettingsRoute
+  PlatformSituationsRoute: typeof PlatformSituationsRoute
   PlatformIndexRoute: typeof PlatformIndexRoute
   PlatformSchoolsSchoolIdRoute: typeof PlatformSchoolsSchoolIdRoute
   PlatformSchoolsIndexRoute: typeof PlatformSchoolsIndexRoute
 }
 
 const PlatformRouteChildren: PlatformRouteChildren = {
+  PlatformAiRoute: PlatformAiRoute,
   PlatformAuditRoute: PlatformAuditRoute,
   PlatformLanguagesRoute: PlatformLanguagesRoute,
   PlatformSettingsRoute: PlatformSettingsRoute,
+  PlatformSituationsRoute: PlatformSituationsRoute,
   PlatformIndexRoute: PlatformIndexRoute,
   PlatformSchoolsSchoolIdRoute: PlatformSchoolsSchoolIdRoute,
   PlatformSchoolsIndexRoute: PlatformSchoolsIndexRoute,

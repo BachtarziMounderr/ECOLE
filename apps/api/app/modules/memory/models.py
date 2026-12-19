@@ -147,3 +147,20 @@ class ReviewEvent(Base):
     received_at: Mapped[datetime] = mapped_column(server_default=func.now())
     clock_adjusted: Mapped[bool] = mapped_column(default=False)
     device_id: Mapped[str | None] = mapped_column(String(64))
+
+
+class LearnerErrorStat(Base):
+    """Recurring errors per learner and notion, both paths (AI_ARCHITECTURE §10)."""
+
+    __tablename__ = "learner_error_stats"
+    __table_args__ = (UniqueConstraint("user_id", "notion_id", "path"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    notion_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("notions.id", ondelete="CASCADE"))
+    language_code: Mapped[str] = mapped_column(ForeignKey("languages.code"))
+    path: Mapped[str] = mapped_column(String(20))  # school | communication
+    occurrences: Mapped[int] = mapped_column(default=0)
+    # Timestamps of the occurrences of the last 30 days (recurring = 3 or more).
+    recent: Mapped[list[str]] = mapped_column(JSONB, default=list, server_default="[]")
+    last_occurred_at: Mapped[datetime]

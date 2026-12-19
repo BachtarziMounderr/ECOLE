@@ -32,7 +32,9 @@ test('a notion seen in a lesson is reused in the recommended conversation', asyn
   await shot(page, 'p11-bridge')
 
   await recommended.getByRole('button', { name: 'Commencer' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Parler de ses projets' })).toBeVisible()
+  // Starting a conversation takes about 1 s alone but passed 10 s with 4 browsers on the single
+  // local API process (KI-031): this wait gets 30 s.
+  await expect(page.getByRole('heading', { level: 1, name: 'Parler de ses projets' })).toBeVisible({ timeout: 30_000 })
   await expect(page.getByRole('region', { name: 'Notions vues en cours à réutiliser' })).toBeVisible()
   await page.getByLabel('Ton message').fill('Next summer I am going to visit my aunt in Bejaia.')
   await page.getByRole('button', { name: 'Envoyer' }).click()

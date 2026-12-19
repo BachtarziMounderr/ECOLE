@@ -26,7 +26,7 @@
 | **11** | Pont P1→P2, situations recommandées, adaptation dynamique du niveau (propositions + confirmation) | E2E : leçon « past simple » → conversation recommandée qui la cible → usage noté dans le SRS | — |
 | **12** | Progression & historique élève (par langue/compétence), **suivi professeur** (classes, élèves, résultats, activité, erreurs fréquentes, notions difficiles/à revoir, historique autorisé) | E2E : le prof voit les résultats de sa classe et pas ceux d'une autre | — |
 | **13** | PWA installable, paquets hors-ligne, file d'événements, `/sync`, multi-appareils, Web Push + centre de notifications | E2E Playwright offline → reconnexion → état synchronisé | Clés VAPID (générées localement) |
-| **14** | Tests transversaux, audit sécurité (`/security-review`, revue indépendante), accessibilité WCAG 2.2 AA, performance, suite d'évaluation IA | Rapports d'audit + correctifs ; toutes les suites vertes | — |
+| **14** | Tests transversaux, audit sécurité (`/security-review`, revue indépendante), accessibilité WCAG 2.2 AA, performance, suite d'évaluation IA | Rapports d'audit + correctifs ; toutes les suites vertes | Testé (2026-12-20) |
 | **15** | Documentation finale, `docs/DEPLOYMENT.md` (procédure de déploiement), sauvegardes, recette section par section du CDC | Checklist de livraison (mission §19) | Hébergement, e-mail, avis juridique (DEC-043) |
 
 ## Jalons de validation PO

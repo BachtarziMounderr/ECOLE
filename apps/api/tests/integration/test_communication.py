@@ -419,7 +419,7 @@ async def test_purge_after_retention(client: AsyncClient, owner_db: AsyncSession
     row = await owner_db.get(Conversation, uuid.UUID(conv["id"]))
     assert row is not None
     assert row.purge_after > date.today() + timedelta(days=360)
-    row.purge_after = date.today() - timedelta(days=1)
+    row.purge_after = utcnow().date() - timedelta(days=1)
     await owner_db.commit()
     factory = async_sessionmaker(owner_db.bind, expire_on_commit=False)
     async with factory() as session, session.begin():

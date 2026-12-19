@@ -197,11 +197,10 @@ function DeleteSection({ me, disabled }: { me: Me; disabled: boolean }) {
   const [open, setOpen] = useState(false)
   const [password, setPassword] = useState('')
   const remove = useMutation({
-    mutationFn: async () => {
-      await disablePush()
-      return unwrap(api.POST('/api/v1/me/delete-account', { body: { password } }))
-    },
+    mutationFn: () => unwrap(api.POST('/api/v1/me/delete-account', { body: { password } })),
     onSuccess: async () => {
+      // Only once deleted: a wrong password must not silently turn this device's pushes off.
+      await disablePush()
       clearSnapshot()
       await deleteOfflineData(me.id).catch(() => undefined)
       queryClient.clear()

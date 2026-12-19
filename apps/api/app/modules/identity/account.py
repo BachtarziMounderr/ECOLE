@@ -9,7 +9,7 @@ keep their historical statistics (DEC-008, DEC-053)."""
 
 import uuid
 
-from sqlalchemy import delete, exists, select
+from sqlalchemy import delete, exists, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.audit import audit
@@ -27,6 +27,8 @@ from app.modules.notifications.models import (
     NotificationPreference,
     PushSubscription,
 )
+from app.modules.organization.models import SchoolMembership
+from app.modules.school.models import CsvImport
 
 # Every table holding a learner's rows (FK to users), classified; a test keeps this complete.
 # Purged: Parcours 2, personal notices, secrets and the memory met only in conversations.
@@ -105,6 +107,31 @@ async def _purge_communication_memory(session: AsyncSession, user_id: uuid.UUID)
     )
 
 
+async def _scrub_school_records(session: AsyncSession, user: User) -> None:
+    """Identity copies outside the user row: the student number of the memberships and the
+    learner's lines in the parsed CSV imports of their schools (no FK, so not in the table
+    classification test)."""
+    await session.execute(
+        update(SchoolMembership)
+        .where(SchoolMembership.user_id == user.id)
+        .values(student_number=None)
+    )
+    email = user.email.lower()
+    schools = select(SchoolMembership.school_id).where(SchoolMembership.user_id == user.id)
+    for imported in (
+        await session.scalars(select(CsvImport).where(CsvImport.school_id.in_(schools)))
+    ).all():
+        rows = list(imported.rows or [])
+        changed = False
+        for index, row in enumerate(rows):
+            data = row.get("data") or {}
+            if email in {str(row.get("email") or "").lower(), str(data.get("email", "")).lower()}:
+                rows[index] = {**row, "data": {}, "email": None}
+                changed = True
+        if changed:
+            imported.rows = rows
+
+
 async def logout_others(session: AsyncSession, user_id: uuid.UUID, keep_family: uuid.UUID) -> None:
     await set_rls_context(session, role="system")
     await revoke_other_sessions(session, user_id, keep_family)
@@ -119,6 +146,13 @@ async def delete_account(session: AsyncSession, user_id: uuid.UUID, password: st
     if not await verify_password_async(user.password_hash, password):
         raise AppError(401, "invalid_credentials", "Mot de passe incorrect.")
     school_id = user.school_id
+    # Waits for a conversation being started (same key as communication.start, which holds it
+    # through the AI call): nothing of Parcours 2 can be written after this purge.
+    await session.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
+        {"k": f"conversation:{user_id}"},
+    )
+    await _scrub_school_records(session, user)
     # Parcours 2 and personal notices go entirely.
     await session.execute(delete(MessageFeedback).where(MessageFeedback.user_id == user_id))
     await session.execute(delete(Conversation).where(Conversation.user_id == user_id))

@@ -74,7 +74,7 @@ class SettingsPatch(StrictModel):
     bridge_lookback_days: int | None = Field(default=None, ge=1, le=90)
     ai_daily_messages_per_user: int | None = Field(default=None, ge=0, le=1000)
     conversation_retention_months: int | None = Field(default=None, ge=1, le=60)
-    audit_retention_months: int | None = Field(default=None, ge=1, le=120)
+    audit_retention_months: int | None = Field(default=None, ge=12, le=120)
     placement_up_threshold: float | None = Field(default=None, ge=1, le=100)
     placement_down_threshold: float | None = Field(default=None, ge=0, le=99)
     srs_daily_new_limit: int | None = Field(default=None, ge=0, le=100)

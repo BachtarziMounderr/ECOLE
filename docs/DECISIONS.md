@@ -400,3 +400,17 @@ Le suivi d'une classe (professeur de la classe, administration de l'école) affi
   - La purge passe par `purge_audit_logs(before)`, SECURITY DEFINER, qui refuse une rétention inférieure à 30 jours.
   - Le rôle applicatif n'a toujours ni UPDATE ni DELETE sur la table.
 - **Caddy.** La limite de 3 Mo des imports CSV visait l'ancien chemin `/api/school/imports`. Elle vise maintenant `/api/v1/school/imports`.
+
+### DEC-082 — Revue de sécurité de la Phase 14 — Décision CTO — 2026-12-20
+La revue indépendante n'a trouvé aucun problème grave ni moyen. Six points faibles ont été traités :
+- **Conversation en cours de démarrage.** La suppression du compte prend, en mode bloquant, le verrou `conversation:<id>` que tient le démarrage d'une conversation. Une conversation ne peut donc plus être créée après la purge.
+- **Copies d'identité gardées par l'école.** Le numéro d'élève des adhésions et les lignes de l'élève dans les imports CSV de ses écoles (données et e-mail) sont effacés.
+- **Push et mauvais mot de passe.** Le désabonnement push de l'appareil n'a lieu qu'après une suppression réussie : un mot de passe erroné ne coupe plus les notifications.
+- **Anciennes propositions bloquantes.** Une migration de données expire les propositions en attente faites depuis un niveau que l'élève n'a plus (héritage de l'ancien comportement de KI-027).
+- **Validation des fuseaux.** La liste des fuseaux est lue une seule fois, et non plus à chaque `PATCH /me`.
+- **Purge de l'audit.** `purge_audit_logs` refuse toute purge de moins de 12 mois (1 jour de tolérance). Le réglage ne descend pas sous 12 mois. Avec l'ancien plancher de 30 jours, une application compromise aurait pu effacer presque tout l'audit.
+
+**Décision du PO (L2).** À la suppression d'un compte, certains signaux dérivés des conversations sont conservés, sans aucun texte et jamais visibles par le personnel :
+- les révisions `source = conversation` des notions aussi vues en cours ;
+- les propositions et changements de niveau du parcours Communication.
+Ils restent liés à l'identifiant anonyme. Option : les effacer aussi. L'état de mémoire de ces notions serait alors recalculé sans eux.

@@ -18,6 +18,7 @@ from app.modules.memory import engine
 from app.modules.memory.models import LearnerNotion, LearningPath, NotionSource, SourceType
 from app.modules.notifications import service as notifications
 from app.modules.notifications.models import NotificationKind
+from app.modules.school.models import CsvImport, ImportStatus
 from tests.factories import DEFAULT_PASSWORD, make_user
 from tests.helpers import login
 from tests.integration.test_content import _school
@@ -102,6 +103,27 @@ async def test_a_learner_deletes_their_account(
     await owner_db.commit()
     await login(other_client, learner.email)
 
+    # Identity copies held by the school: the student number and the CSV import lines.
+    await owner_db.execute(
+        text("UPDATE school_memberships SET student_number = 'S-042' WHERE user_id = :u"),
+        {"u": learner.id},
+    )
+    imported = CsvImport(
+        school_id=s["school"].id,
+        uploaded_by=s["teacher"].id,
+        filename="eleves.csv",
+        status=ImportStatus.COMPLETED,
+        total_rows=2,
+        valid_rows=2,
+        error_rows=0,
+        rows=[
+            {"line": 2, "email": learner.email, "data": {"email": learner.email.upper()}},
+            {"line": 3, "email": "other@example.com", "data": {"email": "other@example.com"}},
+        ],
+    )
+    owner_db.add(imported)
+    await owner_db.commit()
+
     wrong = await client.post(f"{ME}/delete-account", json={"password": "not-the-password"})
     assert wrong.status_code == 401
     done = await client.post(f"{ME}/delete-account", json={"password": DEFAULT_PASSWORD})
@@ -113,6 +135,14 @@ async def test_a_learner_deletes_their_account(
     assert row is not None and row.status == UserStatus.DELETED and row.deleted_at is not None
     assert row.email == f"deleted+{learner.id}@invalid" and row.password_hash is None
     assert (row.first_name, row.last_name) == ("Compte", "supprimé")
+    numbers = await owner_db.scalar(
+        text("SELECT count(student_number) FROM school_memberships WHERE user_id = :u"),
+        {"u": learner.id},
+    )
+    assert numbers == 0
+    await owner_db.refresh(imported)
+    assert [r["email"] for r in imported.rows] == [None, "other@example.com"]
+    assert imported.rows[0]["data"] == {}
     # Parcours 2 and notices are gone, the school's Parcours 1 results stay.
     for table in ("conversations", "notifications"):
         n = await owner_db.scalar(

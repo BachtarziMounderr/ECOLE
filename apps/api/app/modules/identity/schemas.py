@@ -129,6 +129,9 @@ class MfaDisableIn(StrictModel):
     totp: str = Field(pattern=r"^\d{6}$")
 
 
+_ZONES = frozenset(available_timezones())  # read once: the tzdata walk is slow
+
+
 class MePatchIn(StrictModel):
     first_name: str | None = Field(default=None, min_length=1, max_length=100)
     last_name: str | None = Field(default=None, min_length=1, max_length=100)
@@ -139,6 +142,6 @@ class MePatchIn(StrictModel):
     @field_validator("timezone")
     @classmethod
     def _known_zone(cls, value: str | None) -> str | None:
-        if value is not None and value not in available_timezones():
+        if value is not None and value not in _ZONES:
             raise ValueError("unknown time zone")
         return value

@@ -44,12 +44,12 @@ async def test_audit_entries_past_retention_are_purged(
     async with AsyncSession(app_engine) as session, session.begin():
         await set_rls_context(session, role="system")
         assert await purge_audit(session, datetime.now(UTC)) >= 1
-        # The app role itself still cannot delete audit entries, nor purge recent ones.
+        # Nothing younger than 12 months can be purged, whatever the caller asks.
         with pytest.raises(DBAPIError):
             async with session.begin_nested():
                 await session.execute(
                     text("SELECT purge_audit_logs(:b)"),
-                    {"b": datetime.now(UTC) - timedelta(days=1)},
+                    {"b": datetime.now(UTC) - timedelta(days=200)},
                 )
     actions = set((await owner_db.scalars(text("SELECT action FROM audit_logs"))).all())
     assert "test.recent" in actions and "test.old" not in actions

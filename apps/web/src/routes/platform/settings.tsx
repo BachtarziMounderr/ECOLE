@@ -29,7 +29,7 @@ const schema = z
     bridge_lookback_days: int(1, 90),
     ai_daily_messages_per_user: int(0, 1000),
     conversation_retention_months: int(1, 60),
-    audit_retention_months: int(1, 120),
+    audit_retention_months: int(12, 120),
     placement_up_threshold: pct.min(1),
     placement_down_threshold: pct.max(99),
     srs_daily_new_limit: int(0, 100),

@@ -358,9 +358,14 @@ Super-Admin (MFA) :
 |---|---|---|---|---|
 | GET | `/progress/overview` | ÉL | → `{languages: [{language_code, level, p1: {lessons_validated, avg_score}, p2: {conversations, avg_score}, notions: {mastered, to_review}, streak_days, review_regularity_pct}]}` | |
 | GET | `/progress/{lang}` | ÉL | → `{by_skill: [{skill, score_pct}], mastered_notions, notions_to_review, results_timeline: [{date, path, score}], review_regularity}` | |
-| GET | `/progress/level-proposals` | ÉL | → `[LevelProposal{id, language_code, path, direction, window_avg, created_at}]` (pending) | |
-| POST | `/progress/level-proposals/{id}/accept` | ÉL | `{lower_level_change?: bool}` (pour `reinforce_lower` : renforcement seul par défaut) → `LearnerLanguage` | 404, 409 not_pending |
+| GET | `/progress/level-proposals` | ÉL | → `[LevelProposal{id, language_code, path, direction, from_level, to_level, window_avg, window_size, created_at, reinforcement_days?}]` (en attente ; une proposition devenue caduque expire) | |
+| POST | `/progress/level-proposals/{id}/accept` | ÉL | `{lower_level_change?: bool}` (pour `reinforce_lower` : renforcement seul par défaut) → `LevelState{language_code, level, reinforcement_level, reinforcement_until, outcome}` | 404, 409 not_pending |
 | POST | `/progress/level-proposals/{id}/decline` | ÉL | → 204 | 404 |
+| GET | `/progress/{lang}/level` | ÉL | → `LevelState` | 404 |
+| GET | `/progress/{lang}/level-history` | ÉL | → `[{from_level, to_level, reason: proposal_up\|proposal_down, changed_at}]` | 404 |
+| DELETE | `/progress/{lang}/reinforcement` | ÉL | arrête le renforcement en cours → 204 | 404 |
+
+Implémenté en Phase 11 (DEC-073) : propositions, décisions, renforcement et historique. `overview` et `/{lang}` (tableaux de progression) arrivent en Phase 12. `GET /communication/{lang}` renvoie aussi `personal_level` et `reinforcement_until` ; `level` y est le niveau des conversations (inférieur pendant un renforcement).
 
 ### 3.20 `history` — historique (§32)
 | Méthode | Chemin | Rôle | Requête → Réponse |

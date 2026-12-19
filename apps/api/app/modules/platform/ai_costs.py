@@ -20,9 +20,11 @@ from zoneinfo import ZoneInfo
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.clock import utcnow
+from app.core.db import get_session_factory
 from app.core.errors import AppError
 from app.core.ids import uuid7
 from app.core.redis import get_redis
+from app.core.rls import set_rls_context
 from app.integrations.llm.gateway import CallRecord
 from app.modules.platform.models import AIUsage, AIUsageFeature, AIUsageStatus
 from app.modules.platform.settings_store import load_raw_settings
@@ -190,6 +192,23 @@ async def consume_learner_quota(user_id: uuid.UUID, limit: int) -> None:
             "accessibles.",
             headers={"Retry-After": str(ttl)},
         )
+
+
+def billed(calls: list[CallRecord]) -> bool:
+    """True when the provider produced (and so billed) output in at least one call."""
+    return any(c.output_tokens > 0 for c in calls)
+
+
+async def record_detached(
+    *, user_id: uuid.UUID | None, feature: AIUsageFeature, calls: list[CallRecord]
+) -> None:
+    """`record` in its own transaction: the cost of a call stays recorded even when the
+    request that made it fails or rolls back afterwards."""
+    if not calls:
+        return
+    async with get_session_factory()() as session, session.begin():
+        await set_rls_context(session, role="system")
+        await record(session, user_id=user_id, school_id=None, feature=feature, calls=calls)
 
 
 async def refund_learner_quota(user_id: uuid.UUID) -> None:

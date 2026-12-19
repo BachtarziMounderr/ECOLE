@@ -180,10 +180,15 @@ erDiagram
 ## 5. Apprentissage
 
 ### `learner_languages` (§22)
-`id, user_id, language_code, level cefr NULL (à définir : test ou A1), level_source enum(placement, school, complete_beginner, level_change) NULL, path_school_enabled bool, path_communication_enabled bool, started_at, last_activity_at, placement_note, archived_at NULL` — UNIQUE(user_id, language_code).
+`id, user_id, language_code, level cefr NULL (à définir : test ou A1), level_source enum(placement, school, complete_beginner, level_change) NULL, path_school_enabled bool, path_communication_enabled bool, started_at, last_activity_at, placement_note, archived_at NULL, reinforcement_level NULL, reinforcement_until NULL` — UNIQUE(user_id, language_code).
 
-### `level_change_proposals` (§21, DEC-021)
-`id, user_id, language_code, path enum(school, communication), direction enum(up, reinforce_lower), window_avg numeric, window_activity_ids uuid[], status enum(pending, accepted, declined, expired), decided_at, created_at`.
+### `level_proposals` (§21, DEC-021, DEC-073)
+`id, user_id, language_code, path learning_path(school, communication), direction enum(up, reinforce_lower), from_level, to_level, window_avg float, window_size smallint, status enum(pending, accepted, declined, expired), outcome enum(level_up, reinforcement, level_down) NULL, created_at, decided_at NULL` — index unique partiel : une seule proposition `pending` par (user_id, language_code, path). La fenêtre n'est pas stockée : elle est recalculée à partir des activités postérieures à la dernière décision. RLS propriétaire.
+
+### `level_changes` (§21, REQ-LVL-006, DEC-073)
+`id, user_id, language_code, from_level, to_level, reason enum(proposal_up, proposal_down), proposal_id NULL (SET NULL), changed_at` — historique append-only du niveau personnel. RLS propriétaire (lecture professeur P1 en Phase 12 par fonctions dédiées).
+
+`learner_languages` reçoit `reinforcement_level NULL, reinforcement_until NULL` : renforcement ciblé du niveau inférieur accepté (DEC-012), sans changer `level`.
 
 ### `placement_sessions` (§19, DEC-027, DEC-070)
 `id, user_id, language_code, status(in_progress, completed, abandoned), bank_version, current_level, block_keys jsonb, results jsonb {niveau: taux}, answers jsonb, result_level NULL, applied bool, started_at, finished_at` — index unique partiel : une seule session `in_progress` par (user_id, language_code). RLS propriétaire. Les items et corrigés sont dans la banque versionnée du code (`app/modules/learning/placement_bank.py`) : pas de table `placement_items` au MVP.

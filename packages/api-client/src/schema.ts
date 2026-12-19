@@ -1610,6 +1610,108 @@ export interface paths {
         patch: operations["update_situation_api_v1_platform_situations__situation_id__patch"];
         trace?: never;
     };
+    "/api/v1/progress/level-proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Level Proposals */
+        get: operations["level_proposals_api_v1_progress_level_proposals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress/level-proposals/{proposal_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept */
+        post: operations["accept_api_v1_progress_level_proposals__proposal_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress/level-proposals/{proposal_id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline */
+        post: operations["decline_api_v1_progress_level_proposals__proposal_id__decline_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress/{lang}/level": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Level */
+        get: operations["level_api_v1_progress__lang__level_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress/{lang}/level-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Level History */
+        get: operations["level_history_api_v1_progress__lang__level_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress/{lang}/reinforcement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Stop Reinforcement */
+        delete: operations["stop_reinforcement_api_v1_progress__lang__reinforcement_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/school": {
         parameters: {
             query?: never;
@@ -2345,6 +2447,14 @@ export interface components {
             /** Monthly Budget Usd */
             monthly_budget_usd?: number | null;
         };
+        /** AcceptIn */
+        AcceptIn: {
+            /**
+             * Lower Level Change
+             * @default false
+             */
+            lower_level_change: boolean;
+        };
         /** AdminCreate */
         AdminCreate: {
             /**
@@ -2953,6 +3063,11 @@ export interface components {
             /** Errors */
             errors: number;
         };
+        /**
+         * Direction
+         * @enum {string}
+         */
+        Direction: "up" | "reinforce_lower";
         /** DocumentOut */
         DocumentOut: {
             /** Can Delete */
@@ -3788,6 +3903,11 @@ export interface components {
              */
             status: "locked" | "available" | "in_progress" | "validated" | "needs_reinforcement";
         };
+        /**
+         * LearningPath
+         * @enum {string}
+         */
+        LearningPath: "school" | "communication";
         /** LeaveIn */
         LeaveIn: {
             /** Reason */
@@ -3875,6 +3995,23 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** LevelChangeOut */
+        LevelChangeOut: {
+            /**
+             * Changed At
+             * Format: date-time
+             */
+            changed_at: string;
+            /** From Level */
+            from_level: string;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "proposal_up" | "proposal_down";
+            /** To Level */
+            to_level: string;
+        };
         /** LevelOut */
         LevelOut: {
             /** Code */
@@ -3893,11 +4030,50 @@ export interface components {
             /** Label Fr */
             label_fr?: string | null;
         };
+        /** LevelProposalOut */
+        LevelProposalOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            direction: components["schemas"]["Direction"];
+            /** From Level */
+            from_level: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Language Code */
+            language_code: string;
+            path: components["schemas"]["LearningPath"];
+            /** Reinforcement Days */
+            reinforcement_days?: number | null;
+            /** To Level */
+            to_level: string;
+            /** Window Avg */
+            window_avg: number;
+            /** Window Size */
+            window_size: number;
+        };
         /**
          * LevelSource
          * @enum {string}
          */
         LevelSource: "placement" | "school" | "complete_beginner" | "level_change";
+        /** LevelStateOut */
+        LevelStateOut: {
+            /** Language Code */
+            language_code: string;
+            /** Level */
+            level: string | null;
+            outcome?: components["schemas"]["ProposalOutcome"] | null;
+            /** Reinforcement Level */
+            reinforcement_level: string | null;
+            /** Reinforcement Until */
+            reinforcement_until: string | null;
+        };
         /** LibraryCourse */
         LibraryCourse: {
             /** Cefr Level */
@@ -4239,10 +4415,14 @@ export interface components {
             level: string | null;
             /** Path Enabled */
             path_enabled: boolean;
+            /** Personal Level */
+            personal_level: string | null;
             quota: components["schemas"]["QuotaOut"];
             /** Recent */
             recent: components["schemas"]["ConversationListItem"][];
             recommendation: components["schemas"]["RecommendationOut"] | null;
+            /** Reinforcement Until */
+            reinforcement_until: string | null;
             /** Situations */
             situations: components["schemas"]["SituationOut"][];
         };
@@ -4410,6 +4590,11 @@ export interface components {
             /** Last Name */
             last_name: string;
         };
+        /**
+         * ProposalOutcome
+         * @enum {string}
+         */
+        ProposalOutcome: "level_up" | "reinforcement" | "level_down";
         /**
          * PublicationStatus
          * @enum {string}
@@ -4706,6 +4891,8 @@ export interface components {
             lesson_pass_threshold: number;
             /** Level Down Threshold */
             level_down_threshold: number;
+            /** Level Reinforcement Days */
+            level_reinforcement_days: number;
             /** Level Up Threshold */
             level_up_threshold: number;
             /** Level Window Conversations */
@@ -4736,6 +4923,8 @@ export interface components {
             lesson_pass_threshold?: number | null;
             /** Level Down Threshold */
             level_down_threshold?: number | null;
+            /** Level Reinforcement Days */
+            level_reinforcement_days?: number | null;
             /** Level Up Threshold */
             level_up_threshold?: number | null;
             /** Level Window Conversations */
@@ -8954,6 +9143,181 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SituationAdminOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    level_proposals_api_v1_progress_level_proposals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LevelProposalOut"][];
+                };
+            };
+        };
+    };
+    accept_api_v1_progress_level_proposals__proposal_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LevelStateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decline_api_v1_progress_level_proposals__proposal_id__decline_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    level_api_v1_progress__lang__level_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lang: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LevelStateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    level_history_api_v1_progress__lang__level_history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lang: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LevelChangeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_reinforcement_api_v1_progress__lang__reinforcement_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lang: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

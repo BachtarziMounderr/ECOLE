@@ -12,13 +12,14 @@ from datetime import date, datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.authz import Principal
 from app.core.clock import utcnow
 from app.core.errors import AppError, not_found
 from app.core.ids import uuid7
+from app.core.rate_limit import hit
 from app.domain import bridge
 from app.domain.conversation import (
     ERROR_CATEGORIES,
@@ -59,12 +60,14 @@ from app.modules.memory.models import (
 from app.modules.platform import ai_costs
 from app.modules.platform.models import AIUsageFeature, Language
 from app.modules.platform.settings_store import load_pedagogy_settings
+from app.modules.progress import service as progress
 from app.prompts.conversation_summary.v1.schema import ConversationSummaryOutput
 from app.prompts.conversation_turn.v1.schema import ConversationTurnOutput
 
 TURN_VERSION = "v1"
 SUMMARY_VERSION = "v1"
 MAX_TURNS = 60  # AI_ARCHITECTURE §9: past it, the learner starts a new conversation
+TURN_RATE_LIMIT = 20  # starts + sends per learner per 5 minutes
 WINDOW_MESSAGES = 16  # last 8 turns sent verbatim
 SUMMARY_AFTER_MESSAGES = 24  # 12 turns: older messages are summarised (DEC-037)
 SUMMARY_EVERY_MESSAGES = 16  # regenerated every 8 turns past the threshold
@@ -132,7 +135,10 @@ class ConversationListItem(BaseModel):
 
 class OverviewOut(BaseModel):
     language_code: str
+    # Level the conversations use: the personal level, or the lower level being reinforced.
     level: str | None
+    personal_level: str | None
+    reinforcement_until: datetime | None
     path_enabled: bool
     ai_available: bool
     ai_unavailable_reason: str | None
@@ -253,7 +259,13 @@ def _require_open(language: LearnerLanguage) -> str:
             "Passe d'abord le test de positionnement pour que les conversations soient "
             "adaptées à ton niveau.",
         )
-    return language.level
+    return conversation_level(language)
+
+
+def conversation_level(language: LearnerLanguage) -> str:
+    """The personal level, or the lower level while a reinforcement is running (DEC-012)."""
+    assert language.level is not None
+    return progress.active_reinforcement(language, utcnow()) or language.level
 
 
 async def _conversation(
@@ -449,7 +461,7 @@ async def overview(session: AsyncSession, principal: Principal, lang: str) -> Ov
         await ai_costs.ensure_available(session, school_id=None)
     except AppError as exc:
         reason = exc.code
-    level = language.level
+    level = conversation_level(language) if language.level else None
     situations = await _situations(session, level) if level else []
     rec = (
         await recommendation(session, principal.user_id, lang, level, utcnow())
@@ -469,6 +481,10 @@ async def overview(session: AsyncSession, principal: Principal, lang: str) -> Ov
     return OverviewOut(
         language_code=lang,
         level=level,
+        personal_level=language.level,
+        reinforcement_until=(
+            language.reinforcement_until if level and level != language.level else None
+        ),
         path_enabled=language.path_communication_enabled,
         ai_available=reason is None,
         ai_unavailable_reason=reason,
@@ -562,6 +578,18 @@ async def _targets(
     return [(f"t{i + 1}", *found[k]) for i, k in enumerate(ids) if k in found]
 
 
+async def _serialize_learner(session: AsyncSession, principal: Principal) -> None:
+    """Starts and sends of one learner run one at a time (no two active conversations, no
+    client id race) and at a human pace."""
+    await hit(
+        "conversation_turn", str(principal.user_id), limit=TURN_RATE_LIMIT, window_seconds=300
+    )
+    await session.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
+        {"k": f"conversation:{principal.user_id}"},
+    )
+
+
 async def _call_turn(
     session: AsyncSession,
     principal: Principal,
@@ -578,27 +606,22 @@ async def _call_turn(
     except gateway.GatewayError as failure:
         # Atomic turn (AI_ARCHITECTURE §16): nothing of the turn is written before the AI
         # answers; only the usage record is kept.
-        await ai_costs.record(
-            session,
-            user_id=principal.user_id,
-            school_id=None,
-            feature=AIUsageFeature.CONVERSATION,
-            calls=failure.calls,
+        await ai_costs.record_detached(
+            user_id=principal.user_id, feature=AIUsageFeature.CONVERSATION, calls=failure.calls
         )
-        await session.commit()
-        await ai_costs.refund_learner_quota(principal.user_id)
+        # The quota comes back only when the provider billed nothing (timeout, outage): a
+        # model pushed into invalid output must not give unlimited free turns.
+        if not ai_costs.billed(failure.calls):
+            await ai_costs.refund_learner_quota(principal.user_id)
         raise AppError(
             503,
             "ai_unavailable",
             "L'assistant est momentanément indisponible. Ton message n'a pas été envoyé : "
             "réessaie dans un instant.",
         ) from failure
-    await ai_costs.record(
-        session,
-        user_id=principal.user_id,
-        school_id=None,
-        feature=AIUsageFeature.CONVERSATION,
-        calls=result.calls,
+    # Own transaction: the cost stays recorded even if the rest of the turn fails.
+    await ai_costs.record_detached(
+        user_id=principal.user_id, feature=AIUsageFeature.CONVERSATION, calls=result.calls
     )
     conversation.provider = result.provider
     conversation.model = result.model
@@ -657,6 +680,7 @@ def _purge_date(started: datetime, months: int) -> date:
 async def start(
     session: AsyncSession, principal: Principal, lang: str, body: StartIn
 ) -> ConversationOut:
+    await _serialize_learner(session, principal)
     language = await learner_language(session, principal, lang)
     level = _require_open(language)
     situation = await session.scalar(
@@ -744,8 +768,9 @@ async def send(
 ) -> tuple[TurnOut, bool]:
     """One turn. Returns (turn, needs_summary). A retried send with the same client id returns
     the stored turn and is not charged again."""
-    # The lock serialises the sends of one conversation, so a retried send waits for the
-    # first one and then finds it.
+    # The lock serialises the sends of one learner, so a retried send waits for the first one
+    # and then finds it.
+    await _serialize_learner(session, principal)
     conversation = await _conversation(session, principal, conversation_id, lock=True)
     existing = await session.scalar(
         select(ConversationMessage).where(
@@ -956,6 +981,18 @@ async def _finish(
     conversation.score = conversation_score(
         evaluated=conversation.evaluated_utterances, correct=conversation.correct_utterances
     )
+    await _targets_to_memory(session, conversation, now)
+    if conversation.status == ConversationStatus.COMPLETED and conversation.score is not None:
+        await session.flush()
+        # §21: a scored conversation may complete the Parcours 2 window.
+        await progress.evaluate(
+            session, conversation.user_id, conversation.language_code, LearningPath.COMMUNICATION
+        )
+
+
+async def _targets_to_memory(
+    session: AsyncSession, conversation: Conversation, now: datetime
+) -> None:
     if not conversation.target_usage:
         return
     config = await engine.srs_config(session)
@@ -1253,6 +1290,11 @@ async def summarize(session: AsyncSession, conversation_id: uuid.UUID) -> str:
             f"<previous_summary>{neutralize_learner(conversation.summary)}</previous_summary>\n"
         )
     prompt += f"<conversation>{_json(transcript)}</conversation>"
+    try:
+        # AI switched off or budget used up: the summary waits (the window still bounds it).
+        await ai_costs.ensure_available(session, school_id=None)
+    except AppError:
+        return "skipped"
     try:
         result = await gateway.generate_structured(
             AIFeature.CONVERSATION_SUMMARY,

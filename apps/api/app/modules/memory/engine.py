@@ -233,18 +233,10 @@ async def record_error(
     sample_at: datetime,
 ) -> None:
     """One more occurrence of an error on a notion (AI_ARCHITECTURE §10)."""
-    stat = await session.scalar(
-        select(LearnerErrorStat)
-        .where(
-            LearnerErrorStat.user_id == user_id,
-            LearnerErrorStat.notion_id == notion.id,
-            LearnerErrorStat.path == path.value,
-        )
-        .with_for_update()
-    )
-    since = sample_at.timestamp() - 30 * 86400
-    if stat is None:
-        stat = LearnerErrorStat(
+    # INSERT .. ON CONFLICT: two concurrent first errors (offline replays) do not collide.
+    await session.execute(
+        insert(LearnerErrorStat)
+        .values(
             id=uuid7(),
             user_id=user_id,
             notion_id=notion.id,
@@ -254,7 +246,20 @@ async def record_error(
             recent=[],
             last_occurred_at=sample_at,
         )
-        session.add(stat)
+        .on_conflict_do_nothing(index_elements=["user_id", "notion_id", "path"])
+    )
+    stat = await session.scalar(
+        select(LearnerErrorStat)
+        .where(
+            LearnerErrorStat.user_id == user_id,
+            LearnerErrorStat.notion_id == notion.id,
+            LearnerErrorStat.path == path.value,
+        )
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    assert stat is not None
+    since = sample_at.timestamp() - 30 * 86400
     recent = [t for t in stat.recent if datetime.fromisoformat(t).timestamp() >= since]
     stat.recent = [*recent[-19:], sample_at.isoformat()]
     stat.occurrences += 1

@@ -33,6 +33,10 @@ class LearnerLanguage(UUIDPk, Base):
     started_at: Mapped[datetime] = mapped_column(server_default=func.now())
     last_activity_at: Mapped[datetime | None]
     placement_note: Mapped[str | None] = mapped_column(String(200))
+    # Accepted "reinforce the lower level" (DEC-012): Parcours 2 conversations use this level
+    # until the date, the personal level itself is unchanged.
+    reinforcement_level: Mapped[str | None] = mapped_column(ForeignKey("cefr_levels.code"))
+    reinforcement_until: Mapped[datetime | None]
     # Stopped by the learner: the history stays (§22), the language leaves the dashboard.
     archived_at: Mapped[datetime | None]
 

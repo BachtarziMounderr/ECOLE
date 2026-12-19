@@ -19,6 +19,7 @@ from app.modules.identity.router import auth_router, me_router
 from app.modules.learning.router import router as learning_router
 from app.modules.memory.router import router as memory_router
 from app.modules.platform.router import platform_router
+from app.modules.progress.router import router as progress_router
 from app.modules.school.router import join_router, school_router, teach_router
 
 
@@ -58,6 +59,7 @@ def create_app() -> FastAPI:
         learning_router,
         memory_router,
         communication_router,
+        progress_router,
     ):
         app.include_router(router, prefix="/api/v1")
     return app

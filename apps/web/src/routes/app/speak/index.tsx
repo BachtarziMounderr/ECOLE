@@ -9,6 +9,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { LanguageTabs } from '@/features/memory/language-tabs'
 import { useMemoryLanguages, validateLangSearch } from '@/features/memory/memory'
+import { LevelProposals, ReinforcementNotice } from '@/features/progress/level'
 import { CATEGORIES, SPEAK_KEY, useOverview, type Overview, type Situation } from '@/features/speak/speak'
 import { api, unwrap } from '@/lib/api'
 import { errorMessage } from '@/lib/errors'
@@ -62,6 +63,8 @@ function Body({ overview: o, lang }: { overview: Overview; lang: string }) {
   const blocked = !o.ai_available || o.quota.used >= o.quota.limit
   return (
     <>
+      <LevelProposals lang={lang} />
+      {o.reinforcement_until && o.level !== o.personal_level ? <ReinforcementNotice lang={lang} level={o.level} until={o.reinforcement_until} /> : null}
       {!o.ai_available ? (
         <Alert tone="info" title={t('speak.unavailable.title')}>
           {t(`speak.unavailable.${o.ai_unavailable_reason === 'ai_budget_exhausted' ? 'budget' : 'disabled'}`)}

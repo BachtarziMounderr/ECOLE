@@ -55,6 +55,7 @@ from app.modules.learning.models import (
 from app.modules.memory import engine as memory
 from app.modules.memory.models import LearningPath, SourceType
 from app.modules.platform.settings_store import load_pedagogy_settings, load_raw_settings
+from app.modules.progress import service as progress
 
 _rng = random.SystemRandom()
 AI_PRACTICE_PER_DAY = 20  # default of platform setting `ai_practice_per_user_per_day`
@@ -613,6 +614,10 @@ async def submit_assessment(
     if attempt.passed and not was_validated:
         await _lesson_to_memory(session, principal, opened)
     await session.flush()
+    # §21: a scored lesson may complete the Parcours 1 window (proposal only, DEC-021).
+    await progress.evaluate(
+        session, principal.user_id, opened.course.language_code, LearningPath.SCHOOL
+    )
     return await _submitted(
         session,
         principal,

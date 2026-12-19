@@ -353,6 +353,17 @@
         "title": "AISettingsPatch",
         "type": "object"
       },
+      "AcceptIn": {
+        "properties": {
+          "lower_level_change": {
+            "default": false,
+            "title": "Lower Level Change",
+            "type": "boolean"
+          }
+        },
+        "title": "AcceptIn",
+        "type": "object"
+      },
       "AdminCreate": {
         "additionalProperties": false,
         "properties": {
@@ -2112,6 +2123,14 @@
         ],
         "title": "DayUsage",
         "type": "object"
+      },
+      "Direction": {
+        "enum": [
+          "up",
+          "reinforce_lower"
+        ],
+        "title": "Direction",
+        "type": "string"
       },
       "DocumentOut": {
         "properties": {
@@ -4213,6 +4232,14 @@
         "title": "LearnerProgress",
         "type": "object"
       },
+      "LearningPath": {
+        "enum": [
+          "school",
+          "communication"
+        ],
+        "title": "LearningPath",
+        "type": "string"
+      },
       "LeaveIn": {
         "additionalProperties": false,
         "properties": {
@@ -4478,6 +4505,39 @@
         "title": "LessonSummary",
         "type": "object"
       },
+      "LevelChangeOut": {
+        "properties": {
+          "changed_at": {
+            "format": "date-time",
+            "title": "Changed At",
+            "type": "string"
+          },
+          "from_level": {
+            "title": "From Level",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "proposal_up",
+              "proposal_down"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "to_level": {
+            "title": "To Level",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from_level",
+          "to_level",
+          "reason",
+          "changed_at"
+        ],
+        "title": "LevelChangeOut",
+        "type": "object"
+      },
       "LevelOut": {
         "properties": {
           "code": {
@@ -4539,6 +4599,70 @@
         "title": "LevelPatch",
         "type": "object"
       },
+      "LevelProposalOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Direction"
+          },
+          "from_level": {
+            "title": "From Level",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "language_code": {
+            "title": "Language Code",
+            "type": "string"
+          },
+          "path": {
+            "$ref": "#/components/schemas/LearningPath"
+          },
+          "reinforcement_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reinforcement Days"
+          },
+          "to_level": {
+            "title": "To Level",
+            "type": "string"
+          },
+          "window_avg": {
+            "title": "Window Avg",
+            "type": "number"
+          },
+          "window_size": {
+            "title": "Window Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "language_code",
+          "path",
+          "direction",
+          "from_level",
+          "to_level",
+          "window_avg",
+          "window_size",
+          "created_at"
+        ],
+        "title": "LevelProposalOut",
+        "type": "object"
+      },
       "LevelSource": {
         "enum": [
           "placement",
@@ -4548,6 +4672,66 @@
         ],
         "title": "LevelSource",
         "type": "string"
+      },
+      "LevelStateOut": {
+        "properties": {
+          "language_code": {
+            "title": "Language Code",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProposalOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reinforcement_level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reinforcement Level"
+          },
+          "reinforcement_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reinforcement Until"
+          }
+        },
+        "required": [
+          "language_code",
+          "level",
+          "reinforcement_level",
+          "reinforcement_until"
+        ],
+        "title": "LevelStateOut",
+        "type": "object"
       },
       "LibraryCourse": {
         "properties": {
@@ -5545,6 +5729,17 @@
             "title": "Path Enabled",
             "type": "boolean"
           },
+          "personal_level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Personal Level"
+          },
           "quota": {
             "$ref": "#/components/schemas/QuotaOut"
           },
@@ -5565,6 +5760,18 @@
               }
             ]
           },
+          "reinforcement_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reinforcement Until"
+          },
           "situations": {
             "items": {
               "$ref": "#/components/schemas/SituationOut"
@@ -5576,6 +5783,8 @@
         "required": [
           "language_code",
           "level",
+          "personal_level",
+          "reinforcement_until",
           "path_enabled",
           "ai_available",
           "ai_unavailable_reason",
@@ -6138,6 +6347,15 @@
         ],
         "title": "ProfileConfirmation",
         "type": "object"
+      },
+      "ProposalOutcome": {
+        "enum": [
+          "level_up",
+          "reinforcement",
+          "level_down"
+        ],
+        "title": "ProposalOutcome",
+        "type": "string"
       },
       "PublicationStatus": {
         "enum": [
@@ -6970,6 +7188,10 @@
             "title": "Level Down Threshold",
             "type": "number"
           },
+          "level_reinforcement_days": {
+            "title": "Level Reinforcement Days",
+            "type": "integer"
+          },
           "level_up_threshold": {
             "title": "Level Up Threshold",
             "type": "number"
@@ -7005,6 +7227,7 @@
           "level_down_threshold",
           "level_window_lessons",
           "level_window_conversations",
+          "level_reinforcement_days",
           "bridge_lookback_days",
           "ai_daily_messages_per_user",
           "conversation_retention_months",
@@ -7084,6 +7307,19 @@
               }
             ],
             "title": "Level Down Threshold"
+          },
+          "level_reinforcement_days": {
+            "anyOf": [
+              {
+                "maximum": 90.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level Reinforcement Days"
           },
           "level_up_threshold": {
             "anyOf": [
@@ -14029,6 +14265,252 @@
         "summary": "Update Situation",
         "tags": [
           "platform"
+        ]
+      }
+    },
+    "/api/v1/progress/level-proposals": {
+      "get": {
+        "operationId": "level_proposals_api_v1_progress_level_proposals_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LevelProposalOut"
+                  },
+                  "title": "Response Level Proposals Api V1 Progress Level Proposals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Level Proposals",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
+    "/api/v1/progress/level-proposals/{proposal_id}/accept": {
+      "post": {
+        "operationId": "accept_api_v1_progress_level_proposals__proposal_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LevelStateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Accept",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
+    "/api/v1/progress/level-proposals/{proposal_id}/decline": {
+      "post": {
+        "operationId": "decline_api_v1_progress_level_proposals__proposal_id__decline_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decline",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
+    "/api/v1/progress/{lang}/level": {
+      "get": {
+        "operationId": "level_api_v1_progress__lang__level_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lang",
+            "required": true,
+            "schema": {
+              "maxLength": 8,
+              "minLength": 2,
+              "pattern": "^[a-z]{2,3}$",
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LevelStateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Level",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
+    "/api/v1/progress/{lang}/level-history": {
+      "get": {
+        "operationId": "level_history_api_v1_progress__lang__level_history_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lang",
+            "required": true,
+            "schema": {
+              "maxLength": 8,
+              "minLength": 2,
+              "pattern": "^[a-z]{2,3}$",
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LevelChangeOut"
+                  },
+                  "title": "Response Level History Api V1 Progress  Lang  Level History Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Level History",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
+    "/api/v1/progress/{lang}/reinforcement": {
+      "delete": {
+        "operationId": "stop_reinforcement_api_v1_progress__lang__reinforcement_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lang",
+            "required": true,
+            "schema": {
+              "maxLength": 8,
+              "minLength": 2,
+              "pattern": "^[a-z]{2,3}$",
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stop Reinforcement",
+        "tags": [
+          "progress"
         ]
       }
     },

@@ -41,6 +41,7 @@ from app.modules.organization.models import (
 from app.modules.schools.models import School, SchoolLanguage
 from app.seeds.library import seed_library
 from app.seeds.memory import seed_memory
+from app.seeds.progress import seed_level_proposal
 from app.seeds.situations import ensure_situations
 
 DEMO_PASSWORD = "Lingua-Demo-2026"  # noqa: S105 — public demo credential, refused in production
@@ -109,6 +110,9 @@ async def seed(session: AsyncSession) -> Seeded:
         ("rania", UserRole.STUDENT, "Rania", "Ferhat", None, 2009),
         ("sofiane", UserRole.STUDENT, "Sofiane", "Amrani", None, 1998),  # autonomous
         ("lea", UserRole.STUDENT, "Léa", "Mansouri", None, 2001),  # autonomous
+        # Phase 11: Nadia (bridge P1 -> P2 scenario) and Mehdi (pending level proposal).
+        ("nadia", UserRole.STUDENT, "Nadia", "Belkacem", None, 2000),  # autonomous
+        ("mehdi", UserRole.STUDENT, "Mehdi", "Larbi", None, 1999),  # autonomous
     ]
     for key, role, first, last, school, year in people:
         out.users[key] = _user(key, role, first, last, school, year)
@@ -197,7 +201,12 @@ async def seed(session: AsyncSession) -> Seeded:
                 level_source=LevelSource.SCHOOL,
             )
         )
-    for student, code, level in (("sofiane", "en", "B1"), ("lea", "de", "A2")):
+    for student, code, level in (
+        ("sofiane", "en", "B1"),
+        ("lea", "de", "A2"),
+        ("nadia", "en", "B1"),
+        ("mehdi", "en", "A2"),
+    ):
         session.add(
             LearnerLanguage(
                 id=uuid7(),
@@ -221,7 +230,10 @@ async def seed(session: AsyncSession) -> Seeded:
     await seed_library(session, u["superadmin"])
     await session.flush()
     await seed_memory(session, u["sofiane"], "en", "B1")
+    await seed_memory(session, u["nadia"], "en", "B1")
     await ensure_situations(session)
+    await session.flush()
+    await seed_level_proposal(session, u["mehdi"], "en")
     await session.commit()
     return out
 

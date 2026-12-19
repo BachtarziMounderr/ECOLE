@@ -46,7 +46,9 @@ class TargetNotionUsage(_Out):
 
 
 class ConversationTurnOutput(_Out):
-    reply: str = Field(min_length=1, max_length=1200)
+    # Generous cap: an over-long reply is trimmed by the backend (trim_reply), not rejected,
+    # so a learner cannot force failing (refunded) calls by asking for a long text.
+    reply: str = Field(min_length=1, max_length=6000)
     utterance_evaluable: bool
     wrote_in_target_language: bool
     feedback: list[FeedbackItem] = Field(default_factory=list, max_length=6)

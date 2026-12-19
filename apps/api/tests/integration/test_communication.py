@@ -301,6 +301,20 @@ async def test_ai_failure_stores_nothing_and_refunds(
     assert failed and failed > 0
 
 
+async def test_invalid_ai_output_is_not_refunded(
+    client: AsyncClient, owner_db: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Security review: a learner pushing the model into invalid output (billed calls) must
+    not get free, unlimited turns."""
+    learner = await _learner(owner_db)
+    await login(client, learner.email)
+    conv = await _start(client)
+    monkeypatch.setattr(mock, "SCENARIO", "invalid_json")
+    resp = await _say(client, conv["id"], GOOD)
+    assert resp.status_code == 503
+    assert (await client.get(f"{COM}/en")).json()["quota"]["used"] == 2
+
+
 async def test_ai_switched_off(client: AsyncClient, owner_db: AsyncSession) -> None:
     await _setting(owner_db, "ai_enabled", False)
     learner = await _learner(owner_db)
@@ -363,6 +377,12 @@ async def test_long_conversations_are_summarised(
         assert (await _say(client, conv["id"], f"{GOOD} Number {i}.")).status_code == 200
     assert ("summarize_conversation", conv["id"]) in _library
     factory = async_sessionmaker(owner_db.bind, expire_on_commit=False)
+    await _setting(owner_db, "ai_enabled", False)
+    async with factory() as session, session.begin():
+        await set_rls_context(session, role="system")
+        # AI switched off: the summary waits instead of calling the provider.
+        assert await service.summarize(session, uuid.UUID(conv["id"])) == "skipped"
+    await _setting(owner_db, "ai_enabled", True)
     async with factory() as session, session.begin():
         await set_rls_context(session, role="system")
         assert await service.summarize(session, uuid.UUID(conv["id"])) == "ok"
@@ -474,6 +494,10 @@ async def test_platform_manages_situations_budgets_and_sees_usage(
         f"/api/v1/platform/situations/{weekend['id']}", json={"min_level": "C2"}
     )
     assert bad.status_code == 422
+    nulls = await client.patch(
+        f"/api/v1/platform/situations/{weekend['id']}", json={"min_level": None}
+    )
+    assert nulls.status_code == 200 and nulls.json()["min_level"] == weekend["min_level"]
     off = await client.patch(
         f"/api/v1/platform/situations/{weekend['id']}", json={"is_active": False}
     )

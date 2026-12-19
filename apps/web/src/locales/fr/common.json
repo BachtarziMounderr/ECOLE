@@ -316,6 +316,7 @@
       "windows": "Fenêtres d'observation",
       "windowLessons": "Dernières leçons prises en compte",
       "windowConversations": "Dernières conversations prises en compte",
+      "reinforcementDays": "Durée d'un renforcement du niveau inférieur (jours)",
       "bridge": "Recul du pont leçons → conversations (jours)",
       "ai": "Usage de l'IA",
       "aiDaily": "Messages IA par élève et par jour",
@@ -1618,5 +1619,44 @@
     "hint": "Entrée pour envoyer, Maj + Entrée pour aller à la ligne",
     "send": "Envoyer",
     "retry": "Réessayer"
+  },
+  "level": {
+    "up": {
+      "title": "Passer au niveau {{level}} en {{language}} ?",
+      "body": "Sur {{window}}, ta moyenne est de {{avg}} % et aucun résultat n’est sous le seuil de validation. Le niveau suivant est peut-être à ta portée.",
+      "cta": "Passer en {{level}}",
+      "confirm": "Ton niveau personnel passera de {{from}} à {{to}}. Les conversations, les recommandations et les prochaines propositions s’y adapteront. Le niveau de ta classe ne change pas.",
+      "accept": "Passer en {{level}}"
+    },
+    "down": {
+      "title": "Renforcer le niveau {{level}} en {{language}} ?",
+      "body": "Sur {{window}}, ta moyenne est de {{avg}} %. Revoir les bases du niveau inférieur peut t’aider avant de continuer en {{from}}.",
+      "cta": "Choisir",
+      "confirm": "Choisis comment renforcer tes bases. Rien ne change sans ton accord.",
+      "choice": "Type de renforcement",
+      "reinforce": "Renforcer le niveau {{level}} pendant {{days}} jours",
+      "reinforceHelp": "Ton niveau reste {{from}}. Pendant ce temps, tes conversations se font au niveau inférieur. Tu peux arrêter quand tu veux.",
+      "lower": "Repasser au niveau {{level}}",
+      "lowerHelp": "Ton niveau personnel change. Le niveau de ta classe ne change pas.",
+      "acceptReinforce": "Commencer le renforcement",
+      "acceptLower": "Repasser en {{level}}"
+    },
+    "decline": "Rester en {{level}}",
+    "window": {
+      "lessons_one": "ta dernière leçon évaluée",
+      "lessons_other": "tes {{count}} dernières leçons évaluées",
+      "conversations_one": "ta dernière conversation notée",
+      "conversations_other": "tes {{count}} dernières conversations notées"
+    },
+    "done": {
+      "reinforcement": "Renforcement du niveau {{level}} activé.",
+      "changed": "Ton niveau est maintenant {{level}}.",
+      "declined": "Tu restes en {{level}}. Pas de nouvelle proposition avant une nouvelle série d’activités."
+    },
+    "reinforcement": {
+      "active": "Renforcement du niveau {{level}} jusqu’au {{date}} : tes conversations se font à ce niveau, ton niveau personnel ne change pas.",
+      "stop": "Arrêter le renforcement",
+      "stopped": "Renforcement arrêté."
+    }
   }
 }

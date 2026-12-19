@@ -152,8 +152,9 @@ async def update_situation(
     if situation is None or situation.school_id is not None:
         raise not_found()
     changes = body.model_dump(exclude_unset=True)
-    low = changes.get("min_level", situation.min_level)
-    high = changes.get("max_level", situation.max_level)
+    # An explicit null means "unchanged" (nulls are never written below).
+    low = changes.get("min_level") or situation.min_level
+    high = changes.get("max_level") or situation.max_level
     if CEFR_ORDER.index(low) > CEFR_ORDER.index(high):
         raise AppError(
             422, "validation_error", "Le niveau minimum doit précéder le niveau maximum."

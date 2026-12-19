@@ -9,6 +9,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { initialDraft, toAnswer, type Draft, type LearnerExercise, type SubmitResult } from '@/features/learn/answer'
 import { AIFeedback, ExercisePlayer } from '@/features/learn/exercise-player'
+import { LevelProposals, PROPOSALS_KEY } from '@/features/progress/level'
 import { api, ApiError, unwrap } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { errorMessage } from '@/lib/errors'
@@ -57,6 +58,7 @@ function Assessment() {
         title={t('practice.assessmentOf', { title: lesson.data.title })}
         description={t('practice.assessmentIntro', { count: attempt.data.exercises.length, threshold: attempt.data.pass_threshold })}
       />
+      {result ? <LevelProposals lang={lesson.data.language_code} /> : null}
       {result ? (
         <Results
           result={result}
@@ -114,6 +116,7 @@ function Questions({
       onDone(r)
       window.scrollTo({ top: 0 })
       void queryClient.invalidateQueries({ queryKey: ['learn'], predicate: (q) => q.queryKey[1] !== 'assessment' })
+      void queryClient.invalidateQueries({ queryKey: PROPOSALS_KEY })
     },
   })
   return (

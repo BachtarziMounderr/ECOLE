@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { speak } from '@/features/content/blocks'
 import { MEMORY_KEY } from '@/features/memory/memory'
 import { conversationKey, draftKey, SPEAK_KEY, type Conversation, type Message } from '@/features/speak/speak'
+import { PROPOSALS_KEY } from '@/features/progress/level'
 import { api, unwrap } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { errorMessage } from '@/lib/errors'
@@ -81,6 +82,7 @@ function Actions({ conversation: c }: { conversation: Conversation }) {
       setConfirm(null)
       await queryClient.invalidateQueries({ queryKey: SPEAK_KEY })
       await queryClient.invalidateQueries({ queryKey: MEMORY_KEY })
+      await queryClient.invalidateQueries({ queryKey: PROPOSALS_KEY })
     },
     onError: (err) => toast.error(errorMessage(err, t)),
   })

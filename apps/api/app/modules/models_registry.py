@@ -7,6 +7,7 @@ from app.modules.learning import models as learning_models
 from app.modules.memory import models as memory_models
 from app.modules.organization import models as organization_models
 from app.modules.platform import models as platform_models
+from app.modules.progress import models as progress_models
 from app.modules.school import models as school_models
 from app.modules.schools import models as schools_models
 
@@ -18,6 +19,7 @@ __all__ = [
     "memory_models",
     "organization_models",
     "platform_models",
+    "progress_models",
     "school_models",
     "schools_models",
 ]

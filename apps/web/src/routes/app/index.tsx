@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { ClassCover } from '@/features/dashboard/class-cover'
 import { Hero } from '@/features/dashboard/hero'
 import { LANGUAGES_KEY } from '@/features/learn/languages'
+import { LevelProposals } from '@/features/progress/level'
 import { dueKey } from '@/features/memory/memory'
 import { api, unwrap } from '@/lib/api'
 import { errorMessage } from '@/lib/errors'
@@ -53,6 +54,7 @@ function Home() {
             : t('dashboard.student.leadAutonomous')
         }
       />
+      <LevelProposals />
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Section title={t('home.student.classes')}>
           {memberships.isPending ? <Skeleton className="h-56" /> : null}

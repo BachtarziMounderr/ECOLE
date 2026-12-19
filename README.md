@@ -41,7 +41,7 @@ Deux écoles (École Horizon : anglais + allemand ; Institut Tassili : anglais),
 | Admins d'école | `admin.horizon`, `admin.tassili` |
 | Professeurs | `prof.anglais`, `prof.allemand` (Horizon), `prof.tassili` |
 | Élèves d'école | `amel`, `yanis` (Horizon), `rania` (Tassili), `ines` (**les deux écoles**) |
-| Apprenants autonomes | `sofiane`, `lea` |
+| Apprenants autonomes | `sofiane`, `lea`, `nadia` (scénario pont cours → conversation), `mehdi` (proposition de niveau en attente) |
 
 Code d'invitation de démo : `HORIZON-B1-2026` (classe Anglais B1).
 

@@ -49,6 +49,7 @@ class SettingsOut(BaseModel):
     level_down_threshold: float
     level_window_lessons: int
     level_window_conversations: int
+    level_reinforcement_days: int
     bridge_lookback_days: int
     ai_daily_messages_per_user: int
     conversation_retention_months: int
@@ -66,6 +67,7 @@ class SettingsPatch(StrictModel):
     level_down_threshold: float | None = Field(default=None, ge=0, le=99)
     level_window_lessons: int | None = Field(default=None, ge=1, le=50)
     level_window_conversations: int | None = Field(default=None, ge=1, le=50)
+    level_reinforcement_days: int | None = Field(default=None, ge=1, le=90)
     bridge_lookback_days: int | None = Field(default=None, ge=1, le=90)
     ai_daily_messages_per_user: int | None = Field(default=None, ge=0, le=1000)
     conversation_retention_months: int | None = Field(default=None, ge=1, le=60)

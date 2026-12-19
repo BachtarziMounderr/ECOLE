@@ -16,6 +16,8 @@ class PedagogySettings:
     level_down_threshold: float = 50
     level_window_lessons: int = 5
     level_window_conversations: int = 3
+    # Accepted "reinforce the lower level" (DEC-012): how long it lasts.
+    level_reinforcement_days: int = 14
     bridge_lookback_days: int = 14
     ai_daily_messages_per_user: int = 60
     conversation_retention_months: int = 12

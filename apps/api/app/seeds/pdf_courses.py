@@ -274,7 +274,7 @@ class Client:
         return resp.json() if resp.content else None
 
 
-def wait(client: Client, url: str, done: Any, what: str, timeout: float = 240) -> Any:
+def wait(client: Client, url: str, done: Any, what: str, timeout: float = 900) -> Any:
     deadline = time.monotonic() + timeout
     while True:
         data = client.ok("GET", url)

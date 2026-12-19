@@ -491,7 +491,10 @@ def _decode(cursor: str) -> tuple[datetime, str]:
     try:
         padded = cursor + "=" * (-len(cursor) % 4)
         data = json.loads(base64.urlsafe_b64decode(padded))
-        return datetime.fromisoformat(data["at"]), str(data["key"])
+        at = datetime.fromisoformat(data["at"])
+        if at.tzinfo is None:  # only cursors we issued: always timezone-aware
+            raise ValueError("naive cursor")
+        return at, str(data["key"])
     except (ValueError, KeyError, TypeError) as exc:
         raise AppError(422, "invalid_cursor", "Curseur invalide.") from exc
 

@@ -1,10 +1,13 @@
 """Teacher and school follow-up (Phase 12, §30, §40, DEC-007, RBAC_MATRIX §5).
 
 Every figure here is **Parcours 1 only** and comes from the SECURITY DEFINER `follow_*`
-functions (migration 37e2cacf6b7e): the class's active students, the lessons of the courses
-assigned to it, the notions of those lessons, events in the school's context. Staff never read
-the learners' personal tables directly and never see conversations or their reviews.
-`scope.class_in_scope` checks role → tenant → assignment first (out of scope: 404); the
+functions (migrations 37e2cacf6b7e, 5b8d1f0c2e44): the class's active students, the lessons
+of the courses assigned to it, the notions of those lessons, events in the school's context.
+Staff never read the learners' personal tables directly and never see conversations or their
+reviews.
+The SRS state shown to staff is **replayed from the non-conversation events only**: the stored
+projection mixes both paths (a class notion failed in a conversation would otherwise show as
+fragile). `scope.class_in_scope` checks role → tenant → assignment first (out of scope: 404); the
 functions check it again in the database.
 """
 
@@ -28,8 +31,19 @@ from app.domain.follow import (
     week_start,
     week_starts,
 )
+from app.domain.srs import (
+    ExerciseType,
+    NotionSignal,
+    ReviewInput,
+    ReviewSource,
+    SelfRating,
+    new_card_state,
+    recompute_status,
+    replay,
+)
 from app.modules.content.models import Course, Lesson, Notion
 from app.modules.identity.models import User
+from app.modules.memory import engine
 from app.modules.organization.models import ClassEnrollment, EnrollmentStatus, SchoolClass
 from app.modules.platform.settings_store import load_pedagogy_settings
 from app.modules.school import scope
@@ -187,6 +201,53 @@ async def _rows(session: AsyncSession, fn: str, **params: Any) -> list[Any]:
     return list(result.mappings().all())
 
 
+def _review_input(r: Any) -> ReviewInput:
+    return ReviewInput(
+        event_id=str(r["event_id"]),
+        reviewed_at=r["reviewed_at"],
+        source=ReviewSource(r["source"]),
+        exercise_type=ExerciseType(r["exercise_type"]) if r["exercise_type"] else None,
+        correct=r["correct"],
+        partial_score=r["partial_score"],
+        response_time_ms=r["response_time_ms"],
+        hint_used=bool(r["hint_used"]),
+        self_rating=SelfRating(r["self_rating"]) if r["self_rating"] else None,
+        signal=NotionSignal(r["signal"]) if r["signal"] else None,
+    )
+
+
+async def _p1_states(session: AsyncSession, rows: list[Any], now: datetime) -> list[Any]:
+    """SRS state of each (student, class notion) replayed from Parcours 1 events only (DEC-007,
+    DEC-075), with the same pure engine and settings as the learner's own projection."""
+    config = await engine.srs_config(session)
+    grouped: dict[uuid.UUID, list[Any]] = defaultdict(list)
+    for r in rows:
+        grouped[r["learner_notion_id"]].append(r)
+    states = []
+    for learner_notion_id, items in grouped.items():
+        head = items[0]
+        events = sorted(
+            (_review_input(r) for r in items if r["event_id"] is not None),
+            key=lambda e: (e.reviewed_at, e.event_id),
+        )
+        seen = min([head["first_seen_at"], *(e.reviewed_at for e in events[:1])])
+        start = new_card_state(seen, max(1, min(5, head["base_difficulty"] or 3)), config)
+        state = recompute_status(
+            replay(start, events, config, fuzz_seed=str(learner_notion_id)), now, config
+        )
+        states.append(
+            {
+                "user_id": head["user_id"],
+                "notion_id": head["notion_id"],
+                "status": "suspended" if head["suspended"] else state.status.value,
+                "due_at": state.due_at,
+                "lapses": state.lapses,
+                "last_reviewed_at": state.last_reviewed_at,
+            }
+        )
+    return states
+
+
 class _ClassData:
     """Everything one class's follow-up needs, read once through the follow functions."""
 
@@ -234,7 +295,7 @@ async def _load(session: AsyncSession, cls: SchoolClass, now: datetime) -> _Clas
     d.attempts = await _rows(
         session, "follow_exercise_attempts", c=c, since=now - timedelta(days=90)
     )
-    d.states = await _rows(session, "follow_notion_states", c=c)
+    d.states = await _p1_states(session, await _rows(session, "follow_notion_events", c=c), now)
     d.reviews = await _rows(session, "follow_reviews", c=c, since=now - timedelta(weeks=WEEKS))
     exercise_ids = {r["exercise_id"] for r in d.attempts}
     notion_ids = {r["notion_id"] for r in d.states}

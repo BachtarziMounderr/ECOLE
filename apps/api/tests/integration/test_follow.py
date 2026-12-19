@@ -3,6 +3,7 @@ classes only, never conversations (DEC-007); isolation (IDOR + RLS on the follow
 
 import uuid
 from collections.abc import AsyncIterator
+from datetime import timedelta
 from typing import Any
 
 import pytest
@@ -10,10 +11,20 @@ from httpx import AsyncClient
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.clock import utcnow
 from app.core.ids import uuid7
 from app.core.rls import set_rls_context
+from app.domain.leveling import Direction
 from app.modules.identity.models import UserRole
 from app.modules.learning.models import LearnerLanguage, LevelSource
+from app.modules.memory.models import LearningPath
+from app.modules.progress.models import (
+    LevelChange,
+    LevelChangeReason,
+    LevelProposal,
+    ProposalOutcome,
+    ProposalStatus,
+)
 from app.seeds.situations import ensure_situations
 from tests.factories import make_class, make_school, make_user
 from tests.helpers import login
@@ -56,6 +67,18 @@ async def _reviews_of(client: AsyncClient, class_id: str, student_id: str) -> in
     return int(row["reviews_done_30d"])
 
 
+async def _notion_view(client: AsyncClient, class_id: str, student_id: str) -> Any:
+    follow = (await client.get(f"{TEACH}/classes/{class_id}/follow")).json()
+    detail = (await client.get(f"{TEACH}/classes/{class_id}/students/{student_id}/follow")).json()
+    row = next(s for s in follow["students"] if s["id"] == student_id)
+    return (
+        follow["difficult_notions"],
+        follow["notions_to_review"],
+        detail["notions_to_review"],
+        row["due_reviews"],
+    )
+
+
 async def test_teacher_follows_parcours_1_of_their_class_only(
     client: AsyncClient, other_client: AsyncClient, owner_db: AsyncSession
 ) -> None:
@@ -91,6 +114,7 @@ async def test_teacher_follows_parcours_1_of_their_class_only(
     assert body["activity"][-1]["active_students"] == 1
     reviews_before = await _reviews_of(other_client, cid, sid)
     assert reviews_before > 0
+    notions_before = await _notion_view(other_client, cid, sid)
 
     # Parcours 2: a conversation reusing the class notion, with errors. None of it reaches
     # the teacher (DEC-007): no new review, no conversation error, no history entry.
@@ -104,6 +128,9 @@ async def test_teacher_follows_parcours_1_of_their_class_only(
     again = (await other_client.get(f"{TEACH}/classes/{cid}/follow")).json()
     fronts = {n["front"] for n in again["frequent_errors"] + again["difficult_notions"]}
     assert fronts <= {"go / went", "word order"}
+    # The SRS state staff see is replayed from Parcours 1 events only: a class notion failed in
+    # the conversation changes the learner's own memory, not the teacher's view (DEC-075).
+    assert await _notion_view(other_client, cid, sid) == notions_before
 
     detail = await other_client.get(f"{TEACH}/classes/{cid}/students/{sid}/follow")
     assert detail.status_code == 200, detail.text
@@ -169,7 +196,7 @@ async def test_follow_isolation(
     ):
         async with AsyncSession(app_engine) as session, session.begin():
             await set_rls_context(session, role=role, user_id=uid, school_id=school)
-            for fn in ("follow_class_students", "follow_lesson_progress", "follow_notion_states"):
+            for fn in ("follow_class_students", "follow_lesson_progress", "follow_notion_events"):
                 count = await session.scalar(
                     text(f"SELECT count(*) FROM {fn}(:c)"),  # noqa: S608
                     {"c": cid},
@@ -187,3 +214,66 @@ async def test_follow_isolation(
         )
         assert mine == 1
     assert uuid.UUID(str(sid))
+
+
+async def test_level_reached_through_conversations_stays_private(
+    client: AsyncClient, other_client: AsyncClient, owner_db: AsyncSession
+) -> None:
+    """A level accepted from a Parcours 2 proposal is the learner's own business: the teacher
+    keeps seeing the level held before it; a Parcours 1 change is shown (DEC-007, DEC-075)."""
+    s = await _setup(client, owner_db)
+    learner = s["learner"]
+    language = LearnerLanguage(
+        id=uuid7(),
+        user_id=learner.id,
+        language_code="en",
+        level="B1",
+        level_source=LevelSource.SCHOOL,
+    )
+    owner_db.add(language)
+    await owner_db.commit()
+    cid, sid = str(s["class"].id), str(learner.id)
+    await login(other_client, s["teacher"].email)
+
+    async def seen_level() -> str | None:
+        follow = (await other_client.get(f"{TEACH}/classes/{cid}/follow")).json()
+        return next(r["level"] for r in follow["students"] if r["id"] == sid)
+
+    async def change(path: LearningPath, src: str, dst: str, days_ago: int) -> None:
+        at = utcnow() - timedelta(days=days_ago)
+        proposal = LevelProposal(
+            id=uuid7(),
+            user_id=learner.id,
+            language_code="en",
+            path=path,
+            direction=Direction.UP,
+            from_level=src,
+            to_level=dst,
+            window_avg=95.0,
+            window_size=3,
+            status=ProposalStatus.ACCEPTED,
+            outcome=ProposalOutcome.LEVEL_UP,
+            created_at=at,
+            decided_at=at,
+        )
+        owner_db.add(proposal)
+        await owner_db.flush()
+        owner_db.add(
+            LevelChange(
+                id=uuid7(),
+                user_id=learner.id,
+                language_code="en",
+                from_level=src,
+                to_level=dst,
+                reason=LevelChangeReason.PROPOSAL_UP,
+                proposal_id=proposal.id,
+                changed_at=at,
+            )
+        )
+        language.level, language.level_source = dst, LevelSource.LEVEL_CHANGE
+        await owner_db.commit()
+
+    await change(LearningPath.COMMUNICATION, "B1", "B2", days_ago=3)
+    assert await seen_level() == "B1"
+    await change(LearningPath.SCHOOL, "B2", "C1", days_ago=1)
+    assert await seen_level() == "C1"

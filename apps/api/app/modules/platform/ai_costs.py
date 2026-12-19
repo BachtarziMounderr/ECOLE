@@ -17,6 +17,8 @@ from datetime import datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
+import structlog
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.clock import utcnow
@@ -28,6 +30,8 @@ from app.core.rls import set_rls_context
 from app.integrations.llm.gateway import CallRecord
 from app.modules.platform.models import AIUsage, AIUsageFeature, AIUsageStatus
 from app.modules.platform.settings_store import load_raw_settings
+
+log = structlog.get_logger()
 
 # USD per million tokens (input, output): list prices used as an estimate, free tiers included.
 DEFAULT_PRICING: dict[str, tuple[float, float]] = {
@@ -206,13 +210,24 @@ async def record_detached(
     request that made it fails or rolls back afterwards."""
     if not calls:
         return
-    async with get_accounting_session_factory()() as session, session.begin():
-        # Least privilege: the learner's own context (policy `own_insert` on ai_usage).
-        if user_id is not None:
-            await set_rls_context(session, role="student", user_id=user_id)
-        else:
-            await set_rls_context(session, role="system")
-        await record(session, user_id=user_id, school_id=None, feature=feature, calls=calls)
+    try:
+        async with get_accounting_session_factory()() as session, session.begin():
+            # Least privilege: the learner's own context (policy `own_insert` on ai_usage).
+            if user_id is not None:
+                await set_rls_context(session, role="student", user_id=user_id)
+            else:
+                await set_rls_context(session, role="system")
+            await record(session, user_id=user_id, school_id=None, feature=feature, calls=calls)
+    except (SQLAlchemyError, OSError, TimeoutError):
+        # The answer the learner paid for is not lost because bookkeeping failed: the miss is
+        # logged with the figures needed to reconcile the budget by hand.
+        log.error(
+            "ai_cost_not_recorded",
+            user_id=str(user_id) if user_id else None,
+            feature=feature.value,
+            calls=len(calls),
+            exc_info=True,
+        )
 
 
 async def refund_learner_quota(user_id: uuid.UUID) -> None:

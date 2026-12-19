@@ -1,6 +1,7 @@
 """Learner progress and history (Phase 12, §31, §32): summaries per language, skills, results,
 weekly evolution, the ten kinds of history events, filters, pagination, isolation."""
 
+import base64
 from collections.abc import AsyncIterator
 from datetime import timedelta
 from typing import Any
@@ -178,6 +179,8 @@ async def test_history_feed_filters_and_pages(
     assert (await client.get(HIST, params={"language": "de"})).json()["items"] == []
     assert (await client.get(HIST, params={"type": "nope"})).status_code == 422
     assert (await client.get(HIST, params={"cursor": "%%%"})).status_code == 422
+    naive = base64.urlsafe_b64encode(b'{"at": "2026-01-01T00:00:00", "key": "x"}').decode()
+    assert (await client.get(HIST, params={"cursor": naive})).status_code == 422
 
     seen: list[str] = []
     cursor = None

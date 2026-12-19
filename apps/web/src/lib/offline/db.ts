@@ -91,6 +91,29 @@ export async function deleteOfflineData(userId: string): Promise<void> {
   await Dexie.delete(dbName(userId))
 }
 
+/**
+ * At sign-in: another account's leftovers on this browser (closed without logging out, session
+ * expired) are deleted. A database still holding unsent results is kept, so its owner's work is
+ * not lost: it is sent at their next sign-in, and their logout deletes it.
+ */
+export async function purgeOtherUsers(userId: string): Promise<void> {
+  const keep = dbName(userId)
+  for (const name of await Dexie.getDatabaseNames()) {
+    if (!name.startsWith('lingua-') || name === keep) continue
+    const other = new Dexie(name)
+    try {
+      await other.open()
+      const pending = other.tables.some((t) => t.name === 'outbox')
+        ? await other.table('outbox').where('status').equals('pending').count()
+        : 0
+      other.close()
+      if (pending === 0) await Dexie.delete(name)
+    } catch {
+      other.close()
+    }
+  }
+}
+
 export async function getMeta(db: LinguaDb, key: string): Promise<string | number | undefined> {
   return (await db.meta.get(key))?.value
 }

@@ -48,9 +48,13 @@ def b64url_decode(value: str) -> bytes:
 
 
 def endpoint_allowed(endpoint: str) -> bool:
-    parts = urlsplit(endpoint)
-    host = (parts.hostname or "").lower()
-    if parts.scheme != "https" or parts.port not in (None, 443) or parts.username:
+    try:
+        parts = urlsplit(endpoint)
+        host = (parts.hostname or "").lower()
+        port = parts.port
+    except ValueError:  # malformed port or IPv6 literal: refused, never a 500
+        return False
+    if parts.scheme != "https" or port not in (None, 443) or parts.username:
         return False
     return host in ALLOWED_HOSTS or any(host.endswith(s) for s in ALLOWED_SUFFIXES)
 

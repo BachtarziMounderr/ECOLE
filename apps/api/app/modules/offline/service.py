@@ -22,6 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.authz import Principal
 from app.core.clock import utcnow
 from app.core.errors import AppError
+from app.core.rate_limit import hit
 from app.domain.presentation import correct_answer
 from app.domain.srs import SelfRating
 from app.modules.content import learner as content
@@ -43,6 +44,8 @@ OFFLINE_TYPES = frozenset(
 )
 TEXT_BLOCKS = (BlockKind.TEXT, BlockKind.EXAMPLE, BlockKind.VOCABULARY_LIST)
 MAX_EVENTS = 500
+ANSWERS_PER_DAY = 1500  # replayed exercise answers per learner and day, far above real use
+EVENTS_PER_HOUR = 5000  # events per learner and hour across all sync requests
 CHANGES_PAGE = 500
 
 # --- package schemas --------------------------------------------------------------------------
@@ -320,9 +323,23 @@ async def _answer(
         )
     )
     exercise = await session.get(Exercise, payload.exercise_id)
-    if exercise is not None and exercise.type.value not in OFFLINE_TYPES:
+    if exercise is None or exercise.lesson_id is None:
+        raise AppError(404, "access_revoked")
+    try:
+        # Access first: a locked lesson never reveals anything about its exercises.
+        await content.open_lesson(session, principal, exercise.lesson_id)
+    except AppError as exc:
+        if exc.status in (404, 423):
+            raise AppError(exc.status, "access_revoked") from exc
+        raise
+    if exercise.type.value not in OFFLINE_TYPES:
         # Free texts need the AI: never graded from an offline queue (§34).
         raise AppError(422, "needs_connection")
+    if previous is None:
+        # Daily grading budget for replayed answers (abuse guard, like REVIEWS_PER_DAY).
+        await hit(
+            "offline_answers", str(principal.user_id), limit=ANSWERS_PER_DAY, window_seconds=86400
+        )
     try:
         result = await practice.answer_exercise(
             session,

@@ -25,8 +25,14 @@ interface PushPayload {
 
 /** Only same-origin paths are opened from a notification. */
 function safePath(url: unknown): string {
-  if (typeof url !== 'string' || !url.startsWith('/') || url.startsWith('//')) return '/app'
-  return url
+  if (typeof url !== 'string') return '/app'
+  try {
+    // Resolved like the browser would ("/\host" means "//host"): only this origin is kept.
+    const target = new URL(url, self.location.origin)
+    return target.origin === self.location.origin ? target.pathname + target.search : '/app'
+  } catch {
+    return '/app'
+  }
 }
 
 self.addEventListener('push', (event) => {

@@ -6,6 +6,7 @@
   push service reports gone (404/410), or failing 5 times in a row, is deleted.
 """
 
+import asyncio
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta
@@ -39,7 +40,9 @@ log = structlog.get_logger()
 
 CATCH_UP = timedelta(hours=2)
 PUSH_TTL = timedelta(seconds=webpush.TTL_SECONDS)
-PUSH_BATCH = 200
+PUSH_BATCH = 100
+PUSH_CONCURRENCY = 20
+PUSH_TIMEOUT = httpx.Timeout(5.0)
 MAX_FAILURES = 5
 DEFAULT_ZONE = "Africa/Algiers"
 
@@ -203,7 +206,7 @@ async def deliver(
             .with_for_update(skip_locked=True)
         )
     ).all()
-    delivered = 0
+    jobs: list[tuple[Notification, PushSubscription, dict[str, str]]] = []
     for item in pending:
         item.push_pending = False
         if item.created_at < now - PUSH_TTL:
@@ -217,25 +220,34 @@ async def deliver(
         payload = {"title": item.title, "body": item.body, "tag": item.kind.value}
         if isinstance(url, str):
             payload["url"] = url
-        for sub in subscriptions:
+        jobs.extend((item, sub, payload) for sub in subscriptions)
+
+    # Sent concurrently with a bounded fan-out and a short per-request timeout, so a slow push
+    # service never keeps the row locks long enough to time the job out and resend everything.
+    gate = asyncio.Semaphore(PUSH_CONCURRENCY)
+
+    async def _send(sub: PushSubscription, payload: dict[str, str]) -> webpush.PushResult:
+        async with gate:
             try:
-                result = await webpush.send(
-                    client, keys, sub.endpoint, sub.p256dh, sub.auth, payload
-                )
+                return await webpush.send(client, keys, sub.endpoint, sub.p256dh, sub.auth, payload)
             except (httpx.HTTPError, ValueError) as exc:
                 log.warning("push_failed", error=type(exc).__name__)
-                result = webpush.PushResult(status=0, gone=False)
-            if result.gone:
+                return webpush.PushResult(status=0, gone=False)
+
+    results = await asyncio.gather(*(_send(sub, payload) for _, sub, payload in jobs))
+    delivered = 0
+    for (item, sub, _), result in zip(jobs, results, strict=True):
+        if result.gone:
+            await session.delete(sub)
+        elif 200 <= result.status < 300:
+            sub.failure_count = 0
+            sub.last_success_at = now
+            item.sent_push_at = now
+            delivered += 1
+        else:
+            sub.failure_count += 1
+            if sub.failure_count >= MAX_FAILURES:
                 await session.delete(sub)
-            elif 200 <= result.status < 300:
-                sub.failure_count = 0
-                sub.last_success_at = now
-                item.sent_push_at = now
-                delivered += 1
-            else:
-                sub.failure_count += 1
-                if sub.failure_count >= MAX_FAILURES:
-                    await session.delete(sub)
     return delivered
 
 
@@ -247,7 +259,7 @@ async def send_pushes(_ctx: dict[str, Any]) -> int:
     if keys is None:
         return 0
     async with (
-        httpx.AsyncClient() as client,
+        httpx.AsyncClient(timeout=PUSH_TIMEOUT) as client,
         get_session_factory()() as session,
         session.begin(),
     ):

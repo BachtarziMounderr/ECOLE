@@ -104,6 +104,8 @@ def test_vapid_header_is_a_valid_es256_token_for_the_push_service() -> None:
         ("https://fcm.googleapis.com.evil.example/x", False),
         ("https://169.254.169.254/latest/meta-data", False),
         ("https://localhost/x", False),
+        ("https://fcm.googleapis.com:abc/x", False),
+        ("https://[fcm.googleapis.com/x", False),
     ],
 )
 def test_only_browser_push_services_are_contacted(endpoint: str, allowed: bool) -> None:

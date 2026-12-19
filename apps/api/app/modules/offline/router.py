@@ -25,6 +25,13 @@ async def offline_package(
 @router.post("/sync", response_model=service.SyncOut)
 async def sync(body: service.SyncIn, principal: Student, session: DbSession) -> service.SyncOut:
     await hit("offline_sync", str(principal.user_id), limit=120, window_seconds=3600)
+    await hit(
+        "offline_sync_events",
+        str(principal.user_id),
+        limit=service.EVENTS_PER_HOUR,
+        window_seconds=3600,
+        cost=max(len(body.events), 1),
+    )
     return await service.sync(session, principal, body)
 
 

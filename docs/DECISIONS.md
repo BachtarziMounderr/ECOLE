@@ -329,3 +329,20 @@ Demande PO : des pages élève/professeur plus modernes et professionnelles, pro
 **Web Push sans dépendance.** Pas de `pywebpush` : chiffrement RFC 8291 (aes128gcm) et VAPID RFC 8292 (ES256) écrits avec `cryptography` et `httpx`, déjà présents, testés contre un déchiffrement indépendant. P-256/SHA-256 sont imposés par ces RFC. Seuls les services push des navigateurs (Google, Mozilla, Apple, Microsoft) sont acceptés comme points d'envoi (pas de SSRF). Un point d'envoi appartient au dernier compte qui l'a abonné (fonction `release_push_endpoint`, ne supprime que la ligne d'un autre compte pour ce point exact). Seule la clé privée VAPID est configurée (`VAPID_PRIVATE_KEY`), la publique en est dérivée ; clé locale générée dans `.env` (jamais versionnée).
 **Dépendances ajoutées (web).** dexie, workbox-window/precaching/routing/strategies/core, vite-plugin-pwa, workbox-build, fake-indexeddb (tests).
 **Non fait / à suivre.** Audio pré-téléchargé des `listening_mcq` (lus par la voix du navigateur, qui peut fonctionner hors ligne selon l'appareil) ; Background Sync Workbox (repli `online` / focus / 5 min seulement) ; mode « appareil partagé » ; test E2E de la bannière de mise à jour (recette manuelle) ; recette manuelle du push par plateforme.
+
+### DEC-077 — Revue de sécurité de la Phase 13 : budgets de synchronisation, liens de notification, données locales — Décision CTO — 2026-12-19
+Une revue indépendante du commit 699db65 n'a trouvé aucun problème grave, mais 2 moyens et 5 faibles. Voici les corrections.
+- **Budgets de synchronisation.**
+  - Chaque événement compte dans un budget de 5 000 événements par heure et par apprenant (`offline_sync_events`), en plus des 120 requêtes par heure.
+  - Les réponses rejouées ont un budget de 1 500 par jour (`offline_answers`), comme les révisions (`REVIEWS_PER_DAY`). Les doublons ne comptent pas.
+  - Au-delà, le serveur répond 429 et le client renvoie le lot plus tard ; rien n'est perdu.
+- **Accès vérifié avant le type.** Pour un exercice d'une leçon fermée, la réponse est `access_revoked` et non plus `needs_connection`, qui révélait son type.
+- **Liens de notification.** Le service worker et le centre de notifications résolvent l'URL avec `new URL(url, origin)` et n'ouvrent que la même origine. `/\evil.com` était accepté auparavant.
+- **Désabonnement push à la déconnexion.** Le navigateur se désabonne d'abord, puis on prévient le serveur. Ainsi, une déconnexion hors ligne coupe bien les push sur un poste partagé.
+- **Données locales d'autres comptes.** À la connexion, les bases `lingua-*` des autres comptes sont supprimées : c'est le cas d'un navigateur fermé sans déconnexion ou d'une session expirée.
+  - Exception : une base qui contient encore des résultats non envoyés est conservée, pour ne pas perdre le travail de son propriétaire. Elle part à sa prochaine connexion ou à sa déconnexion.
+  - Une session expirée (401) ne supprime pas la base, pour la même raison.
+- **Point d'envoi mal formé.** Un port invalide renvoie maintenant 422 au lieu de 500.
+- **Envoi des push.**
+  - Les envois sont concurrents : 20 au plus en parallèle, délai de 5 s par envoi, lots de 100.
+  - Ainsi, un service push lent ne bloque plus les verrous jusqu'au délai d'expiration de la tâche, ce qui provoquait un renvoi.

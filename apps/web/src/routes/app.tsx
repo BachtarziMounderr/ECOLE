@@ -5,7 +5,7 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AppShell, type NavItem } from '@/components/layout/app-shell'
 import { isOfflineSession, requireRole } from '@/features/auth/session'
-import { setOfflineUser } from '@/lib/offline/db'
+import { purgeOtherUsers, setOfflineUser } from '@/lib/offline/db'
 import { startAutoSync } from '@/lib/offline/sync'
 
 export const Route = createFileRoute('/app')({
@@ -25,6 +25,7 @@ function AppLayout() {
   const queryClient = useQueryClient()
   useEffect(() => {
     const db = setOfflineUser(me.id)
+    void purgeOtherUsers(me.id).catch(() => undefined)
     const stop = db ? startAutoSync(db) : () => undefined
     // Back online after an offline start: the real profile replaces the local one.
     const refresh = () => void queryClient.invalidateQueries({ queryKey: ['me'] })

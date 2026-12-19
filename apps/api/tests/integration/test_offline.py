@@ -212,10 +212,14 @@ async def test_sync_isolation_and_revoked_access(
     late = _event(
         "exercise_answer", {"exercise_id": s["ids"]["fill"], "answer": {"answers": ["walked"]}}
     )
+    # Access is checked before the type: a closed free text says nothing about itself.
+    closed_free = _event("exercise_answer", {"exercise_id": s["ids"]["free"], "answer": {}})
     review = _event("review", {"learner_notion_id": str(row.id), "self_rating": "good"})
-    out = (await client.post(SYNC, json={"device_id": "a", "events": [late, review]})).json()
+    events = [late, closed_free, review]
+    out = (await client.post(SYNC, json={"device_id": "a", "events": events})).json()
     by_id = {r["client_event_id"]: r for r in out["results"]}
     assert by_id[late["client_event_id"]]["error_code"] == "access_revoked"
+    assert by_id[closed_free["client_event_id"]]["error_code"] == "access_revoked"
     assert by_id[review["client_event_id"]]["status"] == "accepted"
 
 
@@ -252,3 +256,29 @@ async def test_sync_refuses_oversized_batches(client: AsyncClient, owner_db: Asy
     events = [_event("review", {}) for _ in range(501)]
     response = await client.post(SYNC, json={"device_id": "d", "events": events})
     assert response.status_code == 422
+
+
+async def test_sync_budgets_events_and_replayed_answers(
+    client: AsyncClient, owner_db: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    s = await _ready(client, owner_db)
+    monkeypatch.setattr("app.modules.offline.service.ANSWERS_PER_DAY", 2)
+    answer = {"exercise_id": s["ids"]["fill"], "answer": {"answers": ["walked"]}}
+    first = [_event("exercise_answer", answer) for _ in range(2)]
+    assert (await client.post(SYNC, json={"device_id": "a", "events": first})).status_code == 200
+    # The same events again are duplicates and cost nothing; a third new answer is refused.
+    assert (await client.post(SYNC, json={"device_id": "a", "events": first})).status_code == 200
+    third = _event("exercise_answer", answer)
+    response = await client.post(SYNC, json={"device_id": "a", "events": [third]})
+    assert response.status_code == 429
+    assert "Retry-After" in response.headers
+
+    # Every event of a batch counts against the hourly event budget.
+    monkeypatch.setattr("app.modules.offline.service.EVENTS_PER_HOUR", 3)
+    row = await _row(owner_db, s["learner"], "go / went")
+    reviews = [
+        _event("review", {"learner_notion_id": str(row.id), "self_rating": "good"})
+        for _ in range(4)
+    ]
+    response = await client.post(SYNC, json={"device_id": "a", "events": reviews})
+    assert response.status_code == 429

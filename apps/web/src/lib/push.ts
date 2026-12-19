@@ -69,9 +69,12 @@ export async function disablePush(): Promise<void> {
   try {
     const subscription = await currentSubscription()
     if (!subscription) return
-    await api.POST('/api/v1/notifications/push-subscriptions/remove', { body: { endpoint: subscription.endpoint } })
-    await subscription.unsubscribe()
+    // The browser first, so that it stops even offline (shared computer): the push service then
+    // answers 404/410 and the server drops the endpoint on its own.
+    const endpoint = subscription.endpoint
+    await subscription.unsubscribe().catch(() => false)
+    await api.POST('/api/v1/notifications/push-subscriptions/remove', { body: { endpoint } })
   } catch {
-    // offline or already gone: the server drops dead endpoints on its own (404/410)
+    // offline or already gone
   }
 }

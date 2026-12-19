@@ -26,3 +26,14 @@ export function useUnreadCount(enabled: boolean) {
     queryFn: () => unwrap(api.GET('/api/v1/notifications/unread-count')),
   })
 }
+
+/** The in-app path of a notification link, or null: only this origin is ever opened. */
+export function inAppPath(url: string | null | undefined): string | null {
+  if (!url) return null
+  try {
+    const target = new URL(url, globalThis.location.origin)
+    return target.origin === globalThis.location.origin ? target.pathname + target.search : null
+  } catch {
+    return null
+  }
+}

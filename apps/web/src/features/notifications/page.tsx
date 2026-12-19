@@ -13,7 +13,7 @@ import { cn } from '@/lib/cn'
 import { errorMessage } from '@/lib/errors'
 import { formatDateTime } from '@/lib/format'
 import { disablePush, enablePush, isIos, pushState, type PushState } from '@/lib/push'
-import { NOTIFICATIONS_KEY, type Notice, type Preferences } from './notifications'
+import { inAppPath, NOTIFICATIONS_KEY, type Notice, type Preferences } from './notifications'
 
 const TIMES = Array.from({ length: 96 }, (_, i) => `${String(Math.floor(i / 4)).padStart(2, '0')}:${String((i % 4) * 15).padStart(2, '0')}`)
 
@@ -45,7 +45,8 @@ export function NotificationsPage({ timeZone, learner }: { timeZone: string; lea
 
   async function open(notice: Notice) {
     if (!notice.read_at) await read.mutateAsync(notice.id).catch(() => undefined)
-    if (notice.url?.startsWith('/')) await navigate({ to: notice.url })
+    const path = inAppPath(notice.url)
+    if (path) await navigate({ to: path })
   }
 
   return (

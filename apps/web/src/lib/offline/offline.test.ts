@@ -3,7 +3,7 @@ import Dexie from 'dexie'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Card } from '@/features/memory/memory'
 import { offlineQueue } from '@/features/offline/offline'
-import { dbName, deleteOfflineData, enqueue, getMeta, setMeta, setOfflineUser, type OfflinePackage } from './db'
+import { dbName, deleteOfflineData, enqueue, getMeta, purgeOtherUsers, setMeta, setOfflineUser, type OfflinePackage } from './db'
 import { chunks, flush } from './sync'
 
 const card = (id: string, extra: Partial<Card>): Card => ({
@@ -60,6 +60,23 @@ describe('offline store', () => {
     expect(await Dexie.getDatabaseNames()).toEqual(expect.arrayContaining([dbName('amel'), dbName('yanis')]))
     await deleteOfflineData('amel')
     expect(await Dexie.getDatabaseNames()).not.toContain(dbName('amel'))
+  })
+
+  it('deletes the leftovers of other accounts at sign-in, unless results are still unsent', async () => {
+    const amel = setOfflineUser('amel')
+    if (!amel) throw new Error('no db')
+    await enqueue(amel, { type: 'review', payload: {}, language: 'en', label: 'go' })
+    const yanis = setOfflineUser('yanis')
+    if (!yanis) throw new Error('no db')
+    await setMeta(yanis, 'deviceId', 'x')
+    const ines = setOfflineUser('ines')
+    if (!ines) throw new Error('no db')
+    await setMeta(ines, 'deviceId', 'y')
+    await purgeOtherUsers('ines')
+    const names = await Dexie.getDatabaseNames()
+    expect(names).toContain(dbName('amel'))
+    expect(names).not.toContain(dbName('yanis'))
+    expect(names).toContain(dbName('ines'))
   })
 
   it('stamps events with the device clock corrected by the server offset', async () => {

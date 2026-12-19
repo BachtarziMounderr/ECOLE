@@ -7,7 +7,7 @@ from typing import Annotated
 from fastapi import APIRouter, Path, Query, Response
 
 from app.core.authz import DbSession, Student
-from app.modules.progress import overview, service
+from app.modules.progress import dashboard, overview, service
 
 router = APIRouter(prefix="/progress", tags=["progress"])
 history_router = APIRouter(prefix="/history", tags=["progress"])
@@ -36,6 +36,13 @@ async def decline(proposal_id: uuid.UUID, principal: Student, session: DbSession
 @router.get("/overview", response_model=overview.ProgressOverviewOut)
 async def progress_overview(principal: Student, session: DbSession) -> overview.ProgressOverviewOut:
     return await overview.overview(session, principal)
+
+
+@router.get("/dashboard", response_model=dashboard.DashboardOut)
+async def learner_dashboard(principal: Student, session: DbSession) -> dashboard.DashboardOut:
+    """Home page of the learner (REQ-GEN-007): next lesson, notions at risk, reviews due today
+    and a recommended situation, per language."""
+    return await dashboard.dashboard(session, principal)
 
 
 @router.get("/{lang}", response_model=overview.LanguageDetailOut)

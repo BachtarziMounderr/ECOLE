@@ -807,6 +807,30 @@
       "tracking": "Résultats, notions difficiles et progression de vos classes.",
       "seeClass": "Voir les élèves de {{name}}",
       "coursesBody": "Créer vos cours, leçons et exercices, et les attribuer à vos classes."
+    },
+    "today": {
+      "title": "Aujourd’hui",
+      "description": "Ce que tu peux apprendre, retenir et utiliser aujourd’hui, langue par langue.",
+      "learn": "À apprendre",
+      "noLesson": "Aucune leçon à suivre",
+      "noLessonHint": "Tes cours sont terminés ou pas encore publiés.",
+      "lessonState": {
+        "available": "À commencer",
+        "in_progress": "En cours",
+        "needs_reinforcement": "À renforcer"
+      },
+      "atRisk": "Risque d’oubli",
+      "atRiskCount_one": "{{count}} notion à risque",
+      "atRiskCount_other": "{{count}} notions à risque",
+      "noRisk": "Aucune notion à risque",
+      "noRiskHint": "Continue tes révisions pour que ça dure.",
+      "review": "À réviser aujourd’hui",
+      "reviewHint": "{{due}} à revoir, {{fresh}} nouvelle(s)",
+      "reviewDone": "Reviens demain pour les prochaines.",
+      "use": "Pour l’utiliser",
+      "noSituation": "Aucune situation proposée",
+      "noSituationHint": "Choisis une situation dans l’espace Parler.",
+      "pathOff": "Le parcours Communication n’est pas activé pour cette langue."
     }
   },
   "content": {

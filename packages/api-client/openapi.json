@@ -670,6 +670,51 @@
         "title": "AssignmentOut",
         "type": "object"
       },
+      "AtRiskNotion": {
+        "properties": {
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "front": {
+            "title": "Front",
+            "type": "string"
+          },
+          "learner_notion_id": {
+            "format": "uuid",
+            "title": "Learner Notion Id",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "fragile",
+              "overdue"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/NotionStatus"
+          }
+        },
+        "required": [
+          "learner_notion_id",
+          "front",
+          "status",
+          "due_at",
+          "reason"
+        ],
+        "title": "AtRiskNotion",
+        "type": "object"
+      },
       "AuditLogOut": {
         "properties": {
           "action": {
@@ -2246,57 +2291,84 @@
         "title": "DashboardClass",
         "type": "object"
       },
-      "DashboardOut": {
+      "DashboardLanguage": {
         "properties": {
-          "autonomous_learners": {
-            "title": "Autonomous Learners",
+          "at_risk": {
+            "items": {
+              "$ref": "#/components/schemas/AtRiskNotion"
+            },
+            "title": "At Risk",
+            "type": "array"
+          },
+          "at_risk_count": {
+            "title": "At Risk Count",
             "type": "integer"
           },
-          "school_admins": {
-            "title": "School Admins",
+          "due_today": {
+            "title": "Due Today",
             "type": "integer"
           },
-          "schools_active": {
-            "title": "Schools Active",
+          "language_code": {
+            "title": "Language Code",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "name_fr": {
+            "title": "Name Fr",
+            "type": "string"
+          },
+          "new_today": {
+            "title": "New Today",
             "type": "integer"
           },
-          "schools_archived": {
-            "title": "Schools Archived",
-            "type": "integer"
+          "next_lesson": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NextLesson"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
-          "schools_suspended": {
-            "title": "Schools Suspended",
-            "type": "integer"
+          "path_communication_enabled": {
+            "title": "Path Communication Enabled",
+            "type": "boolean"
           },
-          "signups_7d": {
-            "title": "Signups 7D",
-            "type": "integer"
-          },
-          "students_active_30d": {
-            "title": "Students Active 30D",
-            "type": "integer"
-          },
-          "students_in_schools": {
-            "title": "Students In Schools",
-            "type": "integer"
-          },
-          "teachers": {
-            "title": "Teachers",
-            "type": "integer"
+          "recommendation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecommendationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
-          "schools_active",
-          "schools_suspended",
-          "schools_archived",
-          "school_admins",
-          "teachers",
-          "students_in_schools",
-          "autonomous_learners",
-          "students_active_30d",
-          "signups_7d"
+          "language_code",
+          "name_fr",
+          "level",
+          "next_lesson",
+          "due_today",
+          "new_today",
+          "at_risk_count",
+          "at_risk",
+          "path_communication_enabled",
+          "recommendation"
         ],
-        "title": "DashboardOut",
+        "title": "DashboardLanguage",
         "type": "object"
       },
       "DayCount": {
@@ -5937,6 +6009,60 @@
           }
         },
         "title": "MfaVerifyIn",
+        "type": "object"
+      },
+      "NextLesson": {
+        "properties": {
+          "course_id": {
+            "format": "uuid",
+            "title": "Course Id",
+            "type": "string"
+          },
+          "course_title": {
+            "title": "Course Title",
+            "type": "string"
+          },
+          "estimated_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Minutes"
+          },
+          "lesson_id": {
+            "format": "uuid",
+            "title": "Lesson Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "locked",
+              "available",
+              "in_progress",
+              "validated",
+              "needs_reinforcement"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "course_id",
+          "course_title",
+          "lesson_id",
+          "title",
+          "status",
+          "estimated_minutes"
+        ],
+        "title": "NextLesson",
         "type": "object"
       },
       "NotificationKind": {
@@ -10850,6 +10976,59 @@
         "title": "LanguagePatch",
         "type": "object"
       },
+      "app__modules__platform__schemas__DashboardOut": {
+        "properties": {
+          "autonomous_learners": {
+            "title": "Autonomous Learners",
+            "type": "integer"
+          },
+          "school_admins": {
+            "title": "School Admins",
+            "type": "integer"
+          },
+          "schools_active": {
+            "title": "Schools Active",
+            "type": "integer"
+          },
+          "schools_archived": {
+            "title": "Schools Archived",
+            "type": "integer"
+          },
+          "schools_suspended": {
+            "title": "Schools Suspended",
+            "type": "integer"
+          },
+          "signups_7d": {
+            "title": "Signups 7D",
+            "type": "integer"
+          },
+          "students_active_30d": {
+            "title": "Students Active 30D",
+            "type": "integer"
+          },
+          "students_in_schools": {
+            "title": "Students In Schools",
+            "type": "integer"
+          },
+          "teachers": {
+            "title": "Teachers",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schools_active",
+          "schools_suspended",
+          "schools_archived",
+          "school_admins",
+          "teachers",
+          "students_in_schools",
+          "autonomous_learners",
+          "students_active_30d",
+          "signups_7d"
+        ],
+        "title": "DashboardOut",
+        "type": "object"
+      },
       "app__modules__platform__schemas__LanguageIn": {
         "additionalProperties": false,
         "properties": {
@@ -10945,6 +11124,22 @@
           }
         },
         "title": "LanguagePatch",
+        "type": "object"
+      },
+      "app__modules__progress__dashboard__DashboardOut": {
+        "properties": {
+          "languages": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardLanguage"
+            },
+            "title": "Languages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "languages"
+        ],
+        "title": "DashboardOut",
         "type": "object"
       }
     }
@@ -15825,7 +16020,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DashboardOut"
+                  "$ref": "#/components/schemas/app__modules__platform__schemas__DashboardOut"
                 }
               }
             },
@@ -16800,6 +16995,28 @@
         "summary": "Update Situation",
         "tags": [
           "platform"
+        ]
+      }
+    },
+    "/api/v1/progress/dashboard": {
+      "get": {
+        "description": "Home page of the learner (REQ-GEN-007): next lesson, notions at risk, reviews due today\nand a recommended situation, per language.",
+        "operationId": "learner_dashboard_api_v1_progress_dashboard_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__progress__dashboard__DashboardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Learner Dashboard",
+        "tags": [
+          "progress"
         ]
       }
     },

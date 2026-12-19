@@ -1821,6 +1821,27 @@ export interface paths {
         patch: operations["update_situation_api_v1_platform_situations__situation_id__patch"];
         trace?: never;
     };
+    "/api/v1/progress/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Learner Dashboard
+         * @description Home page of the learner (REQ-GEN-007): next lesson, notions at risk, reviews due today
+         *     and a recommended situation, per language.
+         */
+        get: operations["learner_dashboard_api_v1_progress_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/progress/level-proposals": {
         parameters: {
             query?: never;
@@ -2965,6 +2986,24 @@ export interface components {
              */
             id: string;
         };
+        /** AtRiskNotion */
+        AtRiskNotion: {
+            /** Due At */
+            due_at: string | null;
+            /** Front */
+            front: string;
+            /**
+             * Learner Notion Id
+             * Format: uuid
+             */
+            learner_notion_id: string;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "fragile" | "overdue";
+            status: components["schemas"]["NotionStatus"];
+        };
         /** AuditLogOut */
         AuditLogOut: {
             /** Action */
@@ -3486,26 +3525,26 @@ export interface components {
             /** Students */
             students: number;
         };
-        /** DashboardOut */
-        DashboardOut: {
-            /** Autonomous Learners */
-            autonomous_learners: number;
-            /** School Admins */
-            school_admins: number;
-            /** Schools Active */
-            schools_active: number;
-            /** Schools Archived */
-            schools_archived: number;
-            /** Schools Suspended */
-            schools_suspended: number;
-            /** Signups 7D */
-            signups_7d: number;
-            /** Students Active 30D */
-            students_active_30d: number;
-            /** Students In Schools */
-            students_in_schools: number;
-            /** Teachers */
-            teachers: number;
+        /** DashboardLanguage */
+        DashboardLanguage: {
+            /** At Risk */
+            at_risk: components["schemas"]["AtRiskNotion"][];
+            /** At Risk Count */
+            at_risk_count: number;
+            /** Due Today */
+            due_today: number;
+            /** Language Code */
+            language_code: string;
+            /** Level */
+            level: string | null;
+            /** Name Fr */
+            name_fr: string;
+            /** New Today */
+            new_today: number;
+            next_lesson: components["schemas"]["NextLesson"] | null;
+            /** Path Communication Enabled */
+            path_communication_enabled: boolean;
+            recommendation: components["schemas"]["RecommendationOut"] | null;
         };
         /** DayCount */
         DayCount: {
@@ -4872,6 +4911,30 @@ export interface components {
             recovery_code?: string | null;
             /** Totp */
             totp?: string | null;
+        };
+        /** NextLesson */
+        NextLesson: {
+            /**
+             * Course Id
+             * Format: uuid
+             */
+            course_id: string;
+            /** Course Title */
+            course_title: string;
+            /** Estimated Minutes */
+            estimated_minutes: number | null;
+            /**
+             * Lesson Id
+             * Format: uuid
+             */
+            lesson_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "locked" | "available" | "in_progress" | "validated" | "needs_reinforcement";
+            /** Title */
+            title: string;
         };
         /**
          * NotificationKind
@@ -6550,6 +6613,27 @@ export interface components {
             /** Path School Enabled */
             path_school_enabled?: boolean | null;
         };
+        /** DashboardOut */
+        app__modules__platform__schemas__DashboardOut: {
+            /** Autonomous Learners */
+            autonomous_learners: number;
+            /** School Admins */
+            school_admins: number;
+            /** Schools Active */
+            schools_active: number;
+            /** Schools Archived */
+            schools_archived: number;
+            /** Schools Suspended */
+            schools_suspended: number;
+            /** Signups 7D */
+            signups_7d: number;
+            /** Students Active 30D */
+            students_active_30d: number;
+            /** Students In Schools */
+            students_in_schools: number;
+            /** Teachers */
+            teachers: number;
+        };
         /** LanguageIn */
         app__modules__platform__schemas__LanguageIn: {
             /** Code */
@@ -6571,6 +6655,11 @@ export interface components {
             native_name?: string | null;
             /** Tts Voice Default */
             tts_voice_default?: string | null;
+        };
+        /** DashboardOut */
+        app__modules__progress__dashboard__DashboardOut: {
+            /** Languages */
+            languages: components["schemas"]["DashboardLanguage"][];
         };
     };
     responses: never;
@@ -9958,7 +10047,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DashboardOut"];
+                    "application/json": components["schemas"]["app__modules__platform__schemas__DashboardOut"];
                 };
             };
         };
@@ -10609,6 +10698,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    learner_dashboard_api_v1_progress_dashboard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__modules__progress__dashboard__DashboardOut"];
                 };
             };
         };

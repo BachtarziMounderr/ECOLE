@@ -1,9 +1,9 @@
-import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { BookOpen, Languages, Layers, MessagesSquare } from 'lucide-react'
+import { BookOpen, Languages, MessagesSquare } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { Section } from '@/components/layout/page'
 import { PhotoCredits, coverFor } from '@/components/media/photos'
@@ -14,9 +14,9 @@ import { TextField } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ClassCover } from '@/features/dashboard/class-cover'
 import { Hero } from '@/features/dashboard/hero'
+import { TodayPlan } from '@/features/dashboard/today'
 import { LANGUAGES_KEY } from '@/features/learn/languages'
 import { LevelProposals } from '@/features/progress/level'
-import { dueKey } from '@/features/memory/memory'
 import { api, unwrap } from '@/lib/api'
 import { errorMessage } from '@/lib/errors'
 
@@ -55,6 +55,7 @@ function Home() {
         }
       />
       <LevelProposals />
+      <TodayPlan />
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Section title={t('home.student.classes')}>
           {memberships.isPending ? <Skeleton className="h-56" /> : null}
@@ -121,7 +122,6 @@ function Home() {
               <span className="text-muted text-sm">{t('dashboard.student.speak')}</span>
             </span>
           </Link>
-          <ReviewToday />
           <MyLanguages />
           <JoinClass />
         </aside>
@@ -167,45 +167,6 @@ function JoinClass() {
         </Button>
       </form>
       {mutation.isError ? <Alert tone="error">{errorMessage(mutation.error, t)}</Alert> : null}
-    </Section>
-  )
-}
-
-/** REQ-GEN-007: what is due today, per language, one click from the session. */
-function ReviewToday() {
-  const { t } = useTranslation()
-  const languages = useQuery({ queryKey: LANGUAGES_KEY, queryFn: () => unwrap(api.GET('/api/v1/learning/languages')) })
-  const active = languages.data?.languages.filter((l) => !l.archived) ?? []
-  const dues = useQueries({
-    queries: active.map((l) => ({
-      queryKey: [...dueKey(l.language_code), 1],
-      queryFn: () => unwrap(api.GET('/api/v1/memory/{lang}/due', { params: { path: { lang: l.language_code }, query: { limit: 1 } } })),
-    })),
-  })
-  if (!active.length) return null
-  return (
-    <Section title={t('nav.student.review')}>
-      <ul className="border-line divide-line bg-surface flex flex-col divide-y rounded-[var(--radius-lg)] border">
-        {active.map((l, i) => {
-          const d = dues[i]?.data
-          const count = d ? d.due_count + d.new_count : 0
-          return (
-            <li key={l.language_code}>
-              <Link to="/app/review" search={{ lang: l.language_code }} className="hover:bg-sunken flex items-center gap-3 p-4 transition-colors">
-                <span className="bg-highlight/20 text-fg grid size-9 shrink-0 place-items-center rounded-[var(--radius-md)]">
-                  <Layers aria-hidden="true" className="size-5" />
-                </span>
-                <span className="flex flex-col gap-0.5">
-                  <span className="font-medium">{l.name_fr}</span>
-                  <span className="text-muted text-sm">
-                    {d ? (count ? t('memory.toReview', { count }) : t('memory.allDoneShort')) : '…'}
-                  </span>
-                </span>
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
     </Section>
   )
 }

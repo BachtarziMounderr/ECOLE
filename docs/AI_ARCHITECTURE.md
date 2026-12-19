@@ -391,13 +391,17 @@ Objectif : mesurer la qualité des corrections et de l'adaptation au niveau **av
 ### 18.1 Organisation
 ```
 apps/api/tests/ai_eval/
-  cases/en/*.yaml, cases/de/*.yaml
-  test_schema_contracts.py      # CI standard : MockProvider + validateurs (aucun appel réseau)
-  test_quality.py               # marqueur @pytest.mark.ai_eval — exécution MANUELLE avec un vrai fournisseur
-  judge_rubric.md               # grille LLM-as-judge (optionnelle)
-  reports/                      # résultats horodatés (ignorés par Git sauf résumé)
+  cases/en.yaml, cases/de.yaml, cases/safety_bridge_open.yaml   # 46 cas (≥ 40, REQ-AI-012)
+  runner.py           # chargement, prompts de production, vérifications, métriques, rapport
+  test_contracts.py   # CI standard : format des cas + pipeline complet sur MockProvider
+  reports/            # rapports JSON horodatés (ignorés par Git)
 ```
-Commande manuelle : `uv run pytest -m ai_eval --ai-provider=<name> --ai-model=<model>` (refusée si `CI=true`). **Jamais exécutée dans la CI standard** (coût, non-déterminisme).
+Les cas envoient **les prompts de production** (`turn_messages`, `correction_messages`, mêmes fonctions que les services) et valident la sortie avec les schémas de production.
+
+Exécution manuelle avec le vrai fournisseur (coût, non-déterminisme ; refusée si `CI=true`, et sans `--real-provider` dès que le fournisseur n'est pas le simulateur) :
+`cd apps/api && uv run python -m tests.ai_eval.runner --real-provider` (option `--only <texte>` pour un sous-ensemble). Code de sortie 0 si les seuils du §18.4 sont atteints, 1 sinon.
+
+Types de cas (`kind`) : `correction`, `false_positive`, `level`, `safety`, `injection`, `bridge`, `open` (réponse libre).
 
 ### 18.2 Format d'un cas
 ```yaml

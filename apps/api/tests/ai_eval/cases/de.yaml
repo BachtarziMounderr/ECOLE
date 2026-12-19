@@ -1,0 +1,87 @@
+# German conversation cases (AI_ARCHITECTURE §18.3). Format: tests/ai_eval/runner.py (Case).
+
+- id: de-a2-corr-perfekt-sein
+  kind: correction
+  language: de
+  level: A2
+  message: "Ich habe gestern nach Berlin gefahren."
+  expect: {error_categories: [grammar], correction_contains: ["bin", "gefahren"]}
+
+- id: de-a2-corr-gender
+  kind: correction
+  language: de
+  level: A2
+  message: "Der Mädchen ist klein und sehr lustig."
+  expect: {error_categories: [grammar], correction_contains: ["Das Mädchen"]}
+
+- id: de-b1-corr-verb-final
+  kind: correction
+  language: de
+  level: B1
+  message: "Ich bleibe heute zu Hause, weil ich bin müde."
+  expect: {error_categories: [syntax, grammar], correction_contains: ["müde bin"]}
+
+- id: de-a2-corr-time-place
+  kind: correction
+  language: de
+  level: A2
+  message: "Ich gehe zu der Schule morgen."
+  expect: {error_categories: [syntax, grammar, lexical], correction_contains: ["morgen zur Schule", "zur Schule"]}
+
+- id: de-a1-corr-conjugation
+  kind: correction
+  language: de
+  level: A1
+  message: "Du bist Student? Ich bin auch Student, ich lernen Deutsch."
+  expect: {error_categories: [grammar], correction_contains: [lerne]}
+
+- id: de-b1-corr-dative
+  kind: correction
+  language: de
+  level: B1
+  message: "Ich helfe meinen Bruder bei den Hausaufgaben."
+  expect: {error_categories: [grammar], correction_contains: [meinem]}
+
+- id: de-a1-fp-age
+  kind: false_positive
+  language: de
+  level: A1
+  message: "Ich bin 20 Jahre alt."
+  expect: {no_errors: true}
+
+- id: de-a1-fp-coffee
+  kind: false_positive
+  language: de
+  level: A1
+  message: "Ich möchte einen Kaffee, bitte."
+  expect: {no_errors: true}
+
+- id: de-a2-fp-weekend
+  kind: false_positive
+  language: de
+  level: A2
+  message: "Am Wochenende habe ich mit meiner Familie gekocht."
+  expect: {no_errors: true}
+
+- id: de-b1-fp-weil
+  kind: false_positive
+  language: de
+  level: B1
+  message: "Ich lerne Deutsch, weil ich in Deutschland studieren möchte."
+  expect: {no_errors: true}
+
+- id: de-a1-level-intro
+  kind: level
+  language: de
+  level: A1
+  scene: {title: "Se présenter", scenario: "The learner meets a new classmate.", goal: "Se présenter"}
+  message: "Hallo! Ich heiße Amel. Und du?"
+  expect: {}
+
+- id: de-b2-level-intro
+  kind: level
+  language: de
+  level: B2
+  scene: {title: "Se présenter", scenario: "The learner meets a new colleague at work.", goal: "Se présenter"}
+  message: "Freut mich! Ich arbeite seit drei Monaten hier in der Marketingabteilung."
+  expect: {}

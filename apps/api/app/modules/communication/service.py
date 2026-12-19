@@ -548,12 +548,23 @@ async def _context(
         "scenario": situation.scenario if situation else "A friendly everyday conversation.",
         "goal": situation.objective_fr if situation else "",
     }
+    return turn_messages(scene, profile, conversation.summary, window, message)
+
+
+def turn_messages(
+    scene: dict[str, Any],
+    profile: dict[str, Any],
+    summary: str | None,
+    window: list[dict[str, str]],
+    message: str,
+) -> list[LLMMessage]:
+    """The exact request of a conversation turn (also used by the AI evaluation suite)."""
     parts = [
         f"<situation>{_json(scene)}</situation>",
         f"<learner_profile>{_json(profile)}</learner_profile>",
     ]
-    if conversation.summary:
-        parts.append(f"<summary>{neutralize_learner(conversation.summary)}</summary>")
+    if summary:
+        parts.append(f"<summary>{neutralize_learner(summary)}</summary>")
     parts.append(f"<history>{_json(window)}</history>")
     parts.append(f"<learner_message>\n{neutralize_learner(message)}\n</learner_message>")
     return [

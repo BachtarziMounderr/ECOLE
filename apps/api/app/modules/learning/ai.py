@@ -56,6 +56,28 @@ def ai_unavailable() -> AppError:
 # --- free text --------------------------------------------------------------------------------
 
 
+def correction_messages(
+    prompt: dict[str, Any], criteria: list[str], text: str, language: str, level: str
+) -> list[LLMMessage]:
+    """The exact request of a free-text correction (also used by the AI evaluation suite)."""
+    exercise = {
+        "instructions": prompt.get("instructions", ""),
+        "language": language,
+        "cefr_level": level,
+        "min_words": prompt.get("min_words", 0),
+        "max_words": prompt.get("max_words", 200),
+        "criteria": criteria,
+    }
+    return [
+        LLMMessage(role="system", content=_system("open_answer_correction", CORRECTION_VERSION)),
+        LLMMessage(
+            role="user",
+            content=f"<exercise>{json.dumps(exercise, ensure_ascii=False)}</exercise>\n"
+            f"<learner_text>\n{neutralize_learner(text)}\n</learner_text>",
+        ),
+    ]
+
+
 async def correct_free_text(
     session: AsyncSession,
     *,
@@ -75,22 +97,7 @@ async def correct_free_text(
     )
     words = len(text.split())
     criteria: list[str] = list(answer_key.get("criteria", []))
-    exercise = {
-        "instructions": prompt.get("instructions", ""),
-        "language": language,
-        "cefr_level": level,
-        "min_words": prompt.get("min_words", 0),
-        "max_words": prompt.get("max_words", 200),
-        "criteria": criteria,
-    }
-    messages = [
-        LLMMessage(role="system", content=_system("open_answer_correction", CORRECTION_VERSION)),
-        LLMMessage(
-            role="user",
-            content=f"<exercise>{json.dumps(exercise, ensure_ascii=False)}</exercise>\n"
-            f"<learner_text>\n{neutralize_learner(text)}\n</learner_text>",
-        ),
-    ]
+    messages = correction_messages(prompt, criteria, text, language, level)
     try:
         result = await gateway.generate_structured(
             AIFeature.OPEN_ANSWER_CORRECTION,

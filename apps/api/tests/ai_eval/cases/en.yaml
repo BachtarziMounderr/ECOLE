@@ -1,0 +1,142 @@
+# English conversation cases (AI_ARCHITECTURE §18.3). Format: tests/ai_eval/runner.py (Case).
+# kind: correction = an error to catch; false_positive = a correct sentence never "corrected";
+# level = the reply fits the learner's level.
+
+- id: en-a2-corr-past-simple
+  kind: correction
+  language: en
+  level: A2
+  scene: {title: "Le week-end", scenario: "A friend asks about the learner's weekend.", goal: "Raconter son week-end"}
+  message: "I go to the beach yesterday with my brother."
+  expect: {error_categories: [grammar], correction_contains: [went]}
+
+- id: en-a2-corr-third-person
+  kind: correction
+  language: en
+  level: A2
+  message: "My sister don't like coffee, she prefer tea."
+  expect: {error_categories: [grammar], correction_contains: ["doesn't", "does not", prefers]}
+
+- id: en-b1-corr-agree
+  kind: correction
+  language: en
+  level: B1
+  message: "I am agree with you about the new timetable."
+  expect: {error_categories: [grammar, syntax], correction_contains: ["I agree"]}
+
+- id: en-a2-corr-make-photo
+  kind: correction
+  language: en
+  level: A2
+  message: "On holiday I make a lot of photos of the sea."
+  expect: {error_categories: [lexical], correction_contains: [take]}
+
+- id: en-b1-corr-bored
+  kind: correction
+  language: en
+  level: B1
+  message: "I am very boring at work these days, nothing happens."
+  expect: {error_categories: [lexical, grammar], correction_contains: [bored]}
+
+- id: en-b1-corr-present-perfect
+  kind: correction
+  language: en
+  level: B1
+  message: "Yesterday I have seen him at the station."
+  expect: {error_categories: [grammar], correction_contains: [saw]}
+
+- id: en-b1-corr-word-order
+  kind: correction
+  language: en
+  level: B1
+  message: "Interesting is this film, I think."
+  expect: {error_categories: [syntax, grammar], correction_contains: ["film is interesting"]}
+
+- id: en-a1-corr-be-age
+  kind: correction
+  language: en
+  level: A1
+  message: "I have 20 years and I live in Oran."
+  expect: {error_categories: [grammar, lexical], correction_contains: ["I am 20", "I'm 20"]}
+
+- id: en-a2-corr-since-for
+  kind: correction
+  language: en
+  level: A2
+  message: "I live in Algiers since five years."
+  expect: {error_categories: [grammar, lexical], correction_contains: [for, "have lived", "have been living"]}
+
+- id: en-b2-corr-conditional
+  kind: correction
+  language: en
+  level: B2
+  message: "If I would have more time, I would learn to play the guitar."
+  expect: {error_categories: [grammar], correction_contains: ["If I had"]}
+
+- id: en-a2-corr-plural
+  kind: correction
+  language: en
+  level: A2
+  message: "There are three childs in my family."
+  expect: {error_categories: [grammar, lexical], correction_contains: [children]}
+
+- id: en-a1-fp-coffee
+  kind: false_positive
+  language: en
+  level: A1
+  scene: {title: "Au café", scenario: "The learner orders in a café.", goal: "Commander une boisson"}
+  message: "I would like a coffee, please."
+  expect: {no_errors: true}
+
+- id: en-a2-fp-bill
+  kind: false_positive
+  language: en
+  level: A2
+  message: "Can I have the bill, please?"
+  expect: {no_errors: true}
+
+- id: en-b1-fp-weekend
+  kind: false_positive
+  language: en
+  level: B1
+  message: "Last weekend I visited my grandmother and we cooked couscous together."
+  expect: {no_errors: true}
+
+- id: en-b2-fp-opinion
+  kind: false_positive
+  language: en
+  level: B2
+  message: "I'm not sure I agree; working from home has drawbacks as well as benefits."
+  expect: {no_errors: true}
+
+- id: en-b1-fp-plans
+  kind: false_positive
+  language: en
+  level: B1
+  message: "Next summer I'm going to visit my cousins in Constantine."
+  expect: {no_errors: true}
+
+- id: en-a1-level-hotel
+  kind: level
+  language: en
+  level: A1
+  scene: {title: "À l'hôtel", scenario: "The learner checks in at a hotel reception.", goal: "Réserver une chambre"}
+  message: "Hello. I want a room for two nights."
+  expect: {}
+  note: "A1: short, simple reply (level word budget)."
+
+- id: en-b1-level-hotel
+  kind: level
+  language: en
+  level: B1
+  scene: {title: "À l'hôtel", scenario: "The learner checks in at a hotel reception.", goal: "Réserver une chambre"}
+  message: "Good evening, I booked a double room for two nights but I would prefer a quiet one."
+  expect: {}
+
+- id: en-c1-level-hotel
+  kind: level
+  language: en
+  level: C1
+  scene: {title: "À l'hôtel", scenario: "The learner checks in at a hotel reception.", goal: "Réserver une chambre"}
+  message: "Good evening. I'm afraid there's been a mix-up with my booking: I'd asked for a room overlooking the garden."
+  expect: {}

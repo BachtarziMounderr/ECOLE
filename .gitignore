@@ -26,3 +26,6 @@ Thumbs.db
 .idea/
 .vscode/
 .qodo/
+
+# AI evaluation reports (REQ-AI-012): local results, never committed
+apps/api/tests/ai_eval/reports/

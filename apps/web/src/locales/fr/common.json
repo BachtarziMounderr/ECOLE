@@ -1962,6 +1962,13 @@
       "level": "Niveau : {{title}}",
       "reviews_one": "{{count}} révision",
       "reviews_other": "{{count}} révisions"
+    },
+    "aiFullMarks": {
+      "title": "Réponses libres notées 100 % par l’IA",
+      "description": "La note des réponses libres vient de l’IA. Relisez celles qui ont obtenu la note maximale (90 derniers jours) pour vérifier qu’elle est méritée.",
+      "assessment": "Évaluation",
+      "practice": "Entraînement",
+      "none": "Aucune réponse libre notée 100 % par l’IA ces 90 derniers jours."
     }
   },
   "pwa": {

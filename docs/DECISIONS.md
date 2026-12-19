@@ -368,3 +368,23 @@ Une revue indépendante du commit 699db65 n'a trouvé aucun problème grave, mai
   - Côté navigateur, on se désabonne des push et on efface les données hors ligne. Puis retour à la connexion avec le message « Votre compte a été supprimé ».
 - **Comptes du personnel.** Ils sont gérés par leur école ou la plateforme, donc pas de suppression en libre-service : la route est réservée au rôle élève (403 sinon).
 - **Hors périmètre.** L'export des données (`/me/data-export`, API_SPEC) n'est pas dans la matrice MVP et n'est pas livré ; il reste à faire à la demande du PO.
+
+### DEC-079 — Réponses libres notées 100 % par l'IA : relecture par le professeur (KI-022) — Décision CTO — 2026-12-20
+Le suivi d'une classe (professeur de la classe, administration de l'école) affiche une section « Réponses libres notées 100 % par l'IA ». Elle couvre les 90 derniers jours, 50 réponses au plus, de la plus récente à la plus ancienne. Pour chaque réponse : élève, leçon, entraînement ou évaluation, date, consigne et texte de l'élève.
+- La fonction `follow_ai_full_marks` (SECURITY DEFINER, `search_path` fixe, exécutable par le rôle applicatif seulement) applique les mêmes gardes que les autres fonctions de suivi : `app_can_follow_class`, école de la classe, élèves actifs, leçons publiées affectées.
+- Ce sont des données du Parcours 1 : jamais de conversation (DEC-007).
+- **Non fait :** la correction manuelle de la note par le professeur, et le plafonnement du poids de ces réponses dans l'évaluation. Ce sont des changements de règle de notation, soumis à l'accord du PO.
+
+### DEC-080 — Problèmes connus de performance et de cohérence traités en Phase 14 — Décision CTO — 2026-12-20
+- **KI-027.** `GET /progress/level-proposals` est une lecture pure : il masque les propositions devenues caduques sans écrire.
+  - L'expiration a lieu quand le niveau change : nouveau test de niveau accepté (`expire_outdated_proposals`) ou proposition acceptée (`_expire_others`, inchangé). Elle a aussi lieu quand l'élève répond à une proposition caduque (409).
+  - Corrigé au passage : une proposition périmée restée « en attente » bloquait la création des suivantes pour ce parcours.
+- **KI-028.** Les titres des leçons du suivi passent par `follow_lesson_titles` (SECURITY DEFINER, gardes `follow_class_lessons`). Une leçon dont l'école a perdu l'accès en bibliothèque reste donc listée à côté de ses résultats.
+- **KI-030.** Le tableau de bord de suivi garde 60 s les chiffres de chaque classe dans Redis (`follow:class:<id>`), et reste opérationnel si Redis est indisponible.
+  - Les classes visibles par l'appelant sont décidées à chaque requête : un professeur retiré d'une classe ne la voit plus, même si elle est en cache.
+  - La page d'une classe et celle d'un élève restent calculées en direct.
+- **KI-021 reporté.** Sortir les appels IA de la transaction touche trois chemins sensibles (correction, entraînement IA, tours de conversation avec leurs verrous). Le gain n'est mesurable qu'en charge. Ce chantier est prévu avant le déploiement, avec un test de charge.
+- **KI-029 : décision du PO.** Deux options :
+  - rattacher chaque révision à son école (le suivi ne compte que les révisions faites dans le contexte de l'école) ;
+  - assumer de montrer aux professeurs toute la mémoire de l'élève sur les notions du cours.
+  Le comportement actuel (la seconde option, sans le Parcours 2) est conservé d'ici là.

@@ -2705,6 +2705,42 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AIFullMark
+         * @description A free answer the AI gave full marks: to re-read (KI-022, DEC-079).
+         */
+        AIFullMark: {
+            /** Answer */
+            answer: string;
+            /**
+             * Answered At
+             * Format: date-time
+             */
+            answered_at: string;
+            /**
+             * Attempt Id
+             * Format: uuid
+             */
+            attempt_id: string;
+            /** In Assessment */
+            in_assessment: boolean;
+            /**
+             * Lesson Id
+             * Format: uuid
+             */
+            lesson_id: string;
+            /** Lesson Title */
+            lesson_title: string;
+            /** Question */
+            question: string;
+            /**
+             * Student Id
+             * Format: uuid
+             */
+            student_id: string;
+            /** Student Name */
+            student_name: string;
+        };
         /** AIJobIn */
         AIJobIn: {
             /** Document Id */
@@ -3184,6 +3220,11 @@ export interface components {
             active_students_7d: number;
             /** Activity */
             activity: components["schemas"]["WeekRow"][];
+            /**
+             * Ai Full Marks
+             * @default []
+             */
+            ai_full_marks: components["schemas"]["AIFullMark"][];
             /** Avg Score 30D */
             avg_score_30d: number | null;
             /** Cefr Level */

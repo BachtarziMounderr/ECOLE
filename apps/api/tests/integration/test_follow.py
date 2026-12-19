@@ -277,3 +277,52 @@ async def test_level_reached_through_conversations_stays_private(
     assert await seen_level() == "B1"
     await change(LearningPath.SCHOOL, "B2", "C1", days_ago=1)
     assert await seen_level() == "C1"
+
+
+async def test_free_answers_with_full_ai_marks_are_shown_for_re_reading(
+    client: AsyncClient, other_client: AsyncClient, owner_db: AsyncSession, app_engine: Any
+) -> None:
+    """KI-022 (DEC-079): the teacher sees the free answers the AI gave full marks."""
+    s = await _setup(client, owner_db)
+    url = f"{LEARN}/exercises/{s['ids']['free']}/answer"
+    full = "Last weekend i visited my grandmother and we cooked."
+    assert (await client.post(url, json={"answer": {"text": full}})).json()["score"] == 1.0
+    assert (await client.post(url, json={"answer": {"text": "Fine."}})).json()["score"] < 1
+    await login(other_client, s["teacher"].email)
+    body = (await other_client.get(f"{TEACH}/classes/{s['class'].id}/follow")).json()
+    [mark] = body["ai_full_marks"]
+    assert mark["answer"] == full and mark["student_id"] == str(s["learner"].id)
+    assert mark["question"] == "Racontez votre week-end." and mark["in_assessment"] is False
+    # Another school's teacher reaches nothing; the function alone returns nothing either.
+    elsewhere = await make_school(owner_db)
+    stranger = await make_user(owner_db, UserRole.TEACHER, school=elsewhere)
+    await login(other_client, stranger.email)
+    assert (await other_client.get(f"{TEACH}/classes/{s['class'].id}/follow")).status_code == 404
+    async with AsyncSession(app_engine) as session, session.begin():
+        await set_rls_context(session, role="teacher", user_id=stranger.id, school_id=elsewhere.id)
+        count = await session.scalar(
+            text("SELECT count(*) FROM follow_ai_full_marks(:c, now() - interval '1 day')"),
+            {"c": s["class"].id},
+        )
+        assert count == 0
+
+
+async def test_dashboard_reuses_class_figures_but_checks_access_each_time(
+    client: AsyncClient, other_client: AsyncClient, owner_db: AsyncSession
+) -> None:
+    """KI-030: the class aggregates are cached a minute; the list of classes is not."""
+    from app.core.redis import get_redis
+
+    s = await _setup(client, owner_db)
+    cid = s["class"].id
+    await login(other_client, s["teacher"].email)
+    first = (await other_client.get(f"{TEACH}/dashboard")).json()
+    assert [c["id"] for c in first["classes"]] == [str(cid)]
+    assert await get_redis().get(f"follow:class:{cid}") is not None
+    # The teacher leaves the class: the cached figures are no longer shown to them.
+    await owner_db.execute(
+        text("DELETE FROM class_teachers WHERE class_id = :c AND teacher_id = :t"),
+        {"c": cid, "t": s["teacher"].id},
+    )
+    await owner_db.commit()
+    assert (await other_client.get(f"{TEACH}/dashboard")).json()["classes"] == []

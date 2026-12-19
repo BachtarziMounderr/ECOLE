@@ -1,6 +1,64 @@
 {
   "components": {
     "schemas": {
+      "AIFullMark": {
+        "description": "A free answer the AI gave full marks: to re-read (KI-022, DEC-079).",
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "answered_at": {
+            "format": "date-time",
+            "title": "Answered At",
+            "type": "string"
+          },
+          "attempt_id": {
+            "format": "uuid",
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "in_assessment": {
+            "title": "In Assessment",
+            "type": "boolean"
+          },
+          "lesson_id": {
+            "format": "uuid",
+            "title": "Lesson Id",
+            "type": "string"
+          },
+          "lesson_title": {
+            "title": "Lesson Title",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "student_id": {
+            "format": "uuid",
+            "title": "Student Id",
+            "type": "string"
+          },
+          "student_name": {
+            "title": "Student Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "student_id",
+          "student_name",
+          "lesson_id",
+          "lesson_title",
+          "question",
+          "answer",
+          "in_assessment",
+          "answered_at"
+        ],
+        "title": "AIFullMark",
+        "type": "object"
+      },
       "AIJobIn": {
         "additionalProperties": false,
         "properties": {
@@ -1226,6 +1284,14 @@
               "$ref": "#/components/schemas/WeekRow"
             },
             "title": "Activity",
+            "type": "array"
+          },
+          "ai_full_marks": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AIFullMark"
+            },
+            "title": "Ai Full Marks",
             "type": "array"
           },
           "avg_score_30d": {

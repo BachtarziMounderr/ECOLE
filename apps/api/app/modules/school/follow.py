@@ -11,18 +11,21 @@ fragile). `scope.class_in_scope` checks role → tenant → assignment first (ou
 functions check it again in the database.
 """
 
+import contextlib
 import uuid
 from collections import defaultdict
 from datetime import datetime, timedelta
-from typing import Any
+from typing import Any, NamedTuple
 
 from pydantic import BaseModel
+from redis.exceptions import RedisError
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.authz import Principal
 from app.core.clock import utcnow
 from app.core.errors import not_found
+from app.core.redis import get_redis
 from app.domain.follow import (
     StudentSignals,
     mean,
@@ -41,7 +44,7 @@ from app.domain.srs import (
     recompute_status,
     replay,
 )
-from app.modules.content.models import Course, Lesson, Notion
+from app.modules.content.models import Notion
 from app.modules.identity.models import User
 from app.modules.memory import engine
 from app.modules.organization.models import ClassEnrollment, EnrollmentStatus, SchoolClass
@@ -97,6 +100,20 @@ class WeekRow(BaseModel):
     avg_score: float | None
 
 
+class AIFullMark(BaseModel):
+    """A free answer the AI gave full marks: to re-read (KI-022, DEC-079)."""
+
+    attempt_id: uuid.UUID
+    student_id: uuid.UUID
+    student_name: str
+    lesson_id: uuid.UUID
+    lesson_title: str
+    question: str
+    answer: str
+    in_assessment: bool
+    answered_at: datetime
+
+
 class ClassFollowOut(BaseModel):
     class_id: uuid.UUID
     name: str
@@ -110,6 +127,7 @@ class ClassFollowOut(BaseModel):
     activity: list[WeekRow]
     avg_score_30d: float | None
     active_students_7d: int
+    ai_full_marks: list[AIFullMark] = []
 
 
 class StudentLesson(BaseModel):
@@ -248,13 +266,17 @@ async def _p1_states(session: AsyncSession, rows: list[Any], now: datetime) -> l
     return states
 
 
+class _LessonRef(NamedTuple):
+    title: str
+
+
 class _ClassData:
     """Everything one class's follow-up needs, read once through the follow functions."""
 
     def __init__(self) -> None:
         self.students: dict[uuid.UUID, tuple[User, datetime]] = {}
         self.levels: dict[uuid.UUID, str | None] = {}
-        self.lessons: dict[uuid.UUID, tuple[Lesson, str]] = {}
+        self.lessons: dict[uuid.UUID, tuple[_LessonRef, str]] = {}
         self.progress: list[Any] = []
         self.assessments: list[Any] = []
         self.attempts: list[Any] = []
@@ -281,15 +303,11 @@ async def _load(session: AsyncSession, cls: SchoolClass, now: datetime) -> _Clas
         )
         d.students = {u.id: (u, at) for u, at in users.all()}
     d.levels = {r["user_id"]: r["level"] for r in await _rows(session, "follow_levels", c=c)}
-    lesson_ids = [r["lesson_id"] for r in await _rows(session, "follow_class_lessons", c=c)]
-    if lesson_ids:
-        lessons = await session.execute(
-            select(Lesson, Course.title)
-            .join(Course, Course.id == Lesson.course_id)
-            .where(Lesson.id.in_(lesson_ids))
-            .order_by(Course.title, Lesson.position)
-        )
-        d.lessons = {lesson.id: (lesson, title) for lesson, title in lessons.all()}
+    # Titles through the follow guards, not the school's content rights (KI-028).
+    d.lessons = {
+        r["lesson_id"]: (_LessonRef(r["title"]), r["course_title"])
+        for r in await _rows(session, "follow_lesson_titles", c=c)
+    }
     d.progress = await _rows(session, "follow_lesson_progress", c=c)
     d.assessments = await _rows(session, "follow_assessments", c=c)
     d.attempts = await _rows(
@@ -540,8 +558,36 @@ async def class_follow(
     session: AsyncSession, principal: Principal, class_id: uuid.UUID
 ) -> ClassFollowOut:
     cls = await scope.class_in_scope(session, principal, class_id)
-    out, _ = await _class_follow(session, cls, utcnow())
+    now = utcnow()
+    out, d = await _class_follow(session, cls, now)
+    out.ai_full_marks = await _ai_full_marks(session, cls, d, now)
     return out
+
+
+async def _ai_full_marks(
+    session: AsyncSession, cls: SchoolClass, d: _ClassData, now: datetime
+) -> list[AIFullMark]:
+    rows = await _rows(session, "follow_ai_full_marks", c=cls.id, since=now - timedelta(days=90))
+    marks = []
+    for r in rows:
+        student = d.students.get(r["user_id"])
+        lesson = d.lessons.get(r["lesson_id"])
+        if student is None or lesson is None:
+            continue
+        marks.append(
+            AIFullMark(
+                attempt_id=r["attempt_id"],
+                student_id=r["user_id"],
+                student_name=f"{student[0].first_name} {student[0].last_name}",
+                lesson_id=r["lesson_id"],
+                lesson_title=lesson[0].title,
+                question=r["question"],
+                answer=r["answer"],
+                in_assessment=r["in_assessment"],
+                answered_at=r["answered_at"],
+            )
+        )
+    return marks
 
 
 async def student_follow(
@@ -663,6 +709,29 @@ async def _classes_followed(session: AsyncSession, principal: Principal) -> list
     return list((await session.scalars(query.order_by(SchoolClass.name))).all())
 
 
+DASHBOARD_CACHE_SECONDS = 60
+
+
+async def _cached_class_follow(
+    session: AsyncSession, cls: SchoolClass, now: datetime
+) -> ClassFollowOut:
+    """KI-030: the dashboard reuses each class's aggregates for a minute. Only the figures are
+    cached: which classes the caller may follow is decided afresh on every request, and the
+    class page itself is always computed live."""
+    key = f"follow:class:{cls.id}"
+    redis = get_redis()
+    try:
+        cached = await redis.get(key)
+    except RedisError:
+        cached = None
+    if cached:
+        return ClassFollowOut.model_validate_json(cached)
+    out, _ = await _class_follow(session, cls, now)
+    with contextlib.suppress(RedisError):
+        await redis.set(key, out.model_dump_json(), ex=DASHBOARD_CACHE_SECONDS)
+    return out
+
+
 async def dashboard(session: AsyncSession, principal: Principal) -> FollowDashboardOut:
     """REQ-TCH-001 (teacher: their classes) and REQ-ADM-006 (school admin: every active
     class) — Parcours 1 aggregates only."""
@@ -671,7 +740,7 @@ async def dashboard(session: AsyncSession, principal: Principal) -> FollowDashbo
     alerts: list[DashboardAlert] = []
     notions: dict[uuid.UUID, NotionRow] = {}
     for cls in await _classes_followed(session, principal):
-        out, _ = await _class_follow(session, cls, now)
+        out = await _cached_class_follow(session, cls, now)
         classes.append(
             DashboardClass(
                 id=cls.id,

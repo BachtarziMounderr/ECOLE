@@ -317,16 +317,9 @@ async def pending(session: AsyncSession, principal: Principal) -> list[LevelProp
     ).all()
     languages = await _languages(session, principal.user_id)
     days = (await load_pedagogy_settings(session)).level_reinforcement_days
-    now = utcnow()
-    out = []
-    for p in rows:
-        if _stale(p, languages):
-            p.status = ProposalStatus.EXPIRED
-            p.decided_at = now
-            continue
-        out.append(_out(p, days))
-    await session.flush()
-    return out
+    # A pure read (KI-027): outdated proposals are hidden here and expire when the level changes
+    # (placement test, accepted proposal) or when the learner answers them.
+    return [_out(p, days) for p in rows if not _stale(p, languages)]
 
 
 async def _pending_proposal(

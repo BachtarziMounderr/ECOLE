@@ -21,6 +21,7 @@ type ClassFollow = components['schemas']['ClassFollowOut']
 type StudentFollow = components['schemas']['StudentFollowOut']
 type NotionRow = components['schemas']['NotionRow']
 type StudentRow = components['schemas']['StudentRow']
+type AIFullMark = components['schemas']['AIFullMark']
 
 const pct = (v: number | null | undefined) => (v === null || v === undefined ? '–' : `${Math.round(v)} %`)
 
@@ -323,6 +324,7 @@ function ClassFollowView({ space, data }: { space: Space; data: ClassFollow }) {
           <NotionTable rows={data.notions_to_review} metric="review" />
         </Section>
       </div>
+      <AIFullMarks marks={data.ai_full_marks ?? []} />
       <p className="text-muted text-sm">{t('follow.scope')}</p>
     </>
   )
@@ -552,5 +554,34 @@ function StudentFollowView({ data }: { data: StudentFollow }) {
       </Section>
       <p className="text-muted text-sm">{t('follow.scope')}</p>
     </>
+  )
+}
+
+/** KI-022 (DEC-079): free answers the AI gave full marks, for the teacher to re-read. */
+function AIFullMarks({ marks }: { marks: AIFullMark[] }) {
+  const { t } = useTranslation()
+  return (
+    <Section title={t('follow.aiFullMarks.title')} description={t('follow.aiFullMarks.description')}>
+      {marks.length ? (
+        <ul className="flex flex-col gap-3">
+          {marks.map((m) => (
+            <li key={m.attempt_id} className="border-line bg-surface flex flex-col gap-2 rounded-[var(--radius-md)] border p-4">
+              <p className="text-sm">
+                <span className="font-semibold">{m.student_name}</span>
+                <span className="text-muted">
+                  {' · '}
+                  {m.lesson_title} · {m.in_assessment ? t('follow.aiFullMarks.assessment') : t('follow.aiFullMarks.practice')} ·{' '}
+                  {formatDate(m.answered_at)}
+                </span>
+              </p>
+              {m.question ? <p className="text-muted text-sm">{m.question}</p> : null}
+              <blockquote className="border-primary/40 border-s-4 ps-3 whitespace-pre-wrap">{m.answer}</blockquote>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-muted">{t('follow.aiFullMarks.none')}</p>
+      )}
+    </Section>
   )
 }

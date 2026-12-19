@@ -13,7 +13,7 @@ from datetime import datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field, model_validator
-from sqlalchemy import and_, func, select
+from sqlalchemy import and_, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.authz import Principal
@@ -41,6 +41,7 @@ from app.modules.organization.models import (
 )
 from app.modules.platform.models import Language
 from app.modules.platform.settings_store import load_pedagogy_settings
+from app.modules.progress.models import LevelProposal, ProposalStatus
 
 PLACEMENT_STARTS_PER_DAY = 10
 
@@ -567,6 +568,23 @@ async def answer_block(
     return _out(test, language.level)
 
 
+async def expire_outdated_proposals(
+    session: AsyncSession, user_id: uuid.UUID, language: LearnerLanguage
+) -> None:
+    """A level change makes the pending proposals made from another level obsolete (KI-027):
+    they expire here, when the level changes, never when they are read."""
+    await session.execute(
+        update(LevelProposal)
+        .where(
+            LevelProposal.user_id == user_id,
+            LevelProposal.language_code == language.language_code,
+            LevelProposal.status == ProposalStatus.PENDING,
+            LevelProposal.from_level != language.level,
+        )
+        .values(status=ProposalStatus.EXPIRED, decided_at=utcnow())
+    )
+
+
 def _apply(language: LearnerLanguage, test: PlacementSession) -> None:
     assert test.result_level is not None
     language.level = test.result_level
@@ -596,5 +614,6 @@ async def accept_placement(
     if language.archived_at is not None:
         raise not_found()
     _apply(language, test)
+    await expire_outdated_proposals(session, principal.user_id, language)
     await session.flush()
     return await _one(session, principal, test.language_code)

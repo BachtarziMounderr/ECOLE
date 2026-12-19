@@ -55,6 +55,7 @@ test('a teacher follows the Parcours 1 results of their class', async ({ page },
   await expect(page.getByRole('cell', { name: /Inès Saadi.*Résultats faibles/ })).toBeVisible()
   await expect(page.getByRole('cell', { name: /^Going to for plans/ })).toBeVisible()
   await expect(page.getByText('Les conversations avec l’IA restent privées.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Réponses libres notées 100\u00a0% par l’IA' })).toBeVisible()
   await expectAccessible(page)
   await shot(page, 'p12-class', info.project.name)
 

@@ -344,3 +344,55 @@ async def test_lessons_below_the_level_do_not_count(
     await _speaks(owner_db, s["learner"].id, level="B2")
     await _take(client, s["lessons"][0], good=True)
     assert await _proposals(client) == []
+
+
+async def test_reading_proposals_never_writes_and_a_level_change_expires_them(
+    client: AsyncClient, owner_db: AsyncSession
+) -> None:
+    """KI-027: GET hides an outdated proposal without writing; the level change expires it."""
+    from app.modules.learning.models import LearnerLanguage
+    from app.modules.learning.onboarding import expire_outdated_proposals
+
+    learner = await _learner(owner_db)
+    await login(client, learner.email)
+    proposal = LevelProposal(
+        id=uuid7(),
+        user_id=learner.id,
+        language_code="en",
+        path=LearningPath.SCHOOL,
+        direction=Direction.UP,
+        from_level="B1",
+        to_level="B2",
+        window_avg=95,
+        window_size=5,
+        status=ProposalStatus.PENDING,
+        created_at=utcnow(),
+    )
+    owner_db.add(proposal)
+    await owner_db.commit()
+    assert [p["id"] for p in await _proposals(client)] == [str(proposal.id)]
+    # A placement test moved the learner to C1 behind the proposal's back.
+    await owner_db.execute(
+        text("UPDATE learner_languages SET level = 'C1' WHERE user_id = :u"), {"u": learner.id}
+    )
+    await owner_db.commit()
+    assert await _proposals(client) == []
+    status = await owner_db.scalar(
+        select(LevelProposal.status)
+        .where(LevelProposal.id == proposal.id)
+        .execution_options(populate_existing=True)
+    )
+    assert status == ProposalStatus.PENDING  # the read changed nothing
+    language = await owner_db.scalar(
+        select(LearnerLanguage).where(LearnerLanguage.user_id == learner.id)
+    )
+    assert language is not None
+    await set_rls_context(owner_db, role="system")
+    await expire_outdated_proposals(owner_db, learner.id, language)
+    await owner_db.commit()
+    status = await owner_db.scalar(
+        select(LevelProposal.status)
+        .where(LevelProposal.id == proposal.id)
+        .execution_options(populate_existing=True)
+    )
+    assert status == ProposalStatus.EXPIRED

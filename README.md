@@ -49,6 +49,8 @@ Bibliothèque de démo (cours globaux publiés) : allemand A1, anglais A2, angla
 
 Tests : `cd apps/api && uv run pytest` · `pnpm test:web` · `pnpm e2e` (pile complète démarrée ; réinitialise les données de démo et les compteurs Redis, sauf `E2E_SKIP_SEED=1`).
 
+E2E et IA réelle : la suite E2E refuse de tourner si l'API utilise un vrai fournisseur IA (Gemini). Avant `pnpm e2e` : `LLM_PROVIDER=mock docker compose --profile app up -d api worker`, puis retour à Gemini : `docker compose --profile app up -d api worker`.
+
 Client API typé : `pnpm gen:api` régénère `packages/api-client` depuis le contrat OpenAPI de FastAPI.
 
 ## Documentation

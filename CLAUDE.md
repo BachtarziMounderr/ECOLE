@@ -38,7 +38,7 @@ Host ports: web 8088, Postgres 55432 (8080/5432 are used by the PO's local Apach
 - Infra only: `docker compose up -d` · full stack: `docker compose --profile app up -d --build` → http://localhost:8088 (Mailpit UI :8025, S3 :8333)
 - API (in `apps/api`): `uv run pytest` · `uv run ruff check . && uv run ruff format --check .` · `uv run mypy app` · migrations `uv run alembic upgrade head` · demo data `uv run python -m app.seeds.demo --reset` (password `Lingua-Demo-2026`, see README); demo courses from the PO's PDFs (stack running) `uv run python -m app.seeds.pdf_courses --pdf-dir ../..`
 - Typed client: `pnpm gen:api` after any API schema change (regenerates `packages/api-client`).
-- Web (root): `pnpm lint:web` · `pnpm typecheck:web` · `pnpm test:web` · `pnpm build:web` · `pnpm e2e` (needs full stack)
+- Web (root): `pnpm lint:web` · `pnpm typecheck:web` · `pnpm test:web` · `pnpm build:web` · `pnpm e2e` (needs full stack **on the mock AI**: `LLM_PROVIDER=mock docker compose --profile app up -d api worker` first; global setup refuses a real provider; restart without the prefix to go back to Gemini; then rerun `app.seeds.pdf_courses`, the E2E reset wipes the demo)
 - Local `.env` is generated from `.env.example` with random secrets; never commit it.
 
 ## Docs map

@@ -54,6 +54,10 @@ services:
     profiles: [app]
     build: { context: ./apps/api }
     env_file: .env
+    # The shell can override the AI provider for one start, e.g. the E2E suite:
+    #   LLM_PROVIDER=mock docker compose --profile app up -d api worker
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
     command: ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips=$${FORWARDED_ALLOW_IPS:-172.16.0.0/12}"]
     depends_on:
       postgres: { condition: service_healthy }
@@ -68,6 +72,8 @@ services:
     profiles: [app]
     build: { context: ./apps/api }
     env_file: .env
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
     command: ["arq", "app.workers.main.WorkerSettings"]
     depends_on:
       api: { condition: service_healthy }

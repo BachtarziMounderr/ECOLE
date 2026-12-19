@@ -26,6 +26,7 @@ import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppHistoryRouteImport } from './routes/app/history'
 import { Route as AppLanguagesRouteImport } from './routes/app/languages'
+import { Route as AppNotificationsRouteImport } from './routes/app/notifications'
 import { Route as AppOnboardingRouteImport } from './routes/app/onboarding'
 import { Route as AppProgressRouteImport } from './routes/app/progress'
 import { Route as ContentDocumentsRouteImport } from './routes/content/documents'
@@ -33,18 +34,23 @@ import { Route as PlatformIndexRouteImport } from './routes/platform/index'
 import { Route as PlatformAiRouteImport } from './routes/platform/ai'
 import { Route as PlatformAuditRouteImport } from './routes/platform/audit'
 import { Route as PlatformLanguagesRouteImport } from './routes/platform/languages'
+import { Route as PlatformNotificationsRouteImport } from './routes/platform/notifications'
 import { Route as PlatformSettingsRouteImport } from './routes/platform/settings'
 import { Route as PlatformSituationsRouteImport } from './routes/platform/situations'
 import { Route as SchoolIndexRouteImport } from './routes/school/index'
 import { Route as SchoolImportsRouteImport } from './routes/school/imports'
 import { Route as SchoolInvitationsRouteImport } from './routes/school/invitations'
+import { Route as SchoolNotificationsRouteImport } from './routes/school/notifications'
 import { Route as SchoolSettingsRouteImport } from './routes/school/settings'
 import { Route as SchoolTeachersRouteImport } from './routes/school/teachers'
 import { Route as TeachIndexRouteImport } from './routes/teach/index'
 import { Route as TeachImportsRouteImport } from './routes/teach/imports'
 import { Route as TeachInvitationsRouteImport } from './routes/teach/invitations'
+import { Route as TeachNotificationsRouteImport } from './routes/teach/notifications'
 import { Route as TeachStudentsRouteImport } from './routes/teach/students'
 import { Route as AppLearnIndexRouteImport } from './routes/app/learn/index'
+import { Route as AppOfflineIndexRouteImport } from './routes/app/offline/index'
+import { Route as AppOfflineReviewRouteImport } from './routes/app/offline/review'
 import { Route as AppPlacementCodeRouteImport } from './routes/app/placement/$code'
 import { Route as AppReviewIndexRouteImport } from './routes/app/review/index'
 import { Route as AppReviewNotionsRouteImport } from './routes/app/review/notions'
@@ -65,6 +71,7 @@ import { Route as TeachFollowIndexRouteImport } from './routes/teach/follow/inde
 import { Route as AppLearnAssessmentLessonIdRouteImport } from './routes/app/learn/assessment/$lessonId'
 import { Route as AppLearnCoursesCourseIdRouteImport } from './routes/app/learn/courses/$courseId'
 import { Route as AppLearnLessonsLessonIdRouteImport } from './routes/app/learn/lessons/$lessonId'
+import { Route as AppOfflineLessonsLessonIdRouteImport } from './routes/app/offline/lessons/$lessonId'
 import { Route as SchoolFollowClassIdIndexRouteImport } from './routes/school/follow/$classId/index'
 import { Route as SchoolFollowClassIdStudentIdRouteImport } from './routes/school/follow/$classId/$studentId'
 import { Route as TeachFollowClassIdIndexRouteImport } from './routes/teach/follow/$classId/index'
@@ -155,6 +162,11 @@ const AppLanguagesRoute = AppLanguagesRouteImport.update({
   path: '/languages',
   getParentRoute: () => AppRoute,
 } as any)
+const AppNotificationsRoute = AppNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppOnboardingRoute = AppOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
@@ -190,6 +202,11 @@ const PlatformLanguagesRoute = PlatformLanguagesRouteImport.update({
   path: '/languages',
   getParentRoute: () => PlatformRoute,
 } as any)
+const PlatformNotificationsRoute = PlatformNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => PlatformRoute,
+} as any)
 const PlatformSettingsRoute = PlatformSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -213,6 +230,11 @@ const SchoolImportsRoute = SchoolImportsRouteImport.update({
 const SchoolInvitationsRoute = SchoolInvitationsRouteImport.update({
   id: '/invitations',
   path: '/invitations',
+  getParentRoute: () => SchoolRoute,
+} as any)
+const SchoolNotificationsRoute = SchoolNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => SchoolRoute,
 } as any)
 const SchoolSettingsRoute = SchoolSettingsRouteImport.update({
@@ -240,6 +262,11 @@ const TeachInvitationsRoute = TeachInvitationsRouteImport.update({
   path: '/invitations',
   getParentRoute: () => TeachRoute,
 } as any)
+const TeachNotificationsRoute = TeachNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => TeachRoute,
+} as any)
 const TeachStudentsRoute = TeachStudentsRouteImport.update({
   id: '/students',
   path: '/students',
@@ -248,6 +275,16 @@ const TeachStudentsRoute = TeachStudentsRouteImport.update({
 const AppLearnIndexRoute = AppLearnIndexRouteImport.update({
   id: '/learn/',
   path: '/learn/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOfflineIndexRoute = AppOfflineIndexRouteImport.update({
+  id: '/offline/',
+  path: '/offline/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOfflineReviewRoute = AppOfflineReviewRouteImport.update({
+  id: '/offline/review',
+  path: '/offline/review',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPlacementCodeRoute = AppPlacementCodeRouteImport.update({
@@ -351,6 +388,12 @@ const AppLearnLessonsLessonIdRoute = AppLearnLessonsLessonIdRouteImport.update({
   path: '/learn/lessons/$lessonId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppOfflineLessonsLessonIdRoute =
+  AppOfflineLessonsLessonIdRouteImport.update({
+    id: '/offline/lessons/$lessonId',
+    path: '/offline/lessons/$lessonId',
+    getParentRoute: () => AppRoute,
+  } as any)
 const SchoolFollowClassIdIndexRoute =
   SchoolFollowClassIdIndexRouteImport.update({
     id: '/follow/$classId/',
@@ -392,25 +435,30 @@ export interface FileRoutesByFullPath {
   '/verify-email': typeof VerifyEmailRoute
   '/app/history': typeof AppHistoryRoute
   '/app/languages': typeof AppLanguagesRoute
+  '/app/notifications': typeof AppNotificationsRoute
   '/app/onboarding': typeof AppOnboardingRoute
   '/app/progress': typeof AppProgressRoute
   '/content/documents': typeof ContentDocumentsRoute
   '/platform/ai': typeof PlatformAiRoute
   '/platform/audit': typeof PlatformAuditRoute
   '/platform/languages': typeof PlatformLanguagesRoute
+  '/platform/notifications': typeof PlatformNotificationsRoute
   '/platform/settings': typeof PlatformSettingsRoute
   '/platform/situations': typeof PlatformSituationsRoute
   '/school/imports': typeof SchoolImportsRoute
   '/school/invitations': typeof SchoolInvitationsRoute
+  '/school/notifications': typeof SchoolNotificationsRoute
   '/school/settings': typeof SchoolSettingsRoute
   '/school/teachers': typeof SchoolTeachersRoute
   '/teach/imports': typeof TeachImportsRoute
   '/teach/invitations': typeof TeachInvitationsRoute
+  '/teach/notifications': typeof TeachNotificationsRoute
   '/teach/students': typeof TeachStudentsRoute
   '/app/': typeof AppIndexRoute
   '/platform/': typeof PlatformIndexRoute
   '/school/': typeof SchoolIndexRoute
   '/teach/': typeof TeachIndexRoute
+  '/app/offline/review': typeof AppOfflineReviewRoute
   '/app/placement/$code': typeof AppPlacementCodeRoute
   '/app/review/notions': typeof AppReviewNotionsRoute
   '/app/review/session': typeof AppReviewSessionRoute
@@ -421,6 +469,7 @@ export interface FileRoutesByFullPath {
   '/school/classes/$classId': typeof SchoolClassesClassIdRoute
   '/school/students/$studentId': typeof SchoolStudentsStudentIdRoute
   '/app/learn/': typeof AppLearnIndexRoute
+  '/app/offline/': typeof AppOfflineIndexRoute
   '/app/review/': typeof AppReviewIndexRoute
   '/app/speak/': typeof AppSpeakIndexRoute
   '/content/courses/': typeof ContentCoursesIndexRoute
@@ -432,6 +481,7 @@ export interface FileRoutesByFullPath {
   '/app/learn/assessment/$lessonId': typeof AppLearnAssessmentLessonIdRoute
   '/app/learn/courses/$courseId': typeof AppLearnCoursesCourseIdRoute
   '/app/learn/lessons/$lessonId': typeof AppLearnLessonsLessonIdRoute
+  '/app/offline/lessons/$lessonId': typeof AppOfflineLessonsLessonIdRoute
   '/school/follow/$classId/$studentId': typeof SchoolFollowClassIdStudentIdRoute
   '/teach/follow/$classId/$studentId': typeof TeachFollowClassIdStudentIdRoute
   '/school/follow/$classId/': typeof SchoolFollowClassIdIndexRoute
@@ -450,25 +500,30 @@ export interface FileRoutesByTo {
   '/verify-email': typeof VerifyEmailRoute
   '/app/history': typeof AppHistoryRoute
   '/app/languages': typeof AppLanguagesRoute
+  '/app/notifications': typeof AppNotificationsRoute
   '/app/onboarding': typeof AppOnboardingRoute
   '/app/progress': typeof AppProgressRoute
   '/content/documents': typeof ContentDocumentsRoute
   '/platform/ai': typeof PlatformAiRoute
   '/platform/audit': typeof PlatformAuditRoute
   '/platform/languages': typeof PlatformLanguagesRoute
+  '/platform/notifications': typeof PlatformNotificationsRoute
   '/platform/settings': typeof PlatformSettingsRoute
   '/platform/situations': typeof PlatformSituationsRoute
   '/school/imports': typeof SchoolImportsRoute
   '/school/invitations': typeof SchoolInvitationsRoute
+  '/school/notifications': typeof SchoolNotificationsRoute
   '/school/settings': typeof SchoolSettingsRoute
   '/school/teachers': typeof SchoolTeachersRoute
   '/teach/imports': typeof TeachImportsRoute
   '/teach/invitations': typeof TeachInvitationsRoute
+  '/teach/notifications': typeof TeachNotificationsRoute
   '/teach/students': typeof TeachStudentsRoute
   '/app': typeof AppIndexRoute
   '/platform': typeof PlatformIndexRoute
   '/school': typeof SchoolIndexRoute
   '/teach': typeof TeachIndexRoute
+  '/app/offline/review': typeof AppOfflineReviewRoute
   '/app/placement/$code': typeof AppPlacementCodeRoute
   '/app/review/notions': typeof AppReviewNotionsRoute
   '/app/review/session': typeof AppReviewSessionRoute
@@ -479,6 +534,7 @@ export interface FileRoutesByTo {
   '/school/classes/$classId': typeof SchoolClassesClassIdRoute
   '/school/students/$studentId': typeof SchoolStudentsStudentIdRoute
   '/app/learn': typeof AppLearnIndexRoute
+  '/app/offline': typeof AppOfflineIndexRoute
   '/app/review': typeof AppReviewIndexRoute
   '/app/speak': typeof AppSpeakIndexRoute
   '/content/courses': typeof ContentCoursesIndexRoute
@@ -490,6 +546,7 @@ export interface FileRoutesByTo {
   '/app/learn/assessment/$lessonId': typeof AppLearnAssessmentLessonIdRoute
   '/app/learn/courses/$courseId': typeof AppLearnCoursesCourseIdRoute
   '/app/learn/lessons/$lessonId': typeof AppLearnLessonsLessonIdRoute
+  '/app/offline/lessons/$lessonId': typeof AppOfflineLessonsLessonIdRoute
   '/school/follow/$classId/$studentId': typeof SchoolFollowClassIdStudentIdRoute
   '/teach/follow/$classId/$studentId': typeof TeachFollowClassIdStudentIdRoute
   '/school/follow/$classId': typeof SchoolFollowClassIdIndexRoute
@@ -513,25 +570,30 @@ export interface FileRoutesById {
   '/verify-email': typeof VerifyEmailRoute
   '/app/history': typeof AppHistoryRoute
   '/app/languages': typeof AppLanguagesRoute
+  '/app/notifications': typeof AppNotificationsRoute
   '/app/onboarding': typeof AppOnboardingRoute
   '/app/progress': typeof AppProgressRoute
   '/content/documents': typeof ContentDocumentsRoute
   '/platform/ai': typeof PlatformAiRoute
   '/platform/audit': typeof PlatformAuditRoute
   '/platform/languages': typeof PlatformLanguagesRoute
+  '/platform/notifications': typeof PlatformNotificationsRoute
   '/platform/settings': typeof PlatformSettingsRoute
   '/platform/situations': typeof PlatformSituationsRoute
   '/school/imports': typeof SchoolImportsRoute
   '/school/invitations': typeof SchoolInvitationsRoute
+  '/school/notifications': typeof SchoolNotificationsRoute
   '/school/settings': typeof SchoolSettingsRoute
   '/school/teachers': typeof SchoolTeachersRoute
   '/teach/imports': typeof TeachImportsRoute
   '/teach/invitations': typeof TeachInvitationsRoute
+  '/teach/notifications': typeof TeachNotificationsRoute
   '/teach/students': typeof TeachStudentsRoute
   '/app/': typeof AppIndexRoute
   '/platform/': typeof PlatformIndexRoute
   '/school/': typeof SchoolIndexRoute
   '/teach/': typeof TeachIndexRoute
+  '/app/offline/review': typeof AppOfflineReviewRoute
   '/app/placement/$code': typeof AppPlacementCodeRoute
   '/app/review/notions': typeof AppReviewNotionsRoute
   '/app/review/session': typeof AppReviewSessionRoute
@@ -542,6 +604,7 @@ export interface FileRoutesById {
   '/school/classes/$classId': typeof SchoolClassesClassIdRoute
   '/school/students/$studentId': typeof SchoolStudentsStudentIdRoute
   '/app/learn/': typeof AppLearnIndexRoute
+  '/app/offline/': typeof AppOfflineIndexRoute
   '/app/review/': typeof AppReviewIndexRoute
   '/app/speak/': typeof AppSpeakIndexRoute
   '/content/courses/': typeof ContentCoursesIndexRoute
@@ -553,6 +616,7 @@ export interface FileRoutesById {
   '/app/learn/assessment/$lessonId': typeof AppLearnAssessmentLessonIdRoute
   '/app/learn/courses/$courseId': typeof AppLearnCoursesCourseIdRoute
   '/app/learn/lessons/$lessonId': typeof AppLearnLessonsLessonIdRoute
+  '/app/offline/lessons/$lessonId': typeof AppOfflineLessonsLessonIdRoute
   '/school/follow/$classId/$studentId': typeof SchoolFollowClassIdStudentIdRoute
   '/teach/follow/$classId/$studentId': typeof TeachFollowClassIdStudentIdRoute
   '/school/follow/$classId/': typeof SchoolFollowClassIdIndexRoute
@@ -577,25 +641,30 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/app/history'
     | '/app/languages'
+    | '/app/notifications'
     | '/app/onboarding'
     | '/app/progress'
     | '/content/documents'
     | '/platform/ai'
     | '/platform/audit'
     | '/platform/languages'
+    | '/platform/notifications'
     | '/platform/settings'
     | '/platform/situations'
     | '/school/imports'
     | '/school/invitations'
+    | '/school/notifications'
     | '/school/settings'
     | '/school/teachers'
     | '/teach/imports'
     | '/teach/invitations'
+    | '/teach/notifications'
     | '/teach/students'
     | '/app/'
     | '/platform/'
     | '/school/'
     | '/teach/'
+    | '/app/offline/review'
     | '/app/placement/$code'
     | '/app/review/notions'
     | '/app/review/session'
@@ -606,6 +675,7 @@ export interface FileRouteTypes {
     | '/school/classes/$classId'
     | '/school/students/$studentId'
     | '/app/learn/'
+    | '/app/offline/'
     | '/app/review/'
     | '/app/speak/'
     | '/content/courses/'
@@ -617,6 +687,7 @@ export interface FileRouteTypes {
     | '/app/learn/assessment/$lessonId'
     | '/app/learn/courses/$courseId'
     | '/app/learn/lessons/$lessonId'
+    | '/app/offline/lessons/$lessonId'
     | '/school/follow/$classId/$studentId'
     | '/teach/follow/$classId/$studentId'
     | '/school/follow/$classId/'
@@ -635,25 +706,30 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/app/history'
     | '/app/languages'
+    | '/app/notifications'
     | '/app/onboarding'
     | '/app/progress'
     | '/content/documents'
     | '/platform/ai'
     | '/platform/audit'
     | '/platform/languages'
+    | '/platform/notifications'
     | '/platform/settings'
     | '/platform/situations'
     | '/school/imports'
     | '/school/invitations'
+    | '/school/notifications'
     | '/school/settings'
     | '/school/teachers'
     | '/teach/imports'
     | '/teach/invitations'
+    | '/teach/notifications'
     | '/teach/students'
     | '/app'
     | '/platform'
     | '/school'
     | '/teach'
+    | '/app/offline/review'
     | '/app/placement/$code'
     | '/app/review/notions'
     | '/app/review/session'
@@ -664,6 +740,7 @@ export interface FileRouteTypes {
     | '/school/classes/$classId'
     | '/school/students/$studentId'
     | '/app/learn'
+    | '/app/offline'
     | '/app/review'
     | '/app/speak'
     | '/content/courses'
@@ -675,6 +752,7 @@ export interface FileRouteTypes {
     | '/app/learn/assessment/$lessonId'
     | '/app/learn/courses/$courseId'
     | '/app/learn/lessons/$lessonId'
+    | '/app/offline/lessons/$lessonId'
     | '/school/follow/$classId/$studentId'
     | '/teach/follow/$classId/$studentId'
     | '/school/follow/$classId'
@@ -697,25 +775,30 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/app/history'
     | '/app/languages'
+    | '/app/notifications'
     | '/app/onboarding'
     | '/app/progress'
     | '/content/documents'
     | '/platform/ai'
     | '/platform/audit'
     | '/platform/languages'
+    | '/platform/notifications'
     | '/platform/settings'
     | '/platform/situations'
     | '/school/imports'
     | '/school/invitations'
+    | '/school/notifications'
     | '/school/settings'
     | '/school/teachers'
     | '/teach/imports'
     | '/teach/invitations'
+    | '/teach/notifications'
     | '/teach/students'
     | '/app/'
     | '/platform/'
     | '/school/'
     | '/teach/'
+    | '/app/offline/review'
     | '/app/placement/$code'
     | '/app/review/notions'
     | '/app/review/session'
@@ -726,6 +809,7 @@ export interface FileRouteTypes {
     | '/school/classes/$classId'
     | '/school/students/$studentId'
     | '/app/learn/'
+    | '/app/offline/'
     | '/app/review/'
     | '/app/speak/'
     | '/content/courses/'
@@ -737,6 +821,7 @@ export interface FileRouteTypes {
     | '/app/learn/assessment/$lessonId'
     | '/app/learn/courses/$courseId'
     | '/app/learn/lessons/$lessonId'
+    | '/app/offline/lessons/$lessonId'
     | '/school/follow/$classId/$studentId'
     | '/teach/follow/$classId/$studentId'
     | '/school/follow/$classId/'
@@ -881,6 +966,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLanguagesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/notifications': {
+      id: '/app/notifications'
+      path: '/notifications'
+      fullPath: '/app/notifications'
+      preLoaderRoute: typeof AppNotificationsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/onboarding': {
       id: '/app/onboarding'
       path: '/onboarding'
@@ -930,6 +1022,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformLanguagesRouteImport
       parentRoute: typeof PlatformRoute
     }
+    '/platform/notifications': {
+      id: '/platform/notifications'
+      path: '/notifications'
+      fullPath: '/platform/notifications'
+      preLoaderRoute: typeof PlatformNotificationsRouteImport
+      parentRoute: typeof PlatformRoute
+    }
     '/platform/settings': {
       id: '/platform/settings'
       path: '/settings'
@@ -963,6 +1062,13 @@ declare module '@tanstack/react-router' {
       path: '/invitations'
       fullPath: '/school/invitations'
       preLoaderRoute: typeof SchoolInvitationsRouteImport
+      parentRoute: typeof SchoolRoute
+    }
+    '/school/notifications': {
+      id: '/school/notifications'
+      path: '/notifications'
+      fullPath: '/school/notifications'
+      preLoaderRoute: typeof SchoolNotificationsRouteImport
       parentRoute: typeof SchoolRoute
     }
     '/school/settings': {
@@ -1000,6 +1106,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeachInvitationsRouteImport
       parentRoute: typeof TeachRoute
     }
+    '/teach/notifications': {
+      id: '/teach/notifications'
+      path: '/notifications'
+      fullPath: '/teach/notifications'
+      preLoaderRoute: typeof TeachNotificationsRouteImport
+      parentRoute: typeof TeachRoute
+    }
     '/teach/students': {
       id: '/teach/students'
       path: '/students'
@@ -1012,6 +1125,20 @@ declare module '@tanstack/react-router' {
       path: '/learn'
       fullPath: '/app/learn/'
       preLoaderRoute: typeof AppLearnIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/offline/': {
+      id: '/app/offline/'
+      path: '/offline'
+      fullPath: '/app/offline/'
+      preLoaderRoute: typeof AppOfflineIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/offline/review': {
+      id: '/app/offline/review'
+      path: '/offline/review'
+      fullPath: '/app/offline/review'
+      preLoaderRoute: typeof AppOfflineReviewRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/placement/$code': {
@@ -1154,6 +1281,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLearnLessonsLessonIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/offline/lessons/$lessonId': {
+      id: '/app/offline/lessons/$lessonId'
+      path: '/offline/lessons/$lessonId'
+      fullPath: '/app/offline/lessons/$lessonId'
+      preLoaderRoute: typeof AppOfflineLessonsLessonIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/school/follow/$classId/': {
       id: '/school/follow/$classId/'
       path: '/follow/$classId'
@@ -1188,37 +1322,45 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppHistoryRoute: typeof AppHistoryRoute
   AppLanguagesRoute: typeof AppLanguagesRoute
+  AppNotificationsRoute: typeof AppNotificationsRoute
   AppOnboardingRoute: typeof AppOnboardingRoute
   AppProgressRoute: typeof AppProgressRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppOfflineReviewRoute: typeof AppOfflineReviewRoute
   AppPlacementCodeRoute: typeof AppPlacementCodeRoute
   AppReviewNotionsRoute: typeof AppReviewNotionsRoute
   AppReviewSessionRoute: typeof AppReviewSessionRoute
   AppSpeakConversationIdRoute: typeof AppSpeakConversationIdRoute
   AppLearnIndexRoute: typeof AppLearnIndexRoute
+  AppOfflineIndexRoute: typeof AppOfflineIndexRoute
   AppReviewIndexRoute: typeof AppReviewIndexRoute
   AppSpeakIndexRoute: typeof AppSpeakIndexRoute
   AppLearnAssessmentLessonIdRoute: typeof AppLearnAssessmentLessonIdRoute
   AppLearnCoursesCourseIdRoute: typeof AppLearnCoursesCourseIdRoute
   AppLearnLessonsLessonIdRoute: typeof AppLearnLessonsLessonIdRoute
+  AppOfflineLessonsLessonIdRoute: typeof AppOfflineLessonsLessonIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppHistoryRoute: AppHistoryRoute,
   AppLanguagesRoute: AppLanguagesRoute,
+  AppNotificationsRoute: AppNotificationsRoute,
   AppOnboardingRoute: AppOnboardingRoute,
   AppProgressRoute: AppProgressRoute,
   AppIndexRoute: AppIndexRoute,
+  AppOfflineReviewRoute: AppOfflineReviewRoute,
   AppPlacementCodeRoute: AppPlacementCodeRoute,
   AppReviewNotionsRoute: AppReviewNotionsRoute,
   AppReviewSessionRoute: AppReviewSessionRoute,
   AppSpeakConversationIdRoute: AppSpeakConversationIdRoute,
   AppLearnIndexRoute: AppLearnIndexRoute,
+  AppOfflineIndexRoute: AppOfflineIndexRoute,
   AppReviewIndexRoute: AppReviewIndexRoute,
   AppSpeakIndexRoute: AppSpeakIndexRoute,
   AppLearnAssessmentLessonIdRoute: AppLearnAssessmentLessonIdRoute,
   AppLearnCoursesCourseIdRoute: AppLearnCoursesCourseIdRoute,
   AppLearnLessonsLessonIdRoute: AppLearnLessonsLessonIdRoute,
+  AppOfflineLessonsLessonIdRoute: AppOfflineLessonsLessonIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
@@ -1244,6 +1386,7 @@ interface PlatformRouteChildren {
   PlatformAiRoute: typeof PlatformAiRoute
   PlatformAuditRoute: typeof PlatformAuditRoute
   PlatformLanguagesRoute: typeof PlatformLanguagesRoute
+  PlatformNotificationsRoute: typeof PlatformNotificationsRoute
   PlatformSettingsRoute: typeof PlatformSettingsRoute
   PlatformSituationsRoute: typeof PlatformSituationsRoute
   PlatformIndexRoute: typeof PlatformIndexRoute
@@ -1255,6 +1398,7 @@ const PlatformRouteChildren: PlatformRouteChildren = {
   PlatformAiRoute: PlatformAiRoute,
   PlatformAuditRoute: PlatformAuditRoute,
   PlatformLanguagesRoute: PlatformLanguagesRoute,
+  PlatformNotificationsRoute: PlatformNotificationsRoute,
   PlatformSettingsRoute: PlatformSettingsRoute,
   PlatformSituationsRoute: PlatformSituationsRoute,
   PlatformIndexRoute: PlatformIndexRoute,
@@ -1269,6 +1413,7 @@ const PlatformRouteWithChildren = PlatformRoute._addFileChildren(
 interface SchoolRouteChildren {
   SchoolImportsRoute: typeof SchoolImportsRoute
   SchoolInvitationsRoute: typeof SchoolInvitationsRoute
+  SchoolNotificationsRoute: typeof SchoolNotificationsRoute
   SchoolSettingsRoute: typeof SchoolSettingsRoute
   SchoolTeachersRoute: typeof SchoolTeachersRoute
   SchoolIndexRoute: typeof SchoolIndexRoute
@@ -1284,6 +1429,7 @@ interface SchoolRouteChildren {
 const SchoolRouteChildren: SchoolRouteChildren = {
   SchoolImportsRoute: SchoolImportsRoute,
   SchoolInvitationsRoute: SchoolInvitationsRoute,
+  SchoolNotificationsRoute: SchoolNotificationsRoute,
   SchoolSettingsRoute: SchoolSettingsRoute,
   SchoolTeachersRoute: SchoolTeachersRoute,
   SchoolIndexRoute: SchoolIndexRoute,
@@ -1302,6 +1448,7 @@ const SchoolRouteWithChildren =
 interface TeachRouteChildren {
   TeachImportsRoute: typeof TeachImportsRoute
   TeachInvitationsRoute: typeof TeachInvitationsRoute
+  TeachNotificationsRoute: typeof TeachNotificationsRoute
   TeachStudentsRoute: typeof TeachStudentsRoute
   TeachIndexRoute: typeof TeachIndexRoute
   TeachFollowIndexRoute: typeof TeachFollowIndexRoute
@@ -1312,6 +1459,7 @@ interface TeachRouteChildren {
 const TeachRouteChildren: TeachRouteChildren = {
   TeachImportsRoute: TeachImportsRoute,
   TeachInvitationsRoute: TeachInvitationsRoute,
+  TeachNotificationsRoute: TeachNotificationsRoute,
   TeachStudentsRoute: TeachStudentsRoute,
   TeachIndexRoute: TeachIndexRoute,
   TeachFollowIndexRoute: TeachFollowIndexRoute,

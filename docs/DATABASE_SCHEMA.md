@@ -241,10 +241,10 @@ erDiagram
 `id, user_id NULL, school_id NULL, feature enum(conversation, correction, generation, placement, tts), provider, model, input_tokens, output_tokens, characters, estimated_cost_micros bigint, latency_ms, status enum(ok, error, timeout, fallback), created_at`.
 
 ### `push_subscriptions`
-`id, user_id, endpoint UNIQUE, p256dh, auth, user_agent, created_at, last_success_at, failure_count`.
+`id, user_id, endpoint UNIQUE, p256dh, auth, user_agent, created_at, last_success_at, failure_count`. RLS propriétaire ; `release_push_endpoint(endpoint)` (SECURITY DEFINER) retire le point d'envoi d'un autre compte quand ce navigateur est abonné par un nouveau compte.
 
 ### `notification_preferences`
-`user_id PK, daily_reminder_enabled, reminder_local_time time default '18:00', channels jsonb`.
+`user_id PK, daily_reminder_enabled, reminder_local_time time default '18:00', push_enabled, updated_at` (le centre in-app est toujours actif, DEC-076). RLS propriétaire.
 
 ### `notifications`
 `id, user_id, kind enum(daily_reviews, new_communication_activity, level_proposal, system), title, body, data jsonb, read_at, sent_push_at, created_at`.

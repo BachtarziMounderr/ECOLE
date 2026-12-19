@@ -71,7 +71,9 @@ async function apiFetch(input: Request): Promise<Response> {
   return response
 }
 
-export const api = createClient<paths>({ baseUrl: '', credentials: 'same-origin', fetch: apiFetch })
+// Absolute same-origin base: identical in the browser, and resolvable where `Request` needs an
+// absolute URL (unit tests).
+export const api = createClient<paths>({ baseUrl: globalThis.location?.origin ?? '', credentials: 'same-origin', fetch: apiFetch })
 
 /** Unwrap an openapi-fetch result: return data or throw a typed ApiError. */
 export async function unwrap<T>(

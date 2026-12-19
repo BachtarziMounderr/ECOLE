@@ -58,7 +58,6 @@ class Settings(BaseSettings):
     tts_provider: str = "browser"
     tts_api_key: SecretStr = SecretStr("")
 
-    vapid_public_key: str = ""
     vapid_private_key: SecretStr = SecretStr("")
     vapid_subject: str = "mailto:admin@lingua.local"
 

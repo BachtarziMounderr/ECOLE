@@ -128,8 +128,10 @@ async def test_parcours_1_window_proposes_up_and_only_acceptance_changes_the_lev
         "B2",
         100.0,
     )
-    # No change without the learner's confirmation (REQ-LVL-006).
+    # No change without the learner's confirmation (REQ-LVL-006); the learner is told (§33).
     assert (await _language(owner_db, s["learner"].id)).level == "B1"
+    notices = (await client.get("/api/v1/notifications")).json()["items"]
+    assert [(n["kind"], n["url"]) for n in notices] == [("level_proposal", "/app/progress?lang=en")]
 
     accepted = await client.post(f"{PRO}/level-proposals/{proposal['id']}/accept", json={})
     assert accepted.status_code == 200, accepted.text

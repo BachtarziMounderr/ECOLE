@@ -27,6 +27,8 @@ from app.core.security.passwords import hash_password
 from app.modules import models_registry  # noqa: F401  (registers every mapper)
 from app.modules.identity.models import User, UserRole, UserStatus
 from app.modules.learning.models import LearnerLanguage, LevelSource
+from app.modules.notifications.models import NotificationKind
+from app.modules.notifications.service import notify
 from app.modules.organization.models import (
     ClassEnrollment,
     ClassTeacher,
@@ -239,6 +241,24 @@ async def seed(session: AsyncSession) -> Seeded:
     await ensure_situations(session)
     await session.flush()
     await seed_level_proposal(session, u["mehdi"], "en")
+    # Phase 13: the notification centre is not empty on first visit.
+    await notify(
+        session,
+        u["mehdi"].id,
+        NotificationKind.LEVEL_PROPOSAL,
+        "Un ajustement de niveau vous est proposé",
+        "Vos derniers résultats suggèrent un changement de niveau : à vous de décider.",
+        url="/app/progress?lang=en",
+    )
+    for key in ("amel", "yanis", "ines", "rania", "sofiane", "lea", "nadia", "mehdi"):
+        await notify(
+            session,
+            u[key].id,
+            NotificationKind.SYSTEM,
+            "Révisez aussi sans connexion",
+            "Téléchargez vos révisions et exercices dans « Hors ligne » pour travailler partout.",
+            url="/app/offline",
+        )
     await session.commit()
     return out
 

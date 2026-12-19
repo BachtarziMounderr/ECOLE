@@ -5,9 +5,11 @@ import { createRoot } from 'react-dom/client'
 import '@/index.css'
 import '@/lib/i18n'
 import { applyStoredTheme } from '@/components/layout/theme-toggle'
+import { registerServiceWorker } from '@/lib/pwa'
 import { routeTree } from '@/routeTree.gen'
 
 applyStoredTheme()
+registerServiceWorker()
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000 } } })
 const router = createRouter({ routeTree, context: { queryClient } })

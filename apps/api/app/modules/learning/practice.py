@@ -68,7 +68,7 @@ class AnswerIn(BaseModel):
     answer: dict[str, Any]
     response_time_ms: int | None = Field(default=None, ge=0, le=3_600_000)
     hint_used: bool = False
-    context: Literal["practice", "reinforcement"] = "practice"
+    context: Literal["practice", "reinforcement", "offline_practice"] = "practice"
     client_event_id: uuid.UUID | None = None
     answered_at: datetime | None = None
 

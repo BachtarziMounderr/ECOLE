@@ -1,38 +1,58 @@
 import { Link } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 import { LogOut } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Logo, LogoMark } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import type { Me } from "@/features/auth/session";
+import { Dialog } from "@/components/ui/dialog";
+import type { Me, Role } from "@/features/auth/session";
 import { useLogout } from "@/features/auth/use-logout";
+import { NotificationBell } from "@/features/notifications/bell";
+import { OfflineStatus } from "@/features/offline/status";
 import { cn } from "@/lib/cn";
+import { offlineDb } from "@/lib/offline/db";
+import { useOnline, usePendingCount } from "@/lib/offline/hooks";
+import { flush } from "@/lib/offline/sync";
 
 export interface NavItem {
   label: string;
   icon: LucideIcon;
   /** Absent = feature not delivered yet: rendered visibly disabled, never a dead link. */
   to?: string;
+  /** Works without a connection; otherwise disabled while offline ("Nécessite une connexion"). */
+  offlineReady?: boolean;
 }
 
 /** rail: ink sidebar (md+) · bar: staff top nav on mobile · tab: student bottom tab bar. */
 type Tone = "rail" | "bar" | "tab";
 
-function NavEntry({ item, tone }: { item: NavItem; tone: Tone }) {
+function NavEntry({
+  item,
+  tone,
+  online,
+}: {
+  item: NavItem;
+  tone: Tone;
+  online: boolean;
+}) {
   const { t } = useTranslation();
+  const unavailable = !item.to || (!online && !item.offlineReady);
+  const reason = item.to ? t("offline.needsConnection") : t("nav.soonLong");
+  const tag = item.to ? t("offline.offlineTag") : t("nav.soon");
   const Icon = item.icon;
   const compact = tone === "tab";
   const base = compact
     ? "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[0.7rem] font-medium"
     : "relative flex min-h-11 items-center gap-3 rounded-[var(--radius-md)] px-3 text-sm font-medium";
-  if (!item.to) {
+  if (unavailable || !item.to) {
     return (
       <li className={compact ? "flex flex-1" : undefined}>
         <span
           aria-disabled="true"
-          title={t("nav.soonLong")}
+          title={reason}
           className={cn(
             base,
             "cursor-not-allowed",
@@ -42,7 +62,7 @@ function NavEntry({ item, tone }: { item: NavItem; tone: Tone }) {
           <Icon aria-hidden="true" className="size-5 shrink-0" />
           <span className={compact ? "leading-tight" : "flex-1"}>
             {item.label}
-            <span className="sr-only"> — {t("nav.soonLong")}</span>
+            <span className="sr-only"> — {reason}</span>
           </span>
           {compact ? null : (
             <span
@@ -54,7 +74,7 @@ function NavEntry({ item, tone }: { item: NavItem; tone: Tone }) {
                   : "bg-sunken text-muted",
               )}
             >
-              {t("nav.soon")}
+              {tag}
             </span>
           )}
         </span>
@@ -103,6 +123,15 @@ export function AppShell({
 }) {
   const { t } = useTranslation();
   const logout = useLogout();
+  const online = useOnline();
+  const pending = usePendingCount();
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const isStudent = me.role === "student";
+  const db = offlineDb();
+  function requestLogout() {
+    if (pending > 0) setConfirmLogout(true);
+    else logout.mutate();
+  }
   const context =
     me.school?.name ?? me.memberships.map((m) => m.school_name).join(", ");
   return (
@@ -116,7 +145,12 @@ export function AppShell({
           <nav aria-label={t("nav.main")}>
             <ul className="flex flex-col gap-1">
               {nav.map((item) => (
-                <NavEntry key={item.label} item={item} tone="rail" />
+                <NavEntry
+                  key={item.label}
+                  item={item}
+                  tone="rail"
+                  online={online}
+                />
               ))}
             </ul>
           </nav>
@@ -141,11 +175,13 @@ export function AppShell({
               {context ? ` · ${context}` : ""}
             </p>
           </div>
+          {isStudent ? <OfflineStatus /> : null}
+          <NotificationBell role={me.role as Role} enabled={online} />
           <ThemeToggle />
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => logout.mutate()}
+            onClick={requestLogout}
             loading={logout.isPending}
             aria-label={t("auth.logout")}
             title={t("auth.logout")}
@@ -160,7 +196,12 @@ export function AppShell({
           >
             <ul className="flex gap-1 px-2 py-1 [&_li]:shrink-0">
               {nav.map((item) => (
-                <NavEntry key={item.label} item={item} tone="bar" />
+                <NavEntry
+                  key={item.label}
+                  item={item}
+                  tone="bar"
+                  online={online}
+                />
               ))}
             </ul>
           </nav>
@@ -172,8 +213,43 @@ export function AppShell({
             variant === "student" && "pb-24 md:pb-10",
           )}
         >
+          {isStudent && !online ? (
+            <Alert tone="info" className="mb-6 max-w-3xl">
+              {t("offline.banner")}
+            </Alert>
+          ) : null}
           {children}
         </main>
+        <Dialog
+          open={confirmLogout}
+          onOpenChange={setConfirmLogout}
+          title={t("offline.logoutTitle")}
+          description={t("offline.logoutBody", { count: pending })}
+          footer={
+            <>
+              <Button variant="secondary" onClick={() => setConfirmLogout(false)}>
+                {t("common.cancel")}
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={!online || !db}
+                onClick={() => {
+                  if (db) void flush(db).catch(() => undefined);
+                  setConfirmLogout(false);
+                }}
+              >
+                {t("offline.syncNow")}
+              </Button>
+              <Button
+                variant="danger"
+                loading={logout.isPending}
+                onClick={() => logout.mutate()}
+              >
+                {t("offline.logoutAnyway")}
+              </Button>
+            </>
+          }
+        />
         {variant === "student" ? (
           <nav
             aria-label={t("nav.main")}
@@ -181,7 +257,12 @@ export function AppShell({
           >
             <ul className="flex">
               {nav.map((item) => (
-                <NavEntry key={item.label} item={item} tone="tab" />
+                <NavEntry
+                  key={item.label}
+                  item={item}
+                  tone="tab"
+                  online={online}
+                />
               ))}
             </ul>
           </nav>

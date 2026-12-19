@@ -314,15 +314,15 @@ Routes décrites en §3.13 (`/learning/languages/{code}/placement`, `/learning/p
 | GET | `/memory/notions/{id}` | ÉL | → `{card, state, first_seen_at, last_reviewed_at, error_count, history: [{reviewed_at, source, grade, outcome}], curve: [{date, retention}]}` | 404 |
 | PATCH | `/memory/notions/{id}` | ÉL | `{status: suspended\|active}` → état | 404 |
 | GET | `/memory/{lang}/forgetting-curve` | ÉL | → `{language_code, tracked, retention_now, forecast: [{date, if_you_review, if_you_stop}] (31 j), upcoming: [{date, count}] (14 j), reviews: [{date, count}] (30 j)}` (§16, §31) | 404 |
-| GET | `/memory/{lang}/offline-package` | ÉL | (Phase 13) → `{package_version, generated_at, cards, vocabulary, exercises (déterministes, exercices d'entraînement uniquement — jamais d'évaluation —, answer_key en clair pour correction locale, recorrigés par le serveur), expires_at}` (§34) | |
+| GET | `/memory/{lang}/offline-package` | ÉL | → `{package_version, language_code, generated_at, expires_at (+7 j), state_cursor, daily_new_limit, cards: [Card] (dues sous 7 j + nouvelles ≤ limite × 7), lessons: [{id, course_id, course_title, title, objective, status, blocks (texte, exemple, vocabulaire), exercises: [{id, lesson_id, position, type (déterministe), skill, prompt présenté, expected (réponse lisible, null si l'entraînement en ligne la cache), explanation}]}]}` — **aucune clé de réponse** (DEC-076) ; 60/h | 404 langue |
 
 ### 3.16 `sync` — `/api/v1/sync` (§34, DEC-039)
 | Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
 |---|---|---|---|---|
-| POST | `/sync` | ÉL | `{device_id, last_sync_at?, events: [≤500 {client_event_id, type: review\|exercise_answer (entraînement uniquement ; les évaluations sont en ligne, DEC-056), occurred_at, payload}]}` → `{results: [{client_event_id, status: accepted\|duplicate\|rejected, error_code?}], updated_notions: [LearnerNotionState], updated_lessons: [LessonProgress], server_time}` | 413 (> 500), 422 |
-| GET | `/sync/changes?since=<cursor>&language=<code>` | ÉL | → `{notions: [LearnerNotionState] (state_version > cursor, ≤ 500), next_cursor, server_time}` — changements faits ailleurs (autre appareil, conversation, leçon en ligne) ; voir OFFLINE_SYNC §6.2 | 422 cursor invalide |
+| POST | `/sync` | ÉL | `{device_id, events: [≤500 {client_event_id, type: review\|exercise_answer, occurred_at, payload}]}` ; payload review `{learner_notion_id, self_rating, response_time_ms?, hint_used}`, exercise_answer `{exercise_id, answer, response_time_ms?, hint_used}` → `{server_time, results: [{client_event_id, status: accepted\|duplicate\|rejected, error_code?, verdict?: {is_correct, score, expected, explanation}}]}` ; refus : `needs_connection`, `access_revoked`, `invalid_event`, `resource_not_found`, `duplicate_event` ; horodatage ramené dans [−30 j, +5 min] (DEC-076) ; 120/h | 422 (> 500 événements), 429 (lot entier, à rejouer) |
+| GET | `/sync/changes?since=<cursor>&language=<code>` | ÉL | → `{server_time, notions: [{learner_notion_id, language_code, status, due_at, suspended, state_version}] (≤ 500), next_cursor, has_more}` | 422 curseur négatif |
 
-`occurred_at` borné : refus si > `server_time + 5 min` ou plus ancien que 30 jours (`rejected: stale_event`).
+`occurred_at` borné : ramené dans `[server_time − 30 j, server_time + 5 min]` et marqué `clock_adjusted` (DEC-076, comme les révisions en ligne).
 
 ### 3.17 `communication` — Parcours 2 (§14, §15, §6, §7, DEC-022/028/037, implémenté DEC-072)
 Rôle élève uniquement (personnel : 403 ; conversation d'un autre élève : 404). Réponses en texte brut.
@@ -385,11 +385,11 @@ Toutes les routes vérifient que la classe/l'élève appartient à **ses** class
 ### 3.22 `notifications` — (§33, DEC-039)
 | Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
 |---|---|---|---|---|
-| GET | `/notifications/vapid-public-key` | tous | → `{public_key}` | |
-| POST | `/notifications/push-subscriptions` | tous | `{endpoint, keys: {p256dh, auth}, user_agent?}` → 201 | 422 |
-| DELETE | `/notifications/push-subscriptions` | tous | `{endpoint}` → 204 | |
-| GET/PUT | `/notifications/preferences` | tous | `{daily_reminder_enabled, reminder_local_time: "HH:MM", channels: {push, in_app}}` | 422 |
-| GET | `/notifications` | tous | `?unread&cursor` → `Page[Notification]` | |
+| GET | `/notifications/vapid-public-key` | tous | → `{public_key}` (null : push non configuré) | |
+| POST | `/notifications/push-subscriptions` | tous | `{endpoint (service push d'un navigateur uniquement), keys: {p256dh, auth}, user_agent?}` → 204 ; 10 appareils au plus | 422 point refusé, 503 push non configuré |
+| POST | `/notifications/push-subscriptions/remove` | tous | `{endpoint}` → 204 (idempotent ; sans effet sur l'abonnement d'un autre compte) | |
+| GET/PUT | `/notifications/preferences` | tous | `{daily_reminder_enabled, reminder_local_time: "HH:MM" (quart d'heure), push_enabled}` ; GET ajoute `timezone`, `push_devices` | 422 |
+| GET | `/notifications` ; GET `/notifications/unread-count` | tous | `?unread&limit&cursor` → `Page[{id, kind, title, body, url, read_at, created_at}]` ; `{unread}` | |
 | POST | `/notifications/{id}/read` ; POST `/notifications/read-all` | tous | → 204 | 404 |
 
 ### 3.23 `health`

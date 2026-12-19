@@ -30,6 +30,8 @@ from app.modules.learning.models import (
     LevelSource,
 )
 from app.modules.memory.models import LearningPath
+from app.modules.notifications.models import NotificationKind
+from app.modules.notifications.service import notify
 from app.modules.platform.settings_store import PedagogySettings, load_pedagogy_settings
 from app.modules.progress.models import (
     LevelChange,
@@ -253,7 +255,17 @@ async def evaluate(
         )
         .returning(LevelProposal.id)
     )
-    return await session.get(LevelProposal, new_id) if new_id is not None else None
+    if new_id is None:
+        return None
+    await notify(
+        session,
+        user_id,
+        NotificationKind.LEVEL_PROPOSAL,
+        "Un ajustement de niveau vous est proposé",
+        "Vos derniers résultats suggèrent un changement de niveau : à vous de décider.",
+        url=f"/app/progress?lang={lang}",
+    )
+    return await session.get(LevelProposal, new_id)
 
 
 # --- learner actions --------------------------------------------------------------------------

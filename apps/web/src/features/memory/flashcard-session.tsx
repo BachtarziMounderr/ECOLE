@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ListenButton } from '@/features/content/blocks'
 import { api, unwrap } from '@/lib/api'
+import { enqueue, offlineDb } from '@/lib/offline/db'
 import { cn } from '@/lib/cn'
 import { errorMessage } from '@/lib/errors'
 import { MEMORY_KEY, RATINGS, newEventId, type Card, type Rating } from './memory'
@@ -21,8 +22,10 @@ const RATING_STYLE: Record<Rating, string> = {
 
 /** Today's review session (REQ-SRS-008/010/011): the answer stays hidden until the learner has
  * tried to recall it; the self-assessment is sent to the server, which schedules the notion.
- * A notion rated "à revoir" comes back at the end of the session (A6). */
-export function FlashcardSession({ cards, language }: { cards: Card[]; language: string }) {
+ * A notion rated "à revoir" comes back at the end of the session (A6). Without a connection
+ * (`offline`, or the network drops mid-session) the rating waits in the local queue and is
+ * synchronised later (docs/OFFLINE_SYNC.md §4). */
+export function FlashcardSession({ cards, language, offline = false }: { cards: Card[]; language: string; offline?: boolean }) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [queue, setQueue] = useState<Card[]>(cards)
@@ -39,19 +42,37 @@ export function FlashcardSession({ cards, language }: { cards: Card[]; language:
   }, [position])
 
   const review = useMutation({
-    mutationFn: (rating: Rating) => {
+    mutationFn: async (rating: Rating) => {
       if (!card) throw new Error('no card')
-      return unwrap(
-        api.POST('/api/v1/memory/reviews', {
-          body: {
-            learner_notion_id: card.learner_notion_id,
-            self_rating: rating,
-            client_event_id: newEventId(),
-            hint_used: false,
-            response_time_ms: Math.min(Math.round(performance.now() - shownAt.current), 3_600_000),
-          },
-        }),
-      )
+      const responseTime = Math.min(Math.round(performance.now() - shownAt.current), 3_600_000)
+      const db = offlineDb()
+      const queue = async () => {
+        if (!db) throw new TypeError('offline')
+        await enqueue(db, {
+          type: 'review',
+          payload: { learner_notion_id: card.learner_notion_id, self_rating: rating, hint_used: false, response_time_ms: responseTime },
+          language,
+          label: card.front,
+        })
+        await db.done.put({ language, cardId: card.learner_notion_id, doneAt: new Date().toISOString() })
+      }
+      if ((offline || !navigator.onLine) && db) return queue()
+      try {
+        await unwrap(
+          api.POST('/api/v1/memory/reviews', {
+            body: {
+              learner_notion_id: card.learner_notion_id,
+              self_rating: rating,
+              client_event_id: newEventId(),
+              hint_used: false,
+              response_time_ms: responseTime,
+            },
+          }),
+        )
+      } catch (error) {
+        if (error instanceof TypeError && db) return queue()
+        throw error
+      }
     },
     onSuccess: (_result, rating) => {
       if (!card) return
@@ -83,6 +104,7 @@ export function FlashcardSession({ cards, language }: { cards: Card[]; language:
       <div className="border-line bg-surface flex flex-col items-start gap-4 rounded-[var(--radius-lg)] border p-6" role="status">
         <h2 className="font-display text-2xl font-semibold">{t('memory.session.finished')}</h2>
         <p className="text-muted">{t('memory.session.summary', { count: total })}</p>
+        {offline ? <p className="text-muted">{t('offline.reviewsQueued')}</p> : null}
         <dl className="grid w-full grid-cols-2 gap-3 sm:grid-cols-4">
           {RATINGS.map((rating) => (
             <div key={rating} className={cn('rounded-[var(--radius-md)] border p-3', RATING_STYLE[rating])}>
@@ -91,9 +113,15 @@ export function FlashcardSession({ cards, language }: { cards: Card[]; language:
             </div>
           ))}
         </dl>
-        <Link to="/app/review" search={{ lang: language }} className={buttonVariants()}>
-          {t('memory.session.back')}
-        </Link>
+        {offline ? (
+          <Link to="/app/offline" className={buttonVariants()}>
+            {t('offline.back')}
+          </Link>
+        ) : (
+          <Link to="/app/review" search={{ lang: language }} className={buttonVariants()}>
+            {t('memory.session.back')}
+          </Link>
+        )}
       </div>
     )
   }

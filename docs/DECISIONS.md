@@ -388,3 +388,15 @@ Le suivi d'une classe (professeur de la classe, administration de l'école) affi
   - rattacher chaque révision à son école (le suivi ne compte que les révisions faites dans le contexte de l'école) ;
   - assumer de montrer aux professeurs toute la mémoire de l'élève sur les notions du cours.
   Le comportement actuel (la seconde option, sans le Parcours 2) est conservé d'ici là.
+
+### DEC-081 — Politique de confidentialité, version acceptée, rétention du journal d'audit (REQ-PRIV-003, REQ-PRIV-006) — Décision CTO — 2026-12-20
+- **Page publique `/privacy`** : responsable du traitement, données, finalités, IA (pseudonymisation), qui voit quoi, durées de conservation, droits, sécurité, hébergement.
+  - Elle est rédigée d'après le fonctionnement réel de l'application.
+  - Elle est marquée **projet à valider juridiquement** (loi 18-07) avant la production (REQ-PRIV-005).
+  - Liens depuis l'inscription (nouvel onglet) et depuis la connexion.
+- **Version acceptée enregistrée** à l'inscription autonome : `users.terms_version` (`PRIVACY_POLICY_VERSION`, `app/core/legal.py`) et `terms_accepted_at`.
+  - Les comptes créés par une école relèvent de l'école, qui est responsable du traitement. Leur acceptation à la première connexion reste à décider avec le juriste.
+- **Journal d'audit.** Il est purgé chaque nuit au-delà de `audit_retention_months` (12 par défaut, réglable par le Super-Admin).
+  - La purge passe par `purge_audit_logs(before)`, SECURITY DEFINER, qui refuse une rétention inférieure à 30 jours.
+  - Le rôle applicatif n'a toujours ni UPDATE ni DELETE sur la table.
+- **Caddy.** La limite de 3 Mo des imports CSV visait l'ancien chemin `/api/school/imports`. Elle vise maintenant `/api/v1/school/imports`.

@@ -133,6 +133,9 @@ function SignupPage() {
           </fieldset>
         ) : null}
         <Checkbox label={t('auth.signup.terms')} error={err(errors.accept_terms)} {...form.register('accept_terms')} />
+        <a href="/privacy" target="_blank" rel="noopener" className="text-primary -mt-2 ms-8 text-sm font-medium underline-offset-4 hover:underline">
+          {t('privacy.link')}
+        </a>
         <Button type="submit" size="lg" loading={mutation.isPending}>
           {t('auth.signup.submit')}
         </Button>

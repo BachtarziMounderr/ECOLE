@@ -65,6 +65,9 @@ class User(UUIDPk, Timestamps, Base):
     birth_date: Mapped[date | None]
     guardian_consent_at: Mapped[datetime | None]
     guardian_email: Mapped[str | None] = mapped_column(CITEXT)
+    # Privacy policy version accepted at signup (REQ-PRIV-006, loi 18-07).
+    terms_version: Mapped[str | None] = mapped_column(String(20))
+    terms_accepted_at: Mapped[datetime | None]
     ui_locale: Mapped[str] = mapped_column(String(10), default="fr")
     timezone: Mapped[str] = mapped_column(String(64), default="Africa/Algiers")
     mfa_totp_secret_enc: Mapped[bytes | None] = mapped_column(LargeBinary)

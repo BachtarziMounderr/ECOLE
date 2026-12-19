@@ -18,6 +18,7 @@ import { Route as JoinRouteImport } from './routes/join'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MfaRouteImport } from './routes/mfa'
 import { Route as PlatformRouteImport } from './routes/platform'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SchoolRouteImport } from './routes/school'
 import { Route as SignupRouteImport } from './routes/signup'
@@ -124,6 +125,11 @@ const MfaRoute = MfaRouteImport.update({
 const PlatformRoute = PlatformRouteImport.update({
   id: '/platform',
   path: '/platform',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -452,6 +458,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/mfa': typeof MfaRoute
   '/platform': typeof PlatformRouteWithChildren
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/school': typeof SchoolRouteWithChildren
   '/signup': typeof SignupRoute
@@ -523,6 +530,7 @@ export interface FileRoutesByTo {
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
   '/mfa': typeof MfaRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/verify-email': typeof VerifyEmailRoute
@@ -595,6 +603,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/mfa': typeof MfaRoute
   '/platform': typeof PlatformRouteWithChildren
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/school': typeof SchoolRouteWithChildren
   '/signup': typeof SignupRoute
@@ -670,6 +679,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/mfa'
     | '/platform'
+    | '/privacy'
     | '/reset-password'
     | '/school'
     | '/signup'
@@ -741,6 +751,7 @@ export interface FileRouteTypes {
     | '/join'
     | '/login'
     | '/mfa'
+    | '/privacy'
     | '/reset-password'
     | '/signup'
     | '/verify-email'
@@ -812,6 +823,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/mfa'
     | '/platform'
+    | '/privacy'
     | '/reset-password'
     | '/school'
     | '/signup'
@@ -886,6 +898,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   MfaRoute: typeof MfaRoute
   PlatformRoute: typeof PlatformRouteWithChildren
+  PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SchoolRoute: typeof SchoolRouteWithChildren
   SignupRoute: typeof SignupRoute
@@ -956,6 +969,13 @@ declare module '@tanstack/react-router' {
       path: '/platform'
       fullPath: '/platform'
       preLoaderRoute: typeof PlatformRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -1563,6 +1583,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   MfaRoute: MfaRoute,
   PlatformRoute: PlatformRouteWithChildren,
+  PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SchoolRoute: SchoolRouteWithChildren,
   SignupRoute: SignupRoute,

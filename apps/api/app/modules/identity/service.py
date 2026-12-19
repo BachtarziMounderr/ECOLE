@@ -18,6 +18,7 @@ from app.core.clock import utcnow
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.ids import uuid7
+from app.core.legal import PRIVACY_POLICY_VERSION
 from app.core.rls import set_rls_context
 from app.core.security import crypto
 from app.core.security.passwords import (
@@ -427,6 +428,8 @@ async def register_student(session: AsyncSession, data: SignupIn) -> User | None
         birth_date=data.birth_date,
         guardian_consent_at=now if age < LEGAL_MAJORITY_AGE else None,
         guardian_email=str(data.guardian_email) if data.guardian_email else None,
+        terms_version=PRIVACY_POLICY_VERSION,
+        terms_accepted_at=now,
     )
     session.add(user)
     await session.flush()

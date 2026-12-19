@@ -29,6 +29,7 @@ const schema = z
     bridge_lookback_days: int(1, 90),
     ai_daily_messages_per_user: int(0, 1000),
     conversation_retention_months: int(1, 60),
+    audit_retention_months: int(1, 120),
     placement_up_threshold: pct.min(1),
     placement_down_threshold: pct.max(99),
     srs_daily_new_limit: int(0, 100),
@@ -117,6 +118,7 @@ function SettingsPage() {
             <legend className="px-1 font-medium">{t('platform.settings.ai')}</legend>
             {field('ai_daily_messages_per_user', t('platform.settings.aiDaily'))}
             {field('conversation_retention_months', t('platform.settings.retention'))}
+            {field('audit_retention_months', t('platform.settings.auditRetention'))}
           </fieldset>
           <div className="flex gap-3">
             <Button type="submit" disabled={!isDirty} loading={save.isPending}>

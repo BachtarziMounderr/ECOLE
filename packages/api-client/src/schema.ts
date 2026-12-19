@@ -5868,6 +5868,8 @@ export interface components {
         SettingsOut: {
             /** Ai Daily Messages Per User */
             ai_daily_messages_per_user: number;
+            /** Audit Retention Months */
+            audit_retention_months: number;
             /** Bridge Lookback Days */
             bridge_lookback_days: number;
             /** Conversation Retention Months */
@@ -5902,6 +5904,8 @@ export interface components {
         SettingsPatch: {
             /** Ai Daily Messages Per User */
             ai_daily_messages_per_user?: number | null;
+            /** Audit Retention Months */
+            audit_retention_months?: number | null;
             /** Bridge Lookback Days */
             bridge_lookback_days?: number | null;
             /** Conversation Retention Months */

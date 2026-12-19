@@ -335,7 +335,8 @@
       "srsNew": "Nouvelles notions par jour",
       "srsNewHint": "Par langue, dans la séance du jour.",
       "srsReview": "Révisions par jour (maximum)",
-      "srsReviewHint": "Par langue ; les plus urgentes passent d'abord."
+      "srsReviewHint": "Par langue ; les plus urgentes passent d'abord.",
+      "auditRetention": "Conservation du journal d’audit (mois)"
     },
     "languages": {
       "title": "Langues et niveaux",
@@ -2131,5 +2132,77 @@
       "password": "Mot de passe",
       "confirm": "Supprimer définitivement"
     }
+  },
+  "privacy": {
+    "title": "Politique de confidentialité",
+    "version": "Version du {{date}}",
+    "draft": "Projet de politique rédigé à partir du fonctionnement réel de l’application. Il doit être validé juridiquement (loi n° 18-07) avant la mise en production.",
+    "intro": "Lingua AI est une application d’apprentissage des langues utilisée par des écoles et par des apprenants autonomes. Cette page explique quelles données sont traitées, pourquoi, qui y a accès et comment exercer vos droits.",
+    "controller": {
+      "title": "Responsable du traitement",
+      "body": [
+        "Pour les élèves inscrits par une école, l’école est responsable des données liées à sa scolarité (classes, cours, résultats). L’éditeur de Lingua AI traite ces données pour son compte.",
+        "Pour les apprenants autonomes, l’éditeur de Lingua AI est responsable du traitement."
+      ]
+    },
+    "data": {
+      "title": "Données traitées",
+      "body": [
+        "Identité et compte : prénom, nom, adresse e-mail ou identifiant, mot de passe (jamais stocké en clair, seulement son empreinte), date de naissance, fuseau horaire.",
+        "Pour un mineur inscrit seul : la date du consentement du représentant légal et, si elle est donnée, son adresse e-mail.",
+        "Apprentissage : leçons suivies, réponses aux exercices, évaluations, révisions, niveau par langue.",
+        "Parcours Communication : messages échangés avec l’IA, corrections et résumés de conversation.",
+        "Technique : journal de sécurité des opérations sensibles (connexions, changements de droits), abonnements aux notifications de l’appareil."
+      ]
+    },
+    "purposes": {
+      "title": "Finalités",
+      "body": [
+        "Fournir le service d’apprentissage, adapter les exercices et les révisions à votre niveau, permettre à votre école de suivre vos progrès en cours, vous envoyer des rappels si vous les avez activés, et sécuriser l’application."
+      ]
+    },
+    "ai": {
+      "title": "Intelligence artificielle",
+      "body": [
+        "Les corrections de réponses libres et les conversations sont traitées par un fournisseur d’IA. Il ne reçoit qu’un identifiant pseudonyme, votre niveau et le texte à traiter : jamais votre e-mail, votre nom de famille ni votre école.",
+        "L’IA ne prend aucune décision seule : les notes, niveaux et révisions sont calculés par l’application selon des règles fixes."
+      ]
+    },
+    "access": {
+      "title": "Qui voit quoi",
+      "body": [
+        "Vos professeurs voient uniquement vos résultats de cours (Parcours 1) dans leurs propres classes. Personne dans votre école ne voit vos conversations avec l’IA.",
+        "L’administration de votre école voit les résultats de cours de ses classes. L’équipe de la plateforme n’accède pas au contenu des écoles."
+      ]
+    },
+    "retention": {
+      "title": "Durées de conservation",
+      "body": [
+        "Messages des conversations : 12 mois, puis suppression automatique. Les notions apprises sont conservées pour vos révisions.",
+        "Journal de sécurité : 12 mois, puis suppression automatique.",
+        "Compte : tant qu’il est actif. À sa suppression, votre identité est effacée immédiatement ; vos résultats de cours restent dans les statistiques de l’école, sans votre nom."
+      ]
+    },
+    "rights": {
+      "title": "Vos droits",
+      "body": [
+        "Vous pouvez consulter et corriger votre profil dans « Mon compte », supprimer vos conversations à tout moment et supprimer votre compte (apprenants) depuis la même page.",
+        "Pour toute autre demande (accès, rectification, opposition), contactez votre école ou le support de la plateforme. Vous pouvez aussi saisir l’Autorité nationale de protection des données à caractère personnel (ANPDP)."
+      ]
+    },
+    "security": {
+      "title": "Sécurité",
+      "body": [
+        "Connexions chiffrées, mots de passe hachés (Argon2id), isolement des données de chaque école, contrôle des droits côté serveur, double authentification pour l’équipe de la plateforme."
+      ]
+    },
+    "transfers": {
+      "title": "Hébergement et transferts",
+      "body": [
+        "Le lieu d’hébergement de production et les fournisseurs (IA, e-mail) seront arrêtés après avis juridique, conformément aux règles de la loi n° 18-07 sur les transferts de données à l’étranger. Cette page sera mise à jour avant la mise en production."
+      ]
+    },
+    "back": "Retour à la connexion",
+    "link": "Lire la politique de confidentialité"
   }
 }

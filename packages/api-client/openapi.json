@@ -8708,6 +8708,10 @@
             "title": "Ai Daily Messages Per User",
             "type": "integer"
           },
+          "audit_retention_months": {
+            "title": "Audit Retention Months",
+            "type": "integer"
+          },
           "bridge_lookback_days": {
             "title": "Bridge Lookback Days",
             "type": "integer"
@@ -8772,6 +8776,7 @@
           "bridge_lookback_days",
           "ai_daily_messages_per_user",
           "conversation_retention_months",
+          "audit_retention_months",
           "placement_up_threshold",
           "placement_down_threshold",
           "srs_daily_new_limit",
@@ -8796,6 +8801,19 @@
               }
             ],
             "title": "Ai Daily Messages Per User"
+          },
+          "audit_retention_months": {
+            "anyOf": [
+              {
+                "maximum": 120.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audit Retention Months"
           },
           "bridge_lookback_days": {
             "anyOf": [

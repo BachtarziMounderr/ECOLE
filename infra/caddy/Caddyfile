@@ -19,11 +19,11 @@
 
 	handle /api/* {
 		# Bound request bodies before they reach the API (the API re-checks its own limits).
-		@csv_upload path /api/school/imports
+		@csv_upload path /api/v1/school/imports
 		request_body @csv_upload {
 			max_size 3MB
 		}
-		@other_body not path /api/school/imports
+		@other_body not path /api/v1/school/imports
 		request_body @other_body {
 			max_size 25MB
 		}

@@ -84,6 +84,11 @@ function LoginPage() {
           {t('auth.login.signup')}
         </Link>
       </p>
+      <p className="text-muted text-sm">
+        <Link to="/privacy" className="underline-offset-4 hover:underline">
+          {t('privacy.title')}
+        </Link>
+      </p>
     </AuthLayout>
   )
 }

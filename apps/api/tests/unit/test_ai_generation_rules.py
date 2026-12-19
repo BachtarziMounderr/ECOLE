@@ -21,6 +21,20 @@ def test_an_excerpt_copied_from_the_source_is_anchored() -> None:
     assert anchored("They usually take the train at eight o'clock every day.", SOURCE)
 
 
+def test_a_pdf_extracted_without_spaces_still_anchors_its_excerpts() -> None:
+    """Some PDFs come out of text extraction with no spaces between words (KI-020)."""
+    glued = "PastSimple:Lastyear,Tonylivedinasmallflat.Heworkedinashop."
+    assert anchored("Last year, Tony lived in a small flat.", glued)
+    assert not anchored("Next year, Tony will live in Paris.", glued)
+
+
+def test_formatting_marks_and_ellipses_do_not_break_the_anchor() -> None:
+    marked = "To make the past simple, we add **-ed** to the verb: work → worked. Use _did_ too."
+    assert anchored("To make the past simple, we add -ed to the verb: work → worked", marked)
+    assert anchored("we add **-ed** to the verb ... Use did too.", marked)
+    assert not anchored("we add -ed to the verb ... Use will for the future.", marked)
+
+
 def test_an_invented_excerpt_is_not_anchored() -> None:
     assert not anchored("The children play football in the park after school.", SOURCE)
     assert not anchored("", SOURCE)

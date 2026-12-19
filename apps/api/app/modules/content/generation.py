@@ -130,15 +130,33 @@ def build_messages(task: dict[str, Any], source: str) -> list[LLMMessage]:
     return [LLMMessage(role="system", content=system), LLMMessage(role="user", content=user)]
 
 
+_MARKUP = re.compile(r"[*_`]+")
+_ELLIPSIS = re.compile(r"\.\.\.|\u2026")
+
+
 def _normalize(text: str) -> str:
-    return _SPACES.sub(" ", text.replace("\u2019", "'").replace("\u2018", "'")).strip().casefold()
+    # Formatting marks (**bold**, _italic_, `code`) are not part of the quoted words.
+    text = _MARKUP.sub("", text.replace("\u2019", "'").replace("\u2018", "'"))
+    return _SPACES.sub(" ", text).strip().casefold()
 
 
 def anchored(excerpt: str, source: str) -> bool:
-    """The excerpt must come from the source (≥ 80 % of it found as one passage)."""
-    needle, haystack = _normalize(excerpt), _normalize(source)
+    """The excerpt must come from the source (≥ 80 % of it found as one passage). An excerpt
+    that joins passages with an ellipsis is anchored when every passage is."""
+    parts = [p for p in (_normalize(x) for x in _ELLIPSIS.split(excerpt)) if len(p) >= 3]
+    if len(parts) > 1:
+        return all(_anchored_part(part, _normalize(source)) for part in parts)
+    return _anchored_part(_normalize(excerpt), _normalize(source))
+
+
+def _anchored_part(needle: str, haystack: str) -> bool:
+    needle = needle.strip(" .,;:")
     if not needle:
         return False
+    if needle in haystack:
+        return True
+    # Some PDFs are extracted without spaces between words (KI-020): compare without spaces.
+    needle, haystack = needle.replace(" ", ""), haystack.replace(" ", "")
     if needle in haystack:
         return True
     matcher = difflib.SequenceMatcher(None, needle, haystack, autojunk=False)

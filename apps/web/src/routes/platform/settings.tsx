@@ -25,6 +25,7 @@ const schema = z
     level_window_lessons: int(1, 50),
     level_window_conversations: int(1, 50),
     level_reinforcement_days: int(1, 90),
+    follow_inactive_days: int(1, 90),
     bridge_lookback_days: int(1, 90),
     ai_daily_messages_per_user: int(0, 1000),
     conversation_retention_months: int(1, 60),
@@ -110,6 +111,7 @@ function SettingsPage() {
             {field('level_window_conversations', t('platform.settings.windowConversations'))}
             {field('bridge_lookback_days', t('platform.settings.bridge'))}
             {field('level_reinforcement_days', t('platform.settings.reinforcementDays'))}
+            {field('follow_inactive_days', t('platform.settings.inactiveDays'))}
           </fieldset>
           <fieldset className="border-line bg-surface grid gap-4 rounded-[var(--radius-md)] border p-5 sm:grid-cols-2">
             <legend className="px-1 font-medium">{t('platform.settings.ai')}</legend>

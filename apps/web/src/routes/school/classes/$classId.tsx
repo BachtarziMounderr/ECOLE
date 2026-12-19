@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ArrowLeft, Plus, UserPlus } from 'lucide-react'
+import { ArrowLeft, ChartLine, Plus, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -10,7 +10,7 @@ import { z } from 'zod'
 import { PageHeader, Section, Table } from '@/components/layout/page'
 import { Alert } from '@/components/ui/alert'
 import { Badge, LevelBadge, StatusBadge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { ConfirmDialog, Dialog } from '@/components/ui/dialog'
 import { TextField } from '@/components/ui/field'
 import { SelectField } from '@/components/ui/select'
@@ -61,6 +61,13 @@ function ClassPage() {
               {c.academic_year ? <span>· {c.academic_year}</span> : null}
               <StatusBadge status={c.status} label={t(`school.classes.${c.status}`)} />
             </span>
+          }
+          actions={
+            active ? (
+              <Link to="/school/follow/$classId" params={{ classId: c.id }} className={buttonVariants({ variant: 'secondary' })}>
+                <ChartLine /> {t('follow.seeClass')}
+              </Link>
+            ) : undefined
           }
         />
       </div>

@@ -37,7 +37,7 @@ test('the school admin adds a student, who activates the account and sees the cl
   await expect(page.getByText('Élèves inscrits')).toBeVisible()
   await expectAccessible(page)
 
-  await page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Élèves' }).click()
+  await page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Élèves', exact: true }).click()
   await expect(page.getByRole('link', { name: /Amel/ }).first()).toBeVisible()
   await expectAccessible(page)
   await page.getByRole('button', { name: 'Ajouter un élève' }).click()

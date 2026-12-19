@@ -850,6 +850,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** History */
+        get: operations["history_api_v1_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/learning/ai-practice/{item_id}/answer": {
         parameters: {
             query?: never;
@@ -1661,6 +1678,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/progress/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Progress Overview */
+        get: operations["progress_overview_api_v1_progress_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress/{lang}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Progress Language */
+        get: operations["progress_language_api_v1_progress__lang__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/progress/{lang}/level": {
         parameters: {
             query?: never;
@@ -1782,6 +1833,23 @@ export interface paths {
         patch: operations["update_class_api_v1_school_classes__class_id__patch"];
         trace?: never;
     };
+    "/api/v1/school/classes/{class_id}/follow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Class Follow */
+        get: operations["class_follow_api_v1_school_classes__class_id__follow_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/school/classes/{class_id}/groups": {
         parameters: {
             query?: never;
@@ -1811,6 +1879,23 @@ export interface paths {
         put?: never;
         /** Enroll Students */
         post: operations["enroll_students_api_v1_school_classes__class_id__students_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school/classes/{class_id}/students/{student_id}/follow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Student Follow */
+        get: operations["student_follow_api_v1_school_classes__class_id__students__student_id__follow_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1860,6 +1945,23 @@ export interface paths {
         };
         /** Dashboard */
         get: operations["dashboard_api_v1_school_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school/follow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** School Follow */
+        get: operations["school_follow_api_v1_school_follow_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2291,6 +2393,57 @@ export interface paths {
         };
         /** My Classes */
         get: operations["my_classes_api_v1_teach_classes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teach/classes/{class_id}/follow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Class Follow */
+        get: operations["class_follow_api_v1_teach_classes__class_id__follow_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teach/classes/{class_id}/students/{student_id}/follow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Student Follow */
+        get: operations["student_follow_api_v1_teach_classes__class_id__students__student_id__follow_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teach/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Teach Dashboard */
+        get: operations["teach_dashboard_api_v1_teach_dashboard_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2744,6 +2897,36 @@ export interface components {
             /** Teacher Ids */
             teacher_ids?: string[];
         };
+        /** ClassFollowOut */
+        ClassFollowOut: {
+            /** Active Students 7D */
+            active_students_7d: number;
+            /** Activity */
+            activity: components["schemas"]["WeekRow"][];
+            /** Avg Score 30D */
+            avg_score_30d: number | null;
+            /** Cefr Level */
+            cefr_level: string;
+            /**
+             * Class Id
+             * Format: uuid
+             */
+            class_id: string;
+            /** Difficult Notions */
+            difficult_notions: components["schemas"]["NotionRow"][];
+            /** Frequent Errors */
+            frequent_errors: components["schemas"]["NotionRow"][];
+            /** Language Code */
+            language_code: string;
+            /** Lessons */
+            lessons: components["schemas"]["LessonRow"][];
+            /** Name */
+            name: string;
+            /** Notions To Review */
+            notions_to_review: components["schemas"]["NotionRow"][];
+            /** Students */
+            students: components["schemas"]["StudentRow"][];
+        };
         /** ClassOut */
         ClassOut: {
             /** Academic Year */
@@ -3017,6 +3200,49 @@ export interface components {
             date: string;
             /** Retention */
             retention: number;
+        };
+        /** DashboardAlert */
+        DashboardAlert: {
+            /**
+             * Class Id
+             * Format: uuid
+             */
+            class_id: string;
+            /** Class Name */
+            class_name: string;
+            /** First Name */
+            first_name: string;
+            /** Last Name */
+            last_name: string;
+            /**
+             * Student Id
+             * Format: uuid
+             */
+            student_id: string;
+            /** Type */
+            type: string;
+        };
+        /** DashboardClass */
+        DashboardClass: {
+            /** Active Students 7D */
+            active_students_7d: number;
+            /** Avg Score 30D */
+            avg_score_30d: number | null;
+            /** Cefr Level */
+            cefr_level: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Language Code */
+            language_code: string;
+            /** Lessons Needing Attention */
+            lessons_needing_attention: number;
+            /** Name */
+            name: string;
+            /** Students */
+            students: number;
         };
         /** DashboardOut */
         DashboardOut: {
@@ -3349,6 +3575,15 @@ export interface components {
             /** New Password */
             new_password: string;
         };
+        /** FollowDashboardOut */
+        FollowDashboardOut: {
+            /** Alerts */
+            alerts: components["schemas"]["DashboardAlert"][];
+            /** Classes */
+            classes: components["schemas"]["DashboardClass"][];
+            /** Difficult Notions */
+            difficult_notions: components["schemas"]["NotionRow"][];
+        };
         /** ForecastPoint */
         ForecastPoint: {
             /**
@@ -3390,6 +3625,52 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /** HistoryEntry */
+        HistoryEntry: {
+            /** Detail */
+            detail?: string | null;
+            /** Id */
+            id: string;
+            /** Language Code */
+            language_code: string;
+            /** Link Id */
+            link_id?: string | null;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /** Score */
+            score?: number | null;
+            /** Title */
+            title: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "lesson" | "exercise" | "assessment" | "review" | "error" | "notion_learned" | "notion_forgotten" | "correction" | "conversation" | "level_change";
+        };
+        /** HistoryItem */
+        HistoryItem: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Score */
+            score?: number | null;
+            /** Title */
+            title: string;
+            /** Type */
+            type: string;
+        };
+        /** HistoryPage */
+        HistoryPage: {
+            /** Items */
+            items: components["schemas"]["HistoryEntry"][];
+            /** Next Cursor */
+            next_cursor: string | null;
         };
         /** ImportConfirmIn */
         ImportConfirmIn: {
@@ -3641,6 +3922,22 @@ export interface components {
             /** School Name */
             school_name: string;
         };
+        /** LanguageDetailOut */
+        LanguageDetailOut: {
+            /** By Skill */
+            by_skill: components["schemas"]["SkillOut"][];
+            /** Level History */
+            level_history: components["schemas"]["LevelChangeOut"][];
+            /** Mastered */
+            mastered: components["schemas"]["NotionItem"][];
+            /** Results */
+            results: components["schemas"]["ResultItem"][];
+            summary: components["schemas"]["LanguageProgress"];
+            /** To Review */
+            to_review: components["schemas"]["NotionItem"][];
+            /** Weekly */
+            weekly: components["schemas"]["WeekOut"][];
+        };
         /** LanguageOut */
         LanguageOut: {
             /** Code */
@@ -3653,6 +3950,21 @@ export interface components {
             native_name: string;
             /** Tts Voice Default */
             tts_voice_default: string | null;
+        };
+        /** LanguageProgress */
+        LanguageProgress: {
+            /** Language Code */
+            language_code: string;
+            /** Level */
+            level: string | null;
+            /** Name Fr */
+            name_fr: string;
+            notions: components["schemas"]["NotionCounts"];
+            p1: components["schemas"]["PathOne"];
+            p2: components["schemas"]["PathTwo"];
+            regularity: components["schemas"]["Regularity"];
+            /** Reinforcement Level */
+            reinforcement_level: string | null;
         };
         /** LanguagesOut */
         LanguagesOut: {
@@ -3967,6 +4279,24 @@ export interface components {
             /** Title */
             title?: string | null;
         };
+        /** LessonRow */
+        LessonRow: {
+            /** Avg Score */
+            avg_score: number | null;
+            /** Course Title */
+            course_title: string;
+            /**
+             * Lesson Id
+             * Format: uuid
+             */
+            lesson_id: string;
+            /** Students Attempted */
+            students_attempted: number;
+            /** Title */
+            title: string;
+            /** Validated Pct */
+            validated_pct: number;
+        };
         /**
          * LessonStatus
          * @enum {string}
@@ -4009,6 +4339,24 @@ export interface components {
              * @enum {string}
              */
             reason: "proposal_up" | "proposal_down";
+            /** To Level */
+            to_level: string;
+        };
+        /** LevelEvent */
+        LevelEvent: {
+            /** Direction */
+            direction: string;
+            /** From Level */
+            from_level: string;
+            /** Kind */
+            kind: string;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /** Status */
+            status: string | null;
             /** To Level */
             to_level: string;
         };
@@ -4273,6 +4621,15 @@ export interface components {
             /** Totp */
             totp?: string | null;
         };
+        /** NotionCounts */
+        NotionCounts: {
+            /** Mastered */
+            mastered: number;
+            /** To Review */
+            to_review: number;
+            /** Total */
+            total: number;
+        };
         /** NotionCreate */
         NotionCreate: {
             /** Back */
@@ -4317,6 +4674,21 @@ export interface components {
             /** Notion Ids */
             notion_ids: string[];
         };
+        /** NotionItem */
+        NotionItem: {
+            /** Due At */
+            due_at: string | null;
+            /** Front */
+            front: string;
+            /** Kind */
+            kind: string;
+            /**
+             * Learner Notion Id
+             * Format: uuid
+             */
+            learner_notion_id: string;
+            status: components["schemas"]["NotionStatus"];
+        };
         /**
          * NotionKind
          * @enum {string}
@@ -4358,6 +4730,40 @@ export interface components {
              */
             id: string;
             kind: components["schemas"]["NotionKind"];
+        };
+        /** NotionRow */
+        NotionRow: {
+            /** Failure Rate */
+            failure_rate?: number | null;
+            /** Front */
+            front: string;
+            /** Kind */
+            kind: string;
+            /**
+             * Lapses
+             * @default 0
+             */
+            lapses: number;
+            /**
+             * Majority
+             * @default false
+             */
+            majority: boolean;
+            /**
+             * Notion Id
+             * Format: uuid
+             */
+            notion_id: string;
+            /**
+             * Occurrences
+             * @default 0
+             */
+            occurrences: number;
+            /**
+             * Students
+             * @default 0
+             */
+            students: number;
         };
         /** NotionStateOut */
         NotionStateOut: {
@@ -4496,6 +4902,22 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
+        /** PathOne */
+        PathOne: {
+            /** Avg Score */
+            avg_score: number | null;
+            /** Lessons Attempted */
+            lessons_attempted: number;
+            /** Lessons Validated */
+            lessons_validated: number;
+        };
+        /** PathTwo */
+        PathTwo: {
+            /** Avg Score */
+            avg_score: number | null;
+            /** Conversations */
+            conversations: number;
+        };
         /** PendingVerificationOut */
         PendingVerificationOut: {
             /**
@@ -4590,6 +5012,19 @@ export interface components {
             /** Last Name */
             last_name: string;
         };
+        /** ProgressOverviewOut */
+        ProgressOverviewOut: {
+            /** Active Days 30D */
+            active_days_30d: number;
+            /** Conversations */
+            conversations: number;
+            /** Languages */
+            languages: components["schemas"]["LanguageProgress"][];
+            /** Lessons Validated */
+            lessons_validated: number;
+            /** Notions Mastered */
+            notions_mastered: number;
+        };
         /**
          * ProposalOutcome
          * @enum {string}
@@ -4632,6 +5067,19 @@ export interface components {
             /** Targets */
             targets: components["schemas"]["TargetOut"][];
         };
+        /** Regularity */
+        Regularity: {
+            /** Active Days 30D */
+            active_days_30d: number;
+            /** Overdue */
+            overdue: number;
+            /** Regularity Pct */
+            regularity_pct: number | null;
+            /** Review Days 30D */
+            review_days_30d: number;
+            /** Reviews Done 30D */
+            reviews_done_30d: number;
+        };
         /** ReinforcementOut */
         ReinforcementOut: {
             /** Exercises */
@@ -4647,6 +5095,30 @@ export interface components {
             new_password: string;
             /** Token */
             token: string;
+        };
+        /** ResultItem */
+        ResultItem: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Link Id
+             * Format: uuid
+             */
+            link_id: string;
+            /** Passed */
+            passed: boolean | null;
+            /** Score */
+            score: number | null;
+            /** Title */
+            title: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "assessment" | "conversation";
         };
         /** ResultOut */
         ResultOut: {
@@ -4887,6 +5359,8 @@ export interface components {
             bridge_lookback_days: number;
             /** Conversation Retention Months */
             conversation_retention_months: number;
+            /** Follow Inactive Days */
+            follow_inactive_days: number;
             /** Lesson Pass Threshold */
             lesson_pass_threshold: number;
             /** Level Down Threshold */
@@ -4919,6 +5393,8 @@ export interface components {
             bridge_lookback_days?: number | null;
             /** Conversation Retention Months */
             conversation_retention_months?: number | null;
+            /** Follow Inactive Days */
+            follow_inactive_days?: number | null;
             /** Lesson Pass Threshold */
             lesson_pass_threshold?: number | null;
             /** Level Down Threshold */
@@ -5067,6 +5543,14 @@ export interface components {
          * @enum {string}
          */
         Skill: "vocabulary" | "grammar" | "reading" | "listening" | "writing";
+        /** SkillOut */
+        SkillOut: {
+            /** Attempts */
+            attempts: number;
+            skill: components["schemas"]["Skill"];
+            /** Success Pct */
+            success_pct: number | null;
+        };
         /** SourceOut */
         SourceOut: {
             /** Label */
@@ -5164,6 +5648,29 @@ export interface components {
             account: "created" | "linked";
             student: components["schemas"]["StudentOut"];
         };
+        /** StudentFollowOut */
+        StudentFollowOut: {
+            /**
+             * Class Id
+             * Format: uuid
+             */
+            class_id: string;
+            /** Class Name */
+            class_name: string;
+            /** Frequent Errors */
+            frequent_errors: components["schemas"]["NotionRow"][];
+            /** History */
+            history: components["schemas"]["HistoryItem"][];
+            /** Lessons */
+            lessons: components["schemas"]["StudentLesson"][];
+            /** Level History */
+            level_history: components["schemas"]["LevelEvent"][];
+            /** Notions To Review */
+            notions_to_review: components["schemas"]["StudentNotion"][];
+            student: components["schemas"]["StudentRow"];
+            /** Timeline */
+            timeline: components["schemas"]["TimelinePoint"][];
+        };
         /** StudentInClass */
         StudentInClass: {
             /** Email */
@@ -5184,6 +5691,41 @@ export interface components {
             id: string;
             /** Last Name */
             last_name: string;
+            /** Status */
+            status: string;
+        };
+        /** StudentLesson */
+        StudentLesson: {
+            /** Attempts */
+            attempts: number;
+            /** Best Score */
+            best_score: number | null;
+            /** Course Title */
+            course_title: string;
+            /** Last Score */
+            last_score: number | null;
+            /**
+             * Lesson Id
+             * Format: uuid
+             */
+            lesson_id: string;
+            /** Status */
+            status: string | null;
+            /** Title */
+            title: string;
+            /** Validated At */
+            validated_at: string | null;
+        };
+        /** StudentNotion */
+        StudentNotion: {
+            /** Due At */
+            due_at: string | null;
+            /** Front */
+            front: string;
+            /** Kind */
+            kind: string;
+            /** Lapses */
+            lapses: number;
             /** Status */
             status: string;
         };
@@ -5226,6 +5768,36 @@ export interface components {
             last_name?: string | null;
             /** Student Number */
             student_number?: string | null;
+        };
+        /** StudentRow */
+        StudentRow: {
+            /** Alert */
+            alert: string | null;
+            /** Avg Score */
+            avg_score: number | null;
+            /** Due Reviews */
+            due_reviews: number;
+            /** First Name */
+            first_name: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Activity At */
+            last_activity_at: string | null;
+            /** Last Name */
+            last_name: string;
+            /** Lessons Attempted */
+            lessons_attempted: number;
+            /** Lessons Validated */
+            lessons_validated: number;
+            /** Level */
+            level: string | null;
+            /** Review Regularity Pct */
+            review_regularity_pct: number | null;
+            /** Reviews Done 30D */
+            reviews_done_30d: number;
         };
         /** SubmitIn */
         SubmitIn: {
@@ -5333,6 +5905,20 @@ export interface components {
             /** Last Name */
             last_name: string;
         };
+        /** TimelinePoint */
+        TimelinePoint: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Lesson Title */
+            lesson_title: string;
+            /** Passed */
+            passed: boolean;
+            /** Score */
+            score: number;
+        };
         /** TokenIn */
         TokenIn: {
             /** Token */
@@ -5418,6 +6004,32 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** WeekOut */
+        WeekOut: {
+            /** Notions Learned */
+            notions_learned: number;
+            /** P1 Avg */
+            p1_avg: number | null;
+            /** P2 Avg */
+            p2_avg: number | null;
+            /** Reviews */
+            reviews: number;
+            /** Week */
+            week: string;
+        };
+        /** WeekRow */
+        WeekRow: {
+            /** Active Students */
+            active_students: number;
+            /** Avg Score */
+            avg_score: number | null;
+            /** Exercises */
+            exercises: number;
+            /** Reviews */
+            reviews: number;
+            /** Week */
+            week: string;
         };
         /** LanguageIn */
         app__modules__learning__onboarding__LanguageIn: {
@@ -7411,6 +8023,40 @@ export interface operations {
             };
         };
     };
+    history_api_v1_history_get: {
+        parameters: {
+            query?: {
+                language?: string | null;
+                type?: ("lesson" | "exercise" | "assessment" | "review" | "error" | "notion_learned" | "notion_forgotten" | "correction" | "conversation" | "level_change")[] | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     answer_ai_practice_api_v1_learning_ai_practice__item_id__answer_post: {
         parameters: {
             query?: never;
@@ -9239,6 +9885,57 @@ export interface operations {
             };
         };
     };
+    progress_overview_api_v1_progress_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgressOverviewOut"];
+                };
+            };
+        };
+    };
+    progress_language_api_v1_progress__lang__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lang: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LanguageDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     level_api_v1_progress__lang__level_get: {
         parameters: {
             query?: never;
@@ -9518,6 +10215,37 @@ export interface operations {
             };
         };
     };
+    class_follow_api_v1_school_classes__class_id__follow_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                class_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassFollowOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     create_group_api_v1_school_classes__class_id__groups_post: {
         parameters: {
             query?: never;
@@ -9619,6 +10347,38 @@ export interface operations {
             };
         };
     };
+    student_follow_api_v1_school_classes__class_id__students__student_id__follow_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                class_id: string;
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentFollowOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     remove_student_from_class_api_v1_school_classes__class_id__students__user_id__delete: {
         parameters: {
             query?: never;
@@ -9700,6 +10460,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SchoolDashboardOut"];
+                };
+            };
+        };
+    };
+    school_follow_api_v1_school_follow_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowDashboardOut"];
                 };
             };
         };
@@ -10686,6 +11466,89 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClassOut"][];
+                };
+            };
+        };
+    };
+    class_follow_api_v1_teach_classes__class_id__follow_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                class_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassFollowOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    student_follow_api_v1_teach_classes__class_id__students__student_id__follow_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                class_id: string;
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentFollowOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    teach_dashboard_api_v1_teach_dashboard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowDashboardOut"];
                 };
             };
         };

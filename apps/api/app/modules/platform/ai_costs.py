@@ -20,7 +20,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.clock import utcnow
-from app.core.db import get_session_factory
+from app.core.db import get_accounting_session_factory
 from app.core.errors import AppError
 from app.core.ids import uuid7
 from app.core.redis import get_redis
@@ -206,8 +206,12 @@ async def record_detached(
     request that made it fails or rolls back afterwards."""
     if not calls:
         return
-    async with get_session_factory()() as session, session.begin():
-        await set_rls_context(session, role="system")
+    async with get_accounting_session_factory()() as session, session.begin():
+        # Least privilege: the learner's own context (policy `own_insert` on ai_usage).
+        if user_id is not None:
+            await set_rls_context(session, role="student", user_id=user_id)
+        else:
+            await set_rls_context(session, role="system")
         await record(session, user_id=user_id, school_id=None, feature=feature, calls=calls)
 
 

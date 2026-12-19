@@ -6,6 +6,9 @@ export default defineConfig({
   globalSetup: './e2e/global-setup.ts',
   expect: { timeout: 10_000 },
   fullyParallel: true,
+  // The whole stack (single API process, Argon2 logins, axe scans) runs on the dev machine:
+  // more than 4 browsers at once saturates it and slows answers past the 10 s expectations.
+  workers: 4,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {

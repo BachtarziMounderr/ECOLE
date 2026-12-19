@@ -31,9 +31,10 @@ test('a student lands in the student space, sees their schools, and can log out'
   await expect(page).toHaveURL(/\/app$/)
   await expect(page.getByRole('heading', { level: 1, name: 'Bonjour Inès' })).toBeVisible()
   await expect(page.getByText('Tes écoles : École Horizon, Institut Tassili')).toBeVisible()
-  // Features not delivered yet are visibly disabled, never dead links.
+  // Every entry of the student space is delivered (Phase 12): no disabled entry left.
   const nav = page.getByRole('navigation', { name: 'Navigation principale' }).filter({ visible: true })
-  await expect(nav.locator('[aria-disabled="true"]', { hasText: 'Progrès' })).toBeVisible()
+  await expect(nav.getByRole('link', { name: 'Progrès' })).toBeVisible()
+  await expect(nav.locator('[aria-disabled="true"]')).toHaveCount(0)
   await expect(nav.getByRole('link', { name: 'Parler' })).toBeVisible()
   await expect(nav.getByRole('link', { name: 'Apprendre' })).toBeVisible()
   await expectAccessible(page)

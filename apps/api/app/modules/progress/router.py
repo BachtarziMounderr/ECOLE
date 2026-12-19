@@ -4,12 +4,13 @@ learner only ever reaches their own proposals and languages (otherwise 404)."""
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Path, Response
+from fastapi import APIRouter, Path, Query, Response
 
 from app.core.authz import DbSession, Student
-from app.modules.progress import service
+from app.modules.progress import overview, service
 
 router = APIRouter(prefix="/progress", tags=["progress"])
+history_router = APIRouter(prefix="/history", tags=["progress"])
 
 Lang = Annotated[str, Path(min_length=2, max_length=8, pattern=r"^[a-z]{2,3}$")]
 
@@ -30,6 +31,37 @@ async def accept(
 async def decline(proposal_id: uuid.UUID, principal: Student, session: DbSession) -> Response:
     await service.decline(session, principal, proposal_id)
     return Response(status_code=204)
+
+
+@router.get("/overview", response_model=overview.ProgressOverviewOut)
+async def progress_overview(principal: Student, session: DbSession) -> overview.ProgressOverviewOut:
+    return await overview.overview(session, principal)
+
+
+@router.get("/{lang}", response_model=overview.LanguageDetailOut)
+async def progress_language(
+    lang: Lang, principal: Student, session: DbSession
+) -> overview.LanguageDetailOut:
+    return await overview.language_detail(session, principal, lang)
+
+
+@history_router.get("", response_model=overview.HistoryPage)
+async def history(
+    principal: Student,
+    session: DbSession,
+    language: Annotated[str | None, Query(pattern=r"^[a-z]{2,3}$")] = None,
+    type: Annotated[list[overview.HistoryType] | None, Query()] = None,
+    cursor: Annotated[str | None, Query(max_length=300)] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 30,
+) -> overview.HistoryPage:
+    return await overview.history(
+        session,
+        principal,
+        language=language,
+        types=list(type) if type else None,
+        cursor=cursor,
+        limit=limit,
+    )
 
 
 @router.get("/{lang}/level", response_model=service.LevelStateOut)

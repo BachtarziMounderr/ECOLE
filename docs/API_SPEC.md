@@ -356,8 +356,8 @@ Super-Admin (MFA) :
 ### 3.19 `progress` et propositions de niveau (§21, §31, DEC-012/021)
 | Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
 |---|---|---|---|---|
-| GET | `/progress/overview` | ÉL | → `{languages: [{language_code, level, p1: {lessons_validated, avg_score}, p2: {conversations, avg_score}, notions: {mastered, to_review}, streak_days, review_regularity_pct}]}` | |
-| GET | `/progress/{lang}` | ÉL | → `{by_skill: [{skill, score_pct}], mastered_notions, notions_to_review, results_timeline: [{date, path, score}], review_regularity}` | |
+| GET | `/progress/overview` | ÉL | → `ProgressOverviewOut{languages: [LanguageProgress{language_code, name_fr, level, reinforcement_level, p1: {lessons_validated, lessons_attempted, avg_score}, p2: {conversations, avg_score}, notions: {total, mastered, to_review}, regularity: {active_days_30d, review_days_30d, reviews_done_30d, overdue, regularity_pct}}], lessons_validated, conversations, notions_mastered, active_days_30d}` | |
+| GET | `/progress/{lang}` | ÉL | → `LanguageDetailOut{summary, by_skill: [{skill, attempts, success_pct}] (5 compétences, 30 jours), mastered, to_review: [NotionItem], results: [{type: assessment\|conversation, title, score, passed, at, link_id}], weekly: [{week, p1_avg, p2_avg, reviews, notions_learned}] (12 semaines), level_history}` | 404 |
 | GET | `/progress/level-proposals` | ÉL | → `[LevelProposal{id, language_code, path, direction, from_level, to_level, window_avg, window_size, created_at, reinforcement_days?}]` (en attente ; une proposition devenue caduque expire) | |
 | POST | `/progress/level-proposals/{id}/accept` | ÉL | `{lower_level_change?: bool}` (pour `reinforce_lower` : renforcement seul par défaut) → `LevelState{language_code, level, reinforcement_level, reinforcement_until, outcome}` | 404, 409 not_pending |
 | POST | `/progress/level-proposals/{id}/decline` | ÉL | → 204 | 404 |
@@ -365,28 +365,20 @@ Super-Admin (MFA) :
 | GET | `/progress/{lang}/level-history` | ÉL | → `[{from_level, to_level, reason: proposal_up\|proposal_down, changed_at}]` | 404 |
 | DELETE | `/progress/{lang}/reinforcement` | ÉL | arrête le renforcement en cours → 204 | 404 |
 
-Implémenté en Phase 11 (DEC-073) : propositions, décisions, renforcement et historique. `overview` et `/{lang}` (tableaux de progression) arrivent en Phase 12. `GET /communication/{lang}` renvoie aussi `personal_level` et `reinforcement_until` ; `level` y est le niveau des conversations (inférieur pendant un renforcement).
+Implémenté en Phase 11 (DEC-073) : propositions, décisions, renforcement et historique ; `overview` et `/{lang}` en Phase 12 (DEC-074). Scores sur 100. `GET /communication/{lang}` renvoie aussi `personal_level` et `reinforcement_until` ; `level` y est le niveau des conversations (inférieur pendant un renforcement).
 
 ### 3.20 `history` — historique (§32)
 | Méthode | Chemin | Rôle | Requête → Réponse |
 |---|---|---|---|
-| GET | `/history` | ÉL | `?language&type: lesson\|exercise\|assessment\|review\|conversation\|correction\|level_change&from&to&cursor` → `Page[HistoryEntry{id, type, occurred_at, language_code, title, score?, link}]` |
+| GET | `/history` | ÉL | `?language&type (répétable) : lesson\|exercise\|assessment\|review\|error\|notion_learned\|notion_forgotten\|correction\|conversation\|level_change&cursor&limit (1–100, 30)` → `HistoryPage{items: [HistoryEntry{id, type, occurred_at, language_code, title, detail?, score?, link_id?}], next_cursor}` (curseur opaque, du plus récent au plus ancien ; 400 si curseur invalide) |
 
 ### 3.21 `teach` — espace professeur (§30, §39 ; P1 uniquement, DEC-007)
-Toutes les routes vérifient que la classe/l'élève appartient à **ses** classes ; sinon `404`.
+Toutes les routes vérifient que la classe/l'élève appartient à **ses** classes ; sinon `404`. Les mêmes routes existent sous `/school/...` pour l'administration de l'école (toutes les classes actives de l'école). Implémenté en Phase 12 (DEC-074) : les vues prévues séparément (élèves, résultats, activité, erreurs, notions, historique) sont regroupées en une réponse par classe et une par élève, avec les mêmes informations.
 | Méthode | Chemin | Requête → Réponse |
 |---|---|---|
-| GET | `/teach/dashboard` | → `{classes: [{id, name, students, avg_score_30d, active_students_7d, lessons_needing_attention}], alerts: [{student, type: low_score\|inactive\|many_failures}]}` |
-| GET | `/teach/classes` | → `[ClassSummary]` (affectées) |
-| GET | `/teach/classes/{id}` | → `{class, students_count, courses, progress: [{lesson, validated_pct, avg_score}]}` |
-| GET | `/teach/classes/{id}/students` | → `[{student, lessons_validated, avg_score, last_activity_at, due_reviews, level}]` |
-| GET | `/teach/classes/{id}/results` | `?course_id&lesson_id` → résultats collectifs (distribution des scores, taux de validation) |
-| GET | `/teach/classes/{id}/activity` | `?from&to` → `[{date, active_students, exercises, reviews}]` |
-| GET | `/teach/classes/{id}/frequent-errors` | → `[{notion, occurrences, students_affected}]` (issues des `exercise_attempts` de la classe) |
-| GET | `/teach/classes/{id}/difficult-notions` | → `[{notion, failure_rate, students_affected}]` |
-| GET | `/teach/classes/{id}/notions-to-review` | → `[{notion, students_due, fragile_count}]` (notions issues des contenus de la classe) |
-| GET | `/teach/students/{id}` | `?class_id` → `{student, level, lessons: [{lesson, status, best_score, attempts}], frequent_errors, notions_to_review, level_proposals (P1), progression_timeline}` |
-| GET | `/teach/students/{id}/history` | `?cursor` → `Page[HistoryEntry]` restreint aux activités P1 de ses classes (« historique autorisé ») |
+| GET | `/teach/dashboard` · `/school/follow` | → `FollowDashboardOut{classes: [{id, name, language_code, cefr_level, students, avg_score_30d, active_students_7d, lessons_needing_attention}], alerts: [{class_id, class_name, student_id, first_name, last_name, type: low_score\|inactive}], difficult_notions}` |
+| GET | `/teach/classes/{id}/follow` · `/school/classes/{id}/follow` | → `ClassFollowOut{students: [StudentRow{level, lessons_validated, lessons_attempted, avg_score, last_activity_at, due_reviews, reviews_done_30d, review_regularity_pct, alert}], lessons: [{title, course_title, students_attempted, validated_pct, avg_score}], frequent_errors, difficult_notions, notions_to_review, activity: [{week, active_students, exercises, reviews, avg_score}] (8 semaines)}` |
+| GET | `/teach/classes/{id}/students/{sid}/follow` · `/school/...` | → `StudentFollowOut{student, lessons, timeline, frequent_errors, notions_to_review, level_history (P1), history (P1 : leçons validées, évaluations, révisions par jour, niveau)}` — historique autorisé |
 | POST | `/teach/classes/{id}/students` | P:students.create — même corps que §3.7 (classe forcée) |
 | GET/POST | `/teach/classes/{id}/invitation-codes` | P:students.invite — alias restreint de §3.9 |
 

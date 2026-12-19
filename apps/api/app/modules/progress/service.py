@@ -10,8 +10,9 @@ from datetime import datetime, timedelta
 from typing import Literal
 
 from pydantic import BaseModel
-from sqlalchemy import func, select, update
+from sqlalchemy import func, select, text, update
 from sqlalchemy.dialects.postgresql import distinct_on
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.authz import Principal
@@ -19,7 +20,7 @@ from app.core.clock import utcnow
 from app.core.errors import AppError, not_found
 from app.core.ids import uuid7
 from app.domain.conversation import counts_for_level
-from app.domain.leveling import Direction, WindowRules, evaluate_window
+from app.domain.leveling import CEFR_SCALE, Direction, WindowRules, evaluate_window
 from app.modules.communication.models import Conversation, ConversationStatus
 from app.modules.content.models import Course, Lesson
 from app.modules.learning.models import (
@@ -125,9 +126,17 @@ async def _window_start(
 
 
 async def _lesson_scores(
-    session: AsyncSession, user_id: uuid.UUID, lang: str, since: datetime | None, limit: int
+    session: AsyncSession,
+    user_id: uuid.UUID,
+    lang: str,
+    level: str,
+    since: datetime | None,
+    limit: int,
 ) -> list[float]:
-    """Parcours 1: the latest scored assessment of each lesson, most recent first."""
+    """Parcours 1: the latest scored assessment of each lesson of the learner's level or
+    above, most recent first. Lessons of a lower level do not count: retaking easy lessons
+    must not fill a window towards "up" (security review, Phase 11)."""
+    allowed = list(CEFR_SCALE[CEFR_SCALE.index(level) :]) if level in CEFR_SCALE else [level]
     latest = (
         select(
             AssessmentAttempt.lesson_id,
@@ -142,6 +151,7 @@ async def _lesson_scores(
             AssessmentAttempt.score.is_not(None),
             AssessmentAttempt.submitted_at.is_not(None),
             Course.language_code == lang,
+            Course.cefr_level.in_(allowed),
         )
         .order_by(AssessmentAttempt.lesson_id, AssessmentAttempt.submitted_at.desc())
         .ext(distinct_on(AssessmentAttempt.lesson_id))
@@ -212,7 +222,7 @@ async def evaluate(
     rules = _rules(settings, path)
     since = await _window_start(session, user_id, lang, path)
     if path == LearningPath.SCHOOL:
-        scores = await _lesson_scores(session, user_id, lang, since, rules.size)
+        scores = await _lesson_scores(session, user_id, lang, language.level, since, rules.size)
     else:
         scores = await _conversation_scores(
             session, user_id, lang, language.level, since, rules.size
@@ -220,22 +230,30 @@ async def evaluate(
     draft = evaluate_window(scores, language.level, rules)
     if draft is None:
         return None
-    proposal = LevelProposal(
-        id=uuid7(),
-        user_id=user_id,
-        language_code=lang,
-        path=path,
-        direction=draft.direction,
-        from_level=draft.from_level,
-        to_level=draft.to_level,
-        window_avg=draft.window_avg,
-        window_size=rules.size,
-        status=ProposalStatus.PENDING,
-        created_at=utcnow(),
+    # ON CONFLICT: two concurrent submissions completing the window must not fail (and roll
+    # back the learner's assessment) on the one-pending index (security review, Phase 11).
+    new_id = await session.scalar(
+        pg_insert(LevelProposal)
+        .values(
+            id=uuid7(),
+            user_id=user_id,
+            language_code=lang,
+            path=path,
+            direction=draft.direction,
+            from_level=draft.from_level,
+            to_level=draft.to_level,
+            window_avg=draft.window_avg,
+            window_size=rules.size,
+            status=ProposalStatus.PENDING,
+            created_at=utcnow(),
+        )
+        .on_conflict_do_nothing(
+            index_elements=["user_id", "language_code", "path"],
+            index_where=text("status = 'pending'"),
+        )
+        .returning(LevelProposal.id)
     )
-    session.add(proposal)
-    await session.flush()
-    return proposal
+    return await session.get(LevelProposal, new_id) if new_id is not None else None
 
 
 # --- learner actions --------------------------------------------------------------------------
@@ -260,9 +278,9 @@ def _out(p: LevelProposal, reinforcement_days: int) -> LevelProposalOut:
 
 async def _languages(session: AsyncSession, user_id: uuid.UUID) -> dict[str, LearnerLanguage]:
     rows = await session.scalars(
-        select(LearnerLanguage).where(
-            LearnerLanguage.user_id == user_id, LearnerLanguage.archived_at.is_(None)
-        )
+        select(LearnerLanguage)
+        .where(LearnerLanguage.user_id == user_id, LearnerLanguage.archived_at.is_(None))
+        .execution_options(populate_existing=True)
     )
     return {row.language_code: row for row in rows.all()}
 
@@ -331,6 +349,20 @@ async def _expire_others(session: AsyncSession, proposal: LevelProposal, now: da
 async def accept(
     session: AsyncSession, principal: Principal, proposal_id: uuid.UUID, body: AcceptIn
 ) -> LevelStateOut:
+    # Lock order: the learner's language row, then the proposal. Two concurrent accepts (one
+    # per path) serialise instead of deadlocking or losing an update.
+    owned = await session.scalar(
+        select(LevelProposal.language_code).where(
+            LevelProposal.id == proposal_id, LevelProposal.user_id == principal.user_id
+        )
+    )
+    if owned is None:
+        raise not_found()
+    await session.execute(
+        select(LearnerLanguage.id)
+        .where(LearnerLanguage.user_id == principal.user_id, LearnerLanguage.language_code == owned)
+        .with_for_update()
+    )
     proposal = await _pending_proposal(session, principal, proposal_id)
     languages = await _languages(session, principal.user_id)
     now = utcnow()

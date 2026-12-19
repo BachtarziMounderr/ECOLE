@@ -39,6 +39,7 @@ from app.modules.organization.models import (
     TeacherPermissionGrant,
 )
 from app.modules.schools.models import School, SchoolLanguage
+from app.seeds.follow import seed_follow
 from app.seeds.library import seed_library
 from app.seeds.memory import seed_memory
 from app.seeds.progress import seed_level_proposal
@@ -231,6 +232,10 @@ async def seed(session: AsyncSession) -> Seeded:
     await session.flush()
     await seed_memory(session, u["sofiane"], "en", "B1")
     await seed_memory(session, u["nadia"], "en", "B1")
+    # Phase 12: Parcours 1 results of the Horizon English classes (teacher / school follow-up).
+    await seed_follow(session, out.classes, u)
+    await seed_memory(session, u["amel"], "en", "B1")
+    await seed_memory(session, u["ines"], "en", "B1")
     await ensure_situations(session)
     await session.flush()
     await seed_level_proposal(session, u["mehdi"], "en")

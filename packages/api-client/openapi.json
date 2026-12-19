@@ -1137,6 +1137,100 @@
         "title": "ClassCreate",
         "type": "object"
       },
+      "ClassFollowOut": {
+        "properties": {
+          "active_students_7d": {
+            "title": "Active Students 7D",
+            "type": "integer"
+          },
+          "activity": {
+            "items": {
+              "$ref": "#/components/schemas/WeekRow"
+            },
+            "title": "Activity",
+            "type": "array"
+          },
+          "avg_score_30d": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Score 30D"
+          },
+          "cefr_level": {
+            "title": "Cefr Level",
+            "type": "string"
+          },
+          "class_id": {
+            "format": "uuid",
+            "title": "Class Id",
+            "type": "string"
+          },
+          "difficult_notions": {
+            "items": {
+              "$ref": "#/components/schemas/NotionRow"
+            },
+            "title": "Difficult Notions",
+            "type": "array"
+          },
+          "frequent_errors": {
+            "items": {
+              "$ref": "#/components/schemas/NotionRow"
+            },
+            "title": "Frequent Errors",
+            "type": "array"
+          },
+          "language_code": {
+            "title": "Language Code",
+            "type": "string"
+          },
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/LessonRow"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "notions_to_review": {
+            "items": {
+              "$ref": "#/components/schemas/NotionRow"
+            },
+            "title": "Notions To Review",
+            "type": "array"
+          },
+          "students": {
+            "items": {
+              "$ref": "#/components/schemas/StudentRow"
+            },
+            "title": "Students",
+            "type": "array"
+          }
+        },
+        "required": [
+          "class_id",
+          "name",
+          "language_code",
+          "cefr_level",
+          "students",
+          "lessons",
+          "frequent_errors",
+          "difficult_notions",
+          "notions_to_review",
+          "activity",
+          "avg_score_30d",
+          "active_students_7d"
+        ],
+        "title": "ClassFollowOut",
+        "type": "object"
+      },
       "ClassOut": {
         "properties": {
           "academic_year": {
@@ -2023,6 +2117,102 @@
         "title": "CurvePoint",
         "type": "object"
       },
+      "DashboardAlert": {
+        "properties": {
+          "class_id": {
+            "format": "uuid",
+            "title": "Class Id",
+            "type": "string"
+          },
+          "class_name": {
+            "title": "Class Name",
+            "type": "string"
+          },
+          "first_name": {
+            "title": "First Name",
+            "type": "string"
+          },
+          "last_name": {
+            "title": "Last Name",
+            "type": "string"
+          },
+          "student_id": {
+            "format": "uuid",
+            "title": "Student Id",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "class_id",
+          "class_name",
+          "student_id",
+          "first_name",
+          "last_name",
+          "type"
+        ],
+        "title": "DashboardAlert",
+        "type": "object"
+      },
+      "DashboardClass": {
+        "properties": {
+          "active_students_7d": {
+            "title": "Active Students 7D",
+            "type": "integer"
+          },
+          "avg_score_30d": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Score 30D"
+          },
+          "cefr_level": {
+            "title": "Cefr Level",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "language_code": {
+            "title": "Language Code",
+            "type": "string"
+          },
+          "lessons_needing_attention": {
+            "title": "Lessons Needing Attention",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "students": {
+            "title": "Students",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "language_code",
+          "cefr_level",
+          "students",
+          "avg_score_30d",
+          "active_students_7d",
+          "lessons_needing_attention"
+        ],
+        "title": "DashboardClass",
+        "type": "object"
+      },
       "DashboardOut": {
         "properties": {
           "autonomous_learners": {
@@ -2882,6 +3072,38 @@
         "title": "FirstLoginPasswordIn",
         "type": "object"
       },
+      "FollowDashboardOut": {
+        "properties": {
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardAlert"
+            },
+            "title": "Alerts",
+            "type": "array"
+          },
+          "classes": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardClass"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
+          "difficult_notions": {
+            "items": {
+              "$ref": "#/components/schemas/NotionRow"
+            },
+            "title": "Difficult Notions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "classes",
+          "alerts",
+          "difficult_notions"
+        ],
+        "title": "FollowDashboardOut",
+        "type": "object"
+      },
       "ForecastPoint": {
         "properties": {
           "date": {
@@ -2971,6 +3193,149 @@
           "status"
         ],
         "title": "HealthOut",
+        "type": "object"
+      },
+      "HistoryEntry": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "language_code": {
+            "title": "Language Code",
+            "type": "string"
+          },
+          "link_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Id"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "lesson",
+              "exercise",
+              "assessment",
+              "review",
+              "error",
+              "notion_learned",
+              "notion_forgotten",
+              "correction",
+              "conversation",
+              "level_change"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "occurred_at",
+          "language_code",
+          "title"
+        ],
+        "title": "HistoryEntry",
+        "type": "object"
+      },
+      "HistoryItem": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "at",
+          "title"
+        ],
+        "title": "HistoryItem",
+        "type": "object"
+      },
+      "HistoryPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryEntry"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "HistoryPage",
         "type": "object"
       },
       "ImportConfirmIn": {
@@ -3566,6 +3931,66 @@
         "title": "JoinedOut",
         "type": "object"
       },
+      "LanguageDetailOut": {
+        "properties": {
+          "by_skill": {
+            "items": {
+              "$ref": "#/components/schemas/SkillOut"
+            },
+            "title": "By Skill",
+            "type": "array"
+          },
+          "level_history": {
+            "items": {
+              "$ref": "#/components/schemas/LevelChangeOut"
+            },
+            "title": "Level History",
+            "type": "array"
+          },
+          "mastered": {
+            "items": {
+              "$ref": "#/components/schemas/NotionItem"
+            },
+            "title": "Mastered",
+            "type": "array"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ResultItem"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/LanguageProgress"
+          },
+          "to_review": {
+            "items": {
+              "$ref": "#/components/schemas/NotionItem"
+            },
+            "title": "To Review",
+            "type": "array"
+          },
+          "weekly": {
+            "items": {
+              "$ref": "#/components/schemas/WeekOut"
+            },
+            "title": "Weekly",
+            "type": "array"
+          }
+        },
+        "required": [
+          "summary",
+          "by_skill",
+          "mastered",
+          "to_review",
+          "results",
+          "weekly",
+          "level_history"
+        ],
+        "title": "LanguageDetailOut",
+        "type": "object"
+      },
       "LanguageOut": {
         "properties": {
           "code": {
@@ -3604,6 +4029,64 @@
           "tts_voice_default"
         ],
         "title": "LanguageOut",
+        "type": "object"
+      },
+      "LanguageProgress": {
+        "properties": {
+          "language_code": {
+            "title": "Language Code",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "name_fr": {
+            "title": "Name Fr",
+            "type": "string"
+          },
+          "notions": {
+            "$ref": "#/components/schemas/NotionCounts"
+          },
+          "p1": {
+            "$ref": "#/components/schemas/PathOne"
+          },
+          "p2": {
+            "$ref": "#/components/schemas/PathTwo"
+          },
+          "regularity": {
+            "$ref": "#/components/schemas/Regularity"
+          },
+          "reinforcement_level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reinforcement Level"
+          }
+        },
+        "required": [
+          "language_code",
+          "name_fr",
+          "level",
+          "reinforcement_level",
+          "p1",
+          "p2",
+          "notions",
+          "regularity"
+        ],
+        "title": "LanguageProgress",
         "type": "object"
       },
       "LanguagesOut": {
@@ -4436,6 +4919,52 @@
         "title": "LessonPatch",
         "type": "object"
       },
+      "LessonRow": {
+        "properties": {
+          "avg_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Score"
+          },
+          "course_title": {
+            "title": "Course Title",
+            "type": "string"
+          },
+          "lesson_id": {
+            "format": "uuid",
+            "title": "Lesson Id",
+            "type": "string"
+          },
+          "students_attempted": {
+            "title": "Students Attempted",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "validated_pct": {
+            "title": "Validated Pct",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lesson_id",
+          "title",
+          "course_title",
+          "students_attempted",
+          "validated_pct",
+          "avg_score"
+        ],
+        "title": "LessonRow",
+        "type": "object"
+      },
       "LessonStatus": {
         "enum": [
           "in_progress",
@@ -4536,6 +5065,52 @@
           "changed_at"
         ],
         "title": "LevelChangeOut",
+        "type": "object"
+      },
+      "LevelEvent": {
+        "properties": {
+          "direction": {
+            "title": "Direction",
+            "type": "string"
+          },
+          "from_level": {
+            "title": "From Level",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "to_level": {
+            "title": "To Level",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "direction",
+          "from_level",
+          "to_level",
+          "status",
+          "occurred_at"
+        ],
+        "title": "LevelEvent",
         "type": "object"
       },
       "LevelOut": {
@@ -5301,6 +5876,29 @@
         "title": "MfaVerifyIn",
         "type": "object"
       },
+      "NotionCounts": {
+        "properties": {
+          "mastered": {
+            "title": "Mastered",
+            "type": "integer"
+          },
+          "to_review": {
+            "title": "To Review",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "mastered",
+          "to_review"
+        ],
+        "title": "NotionCounts",
+        "type": "object"
+      },
       "NotionCreate": {
         "additionalProperties": false,
         "properties": {
@@ -5448,6 +6046,47 @@
         "title": "NotionIdsIn",
         "type": "object"
       },
+      "NotionItem": {
+        "properties": {
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "front": {
+            "title": "Front",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "learner_notion_id": {
+            "format": "uuid",
+            "title": "Learner Notion Id",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/NotionStatus"
+          }
+        },
+        "required": [
+          "learner_notion_id",
+          "front",
+          "kind",
+          "status",
+          "due_at"
+        ],
+        "title": "NotionItem",
+        "type": "object"
+      },
       "NotionKind": {
         "enum": [
           "vocabulary",
@@ -5561,6 +6200,61 @@
           "back"
         ],
         "title": "NotionRef",
+        "type": "object"
+      },
+      "NotionRow": {
+        "properties": {
+          "failure_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Rate"
+          },
+          "front": {
+            "title": "Front",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "lapses": {
+            "default": 0,
+            "title": "Lapses",
+            "type": "integer"
+          },
+          "majority": {
+            "default": false,
+            "title": "Majority",
+            "type": "boolean"
+          },
+          "notion_id": {
+            "format": "uuid",
+            "title": "Notion Id",
+            "type": "string"
+          },
+          "occurrences": {
+            "default": 0,
+            "title": "Occurrences",
+            "type": "integer"
+          },
+          "students": {
+            "default": 0,
+            "title": "Students",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "notion_id",
+          "front",
+          "kind"
+        ],
+        "title": "NotionRow",
         "type": "object"
       },
       "NotionStateOut": {
@@ -6077,6 +6771,61 @@
         "title": "Page[TeacherOut]",
         "type": "object"
       },
+      "PathOne": {
+        "properties": {
+          "avg_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Score"
+          },
+          "lessons_attempted": {
+            "title": "Lessons Attempted",
+            "type": "integer"
+          },
+          "lessons_validated": {
+            "title": "Lessons Validated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lessons_validated",
+          "lessons_attempted",
+          "avg_score"
+        ],
+        "title": "PathOne",
+        "type": "object"
+      },
+      "PathTwo": {
+        "properties": {
+          "avg_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Score"
+          },
+          "conversations": {
+            "title": "Conversations",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "conversations",
+          "avg_score"
+        ],
+        "title": "PathTwo",
+        "type": "object"
+      },
       "PendingVerificationOut": {
         "properties": {
           "pending_verification": {
@@ -6348,6 +7097,42 @@
         "title": "ProfileConfirmation",
         "type": "object"
       },
+      "ProgressOverviewOut": {
+        "properties": {
+          "active_days_30d": {
+            "title": "Active Days 30D",
+            "type": "integer"
+          },
+          "conversations": {
+            "title": "Conversations",
+            "type": "integer"
+          },
+          "languages": {
+            "items": {
+              "$ref": "#/components/schemas/LanguageProgress"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "lessons_validated": {
+            "title": "Lessons Validated",
+            "type": "integer"
+          },
+          "notions_mastered": {
+            "title": "Notions Mastered",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "languages",
+          "lessons_validated",
+          "conversations",
+          "notions_mastered",
+          "active_days_30d"
+        ],
+        "title": "ProgressOverviewOut",
+        "type": "object"
+      },
       "ProposalOutcome": {
         "enum": [
           "level_up",
@@ -6454,6 +7239,46 @@
         "title": "RecommendationOut",
         "type": "object"
       },
+      "Regularity": {
+        "properties": {
+          "active_days_30d": {
+            "title": "Active Days 30D",
+            "type": "integer"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "integer"
+          },
+          "regularity_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regularity Pct"
+          },
+          "review_days_30d": {
+            "title": "Review Days 30D",
+            "type": "integer"
+          },
+          "reviews_done_30d": {
+            "title": "Reviews Done 30D",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "active_days_30d",
+          "review_days_30d",
+          "reviews_done_30d",
+          "overdue",
+          "regularity_pct"
+        ],
+        "title": "Regularity",
+        "type": "object"
+      },
       "ReinforcementOut": {
         "properties": {
           "exercises": {
@@ -6511,6 +7336,64 @@
           "new_password"
         ],
         "title": "ResetPasswordIn",
+        "type": "object"
+      },
+      "ResultItem": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "link_id": {
+            "format": "uuid",
+            "title": "Link Id",
+            "type": "string"
+          },
+          "passed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passed"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "assessment",
+              "conversation"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "score",
+          "passed",
+          "at",
+          "link_id"
+        ],
+        "title": "ResultItem",
         "type": "object"
       },
       "ResultOut": {
@@ -7180,6 +8063,10 @@
             "title": "Conversation Retention Months",
             "type": "integer"
           },
+          "follow_inactive_days": {
+            "title": "Follow Inactive Days",
+            "type": "integer"
+          },
           "lesson_pass_threshold": {
             "title": "Lesson Pass Threshold",
             "type": "number"
@@ -7228,6 +8115,7 @@
           "level_window_lessons",
           "level_window_conversations",
           "level_reinforcement_days",
+          "follow_inactive_days",
           "bridge_lookback_days",
           "ai_daily_messages_per_user",
           "conversation_retention_months",
@@ -7281,6 +8169,19 @@
               }
             ],
             "title": "Conversation Retention Months"
+          },
+          "follow_inactive_days": {
+            "anyOf": [
+              {
+                "maximum": 90.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Inactive Days"
           },
           "lesson_pass_threshold": {
             "anyOf": [
@@ -7791,6 +8692,35 @@
         "title": "Skill",
         "type": "string"
       },
+      "SkillOut": {
+        "properties": {
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "skill": {
+            "$ref": "#/components/schemas/Skill"
+          },
+          "success_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Success Pct"
+          }
+        },
+        "required": [
+          "skill",
+          "attempts",
+          "success_pct"
+        ],
+        "title": "SkillOut",
+        "type": "object"
+      },
       "SourceOut": {
         "properties": {
           "label": {
@@ -8004,6 +8934,77 @@
         "title": "StudentCreated",
         "type": "object"
       },
+      "StudentFollowOut": {
+        "properties": {
+          "class_id": {
+            "format": "uuid",
+            "title": "Class Id",
+            "type": "string"
+          },
+          "class_name": {
+            "title": "Class Name",
+            "type": "string"
+          },
+          "frequent_errors": {
+            "items": {
+              "$ref": "#/components/schemas/NotionRow"
+            },
+            "title": "Frequent Errors",
+            "type": "array"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryItem"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/StudentLesson"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "level_history": {
+            "items": {
+              "$ref": "#/components/schemas/LevelEvent"
+            },
+            "title": "Level History",
+            "type": "array"
+          },
+          "notions_to_review": {
+            "items": {
+              "$ref": "#/components/schemas/StudentNotion"
+            },
+            "title": "Notions To Review",
+            "type": "array"
+          },
+          "student": {
+            "$ref": "#/components/schemas/StudentRow"
+          },
+          "timeline": {
+            "items": {
+              "$ref": "#/components/schemas/TimelinePoint"
+            },
+            "title": "Timeline",
+            "type": "array"
+          }
+        },
+        "required": [
+          "student",
+          "class_id",
+          "class_name",
+          "lessons",
+          "timeline",
+          "frequent_errors",
+          "notions_to_review",
+          "level_history",
+          "history"
+        ],
+        "title": "StudentFollowOut",
+        "type": "object"
+      },
       "StudentInClass": {
         "properties": {
           "email": {
@@ -8051,6 +9052,125 @@
           "enrolled_at"
         ],
         "title": "StudentInClass",
+        "type": "object"
+      },
+      "StudentLesson": {
+        "properties": {
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "best_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Score"
+          },
+          "course_title": {
+            "title": "Course Title",
+            "type": "string"
+          },
+          "last_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Score"
+          },
+          "lesson_id": {
+            "format": "uuid",
+            "title": "Lesson Id",
+            "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "validated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validated At"
+          }
+        },
+        "required": [
+          "lesson_id",
+          "title",
+          "course_title",
+          "status",
+          "best_score",
+          "last_score",
+          "attempts",
+          "validated_at"
+        ],
+        "title": "StudentLesson",
+        "type": "object"
+      },
+      "StudentNotion": {
+        "properties": {
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "front": {
+            "title": "Front",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "lapses": {
+            "title": "Lapses",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "front",
+          "kind",
+          "status",
+          "due_at",
+          "lapses"
+        ],
+        "title": "StudentNotion",
         "type": "object"
       },
       "StudentOut": {
@@ -8186,6 +9306,111 @@
           }
         },
         "title": "StudentPatch",
+        "type": "object"
+      },
+      "StudentRow": {
+        "properties": {
+          "alert": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alert"
+          },
+          "avg_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Score"
+          },
+          "due_reviews": {
+            "title": "Due Reviews",
+            "type": "integer"
+          },
+          "first_name": {
+            "title": "First Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_activity_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Activity At"
+          },
+          "last_name": {
+            "title": "Last Name",
+            "type": "string"
+          },
+          "lessons_attempted": {
+            "title": "Lessons Attempted",
+            "type": "integer"
+          },
+          "lessons_validated": {
+            "title": "Lessons Validated",
+            "type": "integer"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "review_regularity_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Regularity Pct"
+          },
+          "reviews_done_30d": {
+            "title": "Reviews Done 30D",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "first_name",
+          "last_name",
+          "level",
+          "lessons_validated",
+          "lessons_attempted",
+          "avg_score",
+          "last_activity_at",
+          "due_reviews",
+          "reviews_done_30d",
+          "review_regularity_pct",
+          "alert"
+        ],
+        "title": "StudentRow",
         "type": "object"
       },
       "SubmitIn": {
@@ -8524,6 +9749,35 @@
         "title": "TeacherRef",
         "type": "object"
       },
+      "TimelinePoint": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "lesson_title": {
+            "title": "Lesson Title",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "at",
+          "lesson_title",
+          "score",
+          "passed"
+        ],
+        "title": "TimelinePoint",
+        "type": "object"
+      },
       "TokenIn": {
         "additionalProperties": false,
         "properties": {
@@ -8755,6 +10009,93 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "WeekOut": {
+        "properties": {
+          "notions_learned": {
+            "title": "Notions Learned",
+            "type": "integer"
+          },
+          "p1_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P1 Avg"
+          },
+          "p2_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P2 Avg"
+          },
+          "reviews": {
+            "title": "Reviews",
+            "type": "integer"
+          },
+          "week": {
+            "title": "Week",
+            "type": "string"
+          }
+        },
+        "required": [
+          "week",
+          "p1_avg",
+          "p2_avg",
+          "reviews",
+          "notions_learned"
+        ],
+        "title": "WeekOut",
+        "type": "object"
+      },
+      "WeekRow": {
+        "properties": {
+          "active_students": {
+            "title": "Active Students",
+            "type": "integer"
+          },
+          "avg_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Score"
+          },
+          "exercises": {
+            "title": "Exercises",
+            "type": "integer"
+          },
+          "reviews": {
+            "title": "Reviews",
+            "type": "integer"
+          },
+          "week": {
+            "title": "Week",
+            "type": "string"
+          }
+        },
+        "required": [
+          "week",
+          "active_students",
+          "exercises",
+          "reviews",
+          "avg_score"
+        ],
+        "title": "WeekRow",
         "type": "object"
       },
       "app__modules__learning__onboarding__LanguageIn": {
@@ -11676,6 +13017,116 @@
         ]
       }
     },
+    "/api/v1/history": {
+      "get": {
+        "operationId": "history_api_v1_history_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-z]{2,3}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Language"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "enum": [
+                      "lesson",
+                      "exercise",
+                      "assessment",
+                      "review",
+                      "error",
+                      "notion_learned",
+                      "notion_forgotten",
+                      "correction",
+                      "conversation",
+                      "level_change"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "History",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
     "/api/v1/learning/ai-practice/{item_id}/answer": {
       "post": {
         "operationId": "answer_ai_practice_api_v1_learning_ai_practice__item_id__answer_post",
@@ -14382,6 +15833,72 @@
         ]
       }
     },
+    "/api/v1/progress/overview": {
+      "get": {
+        "operationId": "progress_overview_api_v1_progress_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgressOverviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Progress Overview",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
+    "/api/v1/progress/{lang}": {
+      "get": {
+        "operationId": "progress_language_api_v1_progress__lang__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lang",
+            "required": true,
+            "schema": {
+              "maxLength": 8,
+              "minLength": 2,
+              "pattern": "^[a-z]{2,3}$",
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LanguageDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Progress Language",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
     "/api/v1/progress/{lang}/level": {
       "get": {
         "operationId": "level_api_v1_progress__lang__level_get",
@@ -14880,6 +16397,49 @@
         ]
       }
     },
+    "/api/v1/school/classes/{class_id}/follow": {
+      "get": {
+        "operationId": "class_follow_api_v1_school_classes__class_id__follow_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "class_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Class Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassFollowOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Class Follow",
+        "tags": [
+          "school"
+        ]
+      }
+    },
     "/api/v1/school/classes/{class_id}/groups": {
       "post": {
         "operationId": "create_group_api_v1_school_classes__class_id__groups_post",
@@ -15035,6 +16595,59 @@
         ]
       }
     },
+    "/api/v1/school/classes/{class_id}/students/{student_id}/follow": {
+      "get": {
+        "operationId": "student_follow_api_v1_school_classes__class_id__students__student_id__follow_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "class_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Class Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Student Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentFollowOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Student Follow",
+        "tags": [
+          "school"
+        ]
+      }
+    },
     "/api/v1/school/classes/{class_id}/students/{user_id}": {
       "delete": {
         "operationId": "remove_student_from_class_api_v1_school_classes__class_id__students__user_id__delete",
@@ -15150,6 +16763,27 @@
           }
         },
         "summary": "Dashboard",
+        "tags": [
+          "school"
+        ]
+      }
+    },
+    "/api/v1/school/follow": {
+      "get": {
+        "operationId": "school_follow_api_v1_school_follow_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowDashboardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "School Follow",
         "tags": [
           "school"
         ]
@@ -16671,6 +18305,123 @@
           }
         },
         "summary": "My Classes",
+        "tags": [
+          "teach"
+        ]
+      }
+    },
+    "/api/v1/teach/classes/{class_id}/follow": {
+      "get": {
+        "operationId": "class_follow_api_v1_teach_classes__class_id__follow_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "class_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Class Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassFollowOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Class Follow",
+        "tags": [
+          "teach"
+        ]
+      }
+    },
+    "/api/v1/teach/classes/{class_id}/students/{student_id}/follow": {
+      "get": {
+        "operationId": "student_follow_api_v1_teach_classes__class_id__students__student_id__follow_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "class_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Class Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Student Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentFollowOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Student Follow",
+        "tags": [
+          "teach"
+        ]
+      }
+    },
+    "/api/v1/teach/dashboard": {
+      "get": {
+        "operationId": "teach_dashboard_api_v1_teach_dashboard_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowDashboardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Teach Dashboard",
         "tags": [
           "teach"
         ]

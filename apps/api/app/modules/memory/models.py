@@ -164,3 +164,20 @@ class LearnerErrorStat(Base):
     # Timestamps of the occurrences of the last 30 days (recurring = 3 or more).
     recent: Mapped[list[str]] = mapped_column(JSONB, default=list, server_default="[]")
     last_occurred_at: Mapped[datetime]
+
+
+class NotionLapse(UUIDPk, Base):
+    """A notion forgotten (§32, REQ-HIST-004): a review that sent a learned notion back to
+    learning. Append-only, written when the projection's lapse count goes up."""
+
+    __tablename__ = "notion_lapses"
+    __table_args__ = (Index("ix_notion_lapses_user_occurred", "user_id", "occurred_at"),)
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    learner_notion_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("learner_notions.id", ondelete="CASCADE")
+    )
+    review_event_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("review_events.id", ondelete="CASCADE"), unique=True
+    )
+    occurred_at: Mapped[datetime]

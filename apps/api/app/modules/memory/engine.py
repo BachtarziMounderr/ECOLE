@@ -40,6 +40,7 @@ from app.modules.memory.models import (
     LearnerErrorStat,
     LearnerNotion,
     LearningPath,
+    NotionLapse,
     NotionSource,
     NotionStatus,
     ReviewEvent,
@@ -363,7 +364,20 @@ async def record(
     )
     if inserted is None:
         return False
+    lapses = row.lapses
     await project(session, row, config)
+    if row.lapses > lapses:  # this review made a learned notion fall back (§32)
+        await session.execute(
+            insert(NotionLapse)
+            .values(
+                id=uuid7(),
+                user_id=row.user_id,
+                learner_notion_id=row.id,
+                review_event_id=inserted,
+                occurred_at=review.reviewed_at,
+            )
+            .on_conflict_do_nothing(index_elements=["review_event_id"])
+        )
     return True
 
 

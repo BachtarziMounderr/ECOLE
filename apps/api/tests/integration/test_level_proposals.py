@@ -331,3 +331,14 @@ async def test_isolation(
         for table in ("level_proposals", "level_changes"):
             count = await session.scalar(text(f"SELECT count(*) FROM {table}"))  # noqa: S608
             assert count == 0, table
+
+
+async def test_lessons_below_the_level_do_not_count(
+    client: AsyncClient, owner_db: AsyncSession
+) -> None:
+    """Security review: retaking easy lessons of a lower level must not fill an "up" window."""
+    await _set(owner_db, "level_window_lessons", 1)
+    s = await _setup(client, owner_db)  # the course is B1
+    await _speaks(owner_db, s["learner"].id, level="B2")
+    await _take(client, s["lessons"][0], good=True)
+    assert await _proposals(client) == []

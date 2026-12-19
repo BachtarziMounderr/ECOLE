@@ -18,6 +18,8 @@ class PedagogySettings:
     level_window_conversations: int = 3
     # Accepted "reinforce the lower level" (DEC-012): how long it lasts.
     level_reinforcement_days: int = 14
+    # Teacher follow-up (§30): a student with no Parcours 1 activity for this long is flagged.
+    follow_inactive_days: int = 14
     bridge_lookback_days: int = 14
     ai_daily_messages_per_user: int = 60
     conversation_retention_months: int = 12

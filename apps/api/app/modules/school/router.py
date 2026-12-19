@@ -13,7 +13,15 @@ from app.core.rate_limit import hash_identifier, hit
 from app.modules.organization.models import TeacherPermission
 from app.modules.platform import service as platform_service
 from app.modules.platform.schemas import AuditLogOut
-from app.modules.school import imports, invitations, organization, scope, service, students
+from app.modules.school import (
+    follow,
+    imports,
+    invitations,
+    organization,
+    scope,
+    service,
+    students,
+)
 from app.modules.school.schemas import (
     ClassCreate,
     ClassOut,
@@ -447,6 +455,39 @@ async def confirm_import(
 @teach_router.get("/classes", response_model=list[ClassOut])
 async def my_classes(principal: Teacher, session: DbSession) -> list[ClassOut]:
     return await organization.teacher_classes(session, principal)
+
+
+# --- follow-up (Phase 12, §30, §40): Parcours 1 only, own classes ----------------------------
+
+
+@teach_router.get("/dashboard", response_model=follow.FollowDashboardOut)
+async def teach_dashboard(principal: Teacher, session: DbSession) -> follow.FollowDashboardOut:
+    return await follow.dashboard(session, principal)
+
+
+@school_router.get("/follow", response_model=follow.FollowDashboardOut)
+async def school_follow(principal: SchoolAdmin, session: DbSession) -> follow.FollowDashboardOut:
+    return await follow.dashboard(session, principal)
+
+
+@teach_router.get("/classes/{class_id}/follow", response_model=follow.ClassFollowOut)
+@school_router.get("/classes/{class_id}/follow", response_model=follow.ClassFollowOut)
+async def class_follow(
+    class_id: uuid.UUID, principal: Staff, session: DbSession
+) -> follow.ClassFollowOut:
+    return await follow.class_follow(session, principal, class_id)
+
+
+@teach_router.get(
+    "/classes/{class_id}/students/{student_id}/follow", response_model=follow.StudentFollowOut
+)
+@school_router.get(
+    "/classes/{class_id}/students/{student_id}/follow", response_model=follow.StudentFollowOut
+)
+async def student_follow(
+    class_id: uuid.UUID, student_id: uuid.UUID, principal: Staff, session: DbSession
+) -> follow.StudentFollowOut:
+    return await follow.student_follow(session, principal, class_id, student_id)
 
 
 # --- joining with a code ----------------------------------------------------------------------

@@ -584,10 +584,18 @@ async def _serialize_learner(session: AsyncSession, principal: Principal) -> Non
     await hit(
         "conversation_turn", str(principal.user_id), limit=TURN_RATE_LIMIT, window_seconds=300
     )
-    await session.execute(
-        text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
+    # Try-lock: a learner's parallel requests are refused at once instead of each holding a
+    # pooled connection while waiting (security review, Phase 11).
+    locked = await session.scalar(
+        text("SELECT pg_try_advisory_xact_lock(hashtextextended(:k, 0))"),
         {"k": f"conversation:{principal.user_id}"},
     )
+    if not locked:
+        raise AppError(
+            409,
+            "turn_in_progress",
+            "Ton message précédent est encore en cours de traitement : attends la réponse.",
+        )
 
 
 async def _call_turn(

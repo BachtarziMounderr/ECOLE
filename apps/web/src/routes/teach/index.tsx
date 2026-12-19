@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { BookOpen, ChartLine, FileSpreadsheet, Ticket, Users } from 'lucide-react'
+import { BookOpen, FileSpreadsheet, Ticket, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Section } from '@/components/layout/page'
 import { PhotoCredits, coverFor } from '@/components/media/photos'
@@ -7,7 +7,7 @@ import { Alert } from '@/components/ui/alert'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ClassCover } from '@/features/dashboard/class-cover'
 import { Hero, HeroFigures } from '@/features/dashboard/hero'
-import { Upcoming } from '@/features/dashboard/upcoming'
+import { FollowSummary, useFollowDashboard } from '@/features/follow/follow'
 import { can, useClassOptions } from '@/features/school/shared'
 import { formatNumber } from '@/lib/format'
 
@@ -17,6 +17,7 @@ function Home() {
   const { t } = useTranslation()
   const { me } = Route.useRouteContext()
   const classes = useClassOptions(me)
+  const follow = useFollowDashboard('teach')
   const list = classes.data ?? []
   const enrolments = list.reduce((n, c) => n + c.students_count, 0)
   const groups = list.reduce((n, c) => n + c.groups.length, 0)
@@ -67,13 +68,22 @@ function Home() {
                       </p>
                     }
                     footer={
-                      <Link
-                        to="/teach/students"
-                        search={{ class: c.id }}
-                        className="text-primary text-sm font-medium underline-offset-4 hover:underline"
-                      >
-                        {t('dashboard.teacher.seeClass', { name: c.name })}
-                      </Link>
+                      <span className="flex flex-wrap gap-x-4 gap-y-1">
+                        <Link
+                          to="/teach/students"
+                          search={{ class: c.id }}
+                          className="text-primary text-sm font-medium underline-offset-4 hover:underline"
+                        >
+                          {t('dashboard.teacher.seeClass', { name: c.name })}
+                        </Link>
+                        <Link
+                          to="/teach/follow/$classId"
+                          params={{ classId: c.id }}
+                          className="text-primary text-sm font-medium underline-offset-4 hover:underline"
+                        >
+                          {t('follow.seeClass')}
+                        </Link>
+                      </span>
                     }
                   />
                 ))}
@@ -106,14 +116,21 @@ function Home() {
               ))}
             </ul>
           </section>
-          <Upcoming
-            title={t('dashboard.teacher.upcoming')}
-            items={[
-              { icon: ChartLine, label: t('nav.teacher.tracking'), body: t('dashboard.teacher.tracking') },
-            ]}
-          />
         </aside>
       </div>
+      <Section
+        title={t('follow.title')}
+        description={t('follow.descriptionTeacher')}
+        actions={
+          <Link to="/teach/follow" className="text-primary text-sm font-medium underline-offset-4 hover:underline">
+            {t('follow.open')}
+          </Link>
+        }
+      >
+        {follow.isError ? <Alert tone="error">{t('common.loadError')}</Alert> : null}
+        {follow.isPending ? <Skeleton className="h-40" /> : null}
+        {follow.data ? <FollowSummary space="teach" data={follow.data} compact /> : null}
+      </Section>
     </div>
   )
 }

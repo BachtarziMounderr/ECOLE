@@ -154,7 +154,8 @@
       "invitations": "Codes d'invitation",
       "settings": "Établissement",
       "imports": "Import CSV",
-      "courses": "Cours"
+      "courses": "Cours",
+      "follow": "Suivi des élèves"
     },
     "platform": {
       "home": "Vue d'ensemble",
@@ -317,6 +318,7 @@
       "windowLessons": "Dernières leçons prises en compte",
       "windowConversations": "Dernières conversations prises en compte",
       "reinforcementDays": "Durée d'un renforcement du niveau inférieur (jours)",
+      "inactiveDays": "Élève signalé inactif aux professeurs après (jours sans activité)",
       "bridge": "Recul du pont leçons → conversations (jours)",
       "ai": "Usage de l'IA",
       "aiDaily": "Messages IA par élève et par jour",
@@ -1657,6 +1659,284 @@
       "active": "Renforcement du niveau {{level}} jusqu’au {{date}} : tes conversations se font à ce niveau, ton niveau personnel ne change pas.",
       "stop": "Arrêter le renforcement",
       "stopped": "Renforcement arrêté."
+    }
+  },
+  "progress": {
+    "title": "Mes progrès",
+    "description": "Tes deux parcours, langue par langue : leçons de ton école et conversations avec l’IA.",
+    "seeHistory": "Voir l’historique",
+    "noLanguage": "Choisis une langue pour commencer à suivre tes progrès.",
+    "language": "En {{language}}",
+    "reinforcing": "Renforcement en cours au niveau {{level}}",
+    "avgScore": "de moyenne",
+    "figures": {
+      "lessons": "Leçons validées",
+      "lessonsHint": "Toutes langues confondues",
+      "conversations": "Conversations terminées",
+      "conversationsHint": "Avec l’IA, Parcours 2",
+      "mastered": "Notions maîtrisées",
+      "masteredHint": "Dans ta mémoire",
+      "activeDays": "Jours actifs",
+      "activeDaysHint": "Sur les 30 derniers jours"
+    },
+    "p1": {
+      "title": "Leçons (Parcours 1)",
+      "short": "Leçons",
+      "body": "{{validated}} validée(s) sur {{attempted}} commencée(s)."
+    },
+    "p2": {
+      "title": "Conversations (Parcours 2)",
+      "short": "Conversations",
+      "body_one": "{{count}} conversation notée.",
+      "body_other": "{{count}} conversations notées."
+    },
+    "regularity": {
+      "title": "Régularité des révisions",
+      "label": "des révisions faites à temps",
+      "body": "{{reviews}} révision(s) sur {{days}} jour(s) ce mois-ci, {{overdue}} en retard."
+    },
+    "weekly": {
+      "title": "Semaine après semaine",
+      "description": "Moyenne de tes évaluations et de tes conversations, sur 12 semaines.",
+      "scores": "Score moyen par semaine (sur 100)",
+      "reviews": "Révisions par semaine",
+      "reviewsDescription": "Cartes révisées chaque semaine.",
+      "reviewsBar_one": "{{count}} révision la semaine du {{date}}",
+      "reviewsBar_other": "{{count}} révisions la semaine du {{date}}"
+    },
+    "chart": {
+      "aria": "{{title}}. Les valeurs sont détaillées dans le tableau.",
+      "weekOf": "Semaine du {{date}}",
+      "empty": "Pas encore de résultat noté sur cette période.",
+      "table": "Voir les chiffres en tableau",
+      "week": "Semaine"
+    },
+    "skills": {
+      "title": "Par compétence",
+      "description": "Part de bonnes réponses aux exercices des leçons, sur les 30 derniers jours.",
+      "attempts_one": "sur {{count}} réponse",
+      "attempts_other": "sur {{count}} réponses",
+      "none": "Pas encore"
+    },
+    "mastered": {
+      "title": "Ce que tu maîtrises",
+      "empty": "Aucune notion maîtrisée pour l’instant : elles le deviennent avec les révisions."
+    },
+    "toReview": {
+      "title": "À revoir",
+      "empty": "Rien à revoir pour le moment.",
+      "cta": "Réviser"
+    },
+    "results": {
+      "title": "Derniers résultats",
+      "description": "Évaluations de leçons et conversations notées.",
+      "assessment": "Évaluation",
+      "conversation": "Conversation",
+      "passed": "Validée",
+      "failed": "Non validée",
+      "empty": "Tes résultats apparaîtront ici après ta première évaluation ou conversation."
+    },
+    "levels": {
+      "title": "Historique de niveau",
+      "to": "vers",
+      "proposal_up": "Passage au niveau supérieur",
+      "proposal_down": "Retour au niveau inférieur",
+      "empty": "Ton niveau n’a pas encore changé."
+    }
+  },
+  "history": {
+    "title": "Historique",
+    "description": "Tout ce que tu as fait, du plus récent au plus ancien.",
+    "language": "Langue",
+    "allLanguages": "Toutes les langues",
+    "types": "Afficher seulement",
+    "clear": "Tout afficher",
+    "empty": "Ton historique se remplira dès ta première leçon, révision ou conversation.",
+    "emptyFiltered": "Rien ne correspond à ces filtres.",
+    "more": "Afficher plus",
+    "type": {
+      "lesson": "Leçon validée",
+      "exercise": "Exercice",
+      "assessment": "Évaluation",
+      "review": "Révision",
+      "error": "Erreur",
+      "notion_learned": "Notion apprise",
+      "notion_forgotten": "Notion oubliée",
+      "correction": "Correction",
+      "conversation": "Conversation",
+      "level_change": "Changement de niveau"
+    },
+    "detail": {
+      "passed": "Validée",
+      "failed": "Non validée",
+      "review": "{{source}}, {{outcome}}",
+      "exerciseError": "Réponse incorrecte à un exercice",
+      "conversationError": "Dans « {{title}} »",
+      "path": {
+        "school": "Notée pendant une leçon",
+        "communication": "Notée pendant une conversation"
+      }
+    },
+    "source": {
+      "lesson": "Leçon",
+      "training": "Entraînement",
+      "flashcard": "Carte",
+      "correction": "Correction",
+      "conversation": "Conversation"
+    },
+    "outcome": {
+      "success": "réussie",
+      "hesitation": "avec hésitation",
+      "failure": "à revoir"
+    }
+  },
+  "follow": {
+    "title": "Suivi des élèves",
+    "descriptionTeacher": "Résultats du Parcours 1 dans vos classes : leçons, exercices et révisions.",
+    "descriptionSchool": "Résultats du Parcours 1 dans toutes les classes de l’école.",
+    "open": "Ouvrir le suivi",
+    "seeClass": "Suivi de la classe",
+    "back": "Toutes les classes",
+    "backClass": "Retour à la classe",
+    "backTo": "Retour à {{name}}",
+    "notFound": "Ce suivi n’existe pas ou ne vous est pas accessible.",
+    "scope": "Ce suivi ne montre que le Parcours 1 (leçons de l’école). Les conversations avec l’IA restent privées.",
+    "alert": {
+      "low_score": "Résultats faibles",
+      "inactive": "Inactif"
+    },
+    "classes": {
+      "title": "Classes",
+      "class": "Classe",
+      "students": "Élèves",
+      "avg": "Moyenne (30 j)",
+      "active": "Actifs (7 j)",
+      "activeOf": "{{active}} sur {{total}}",
+      "lessons": "Leçons à surveiller",
+      "attention_one": "{{count}} leçon",
+      "attention_other": "{{count}} leçons",
+      "none": "Aucune classe active pour le moment."
+    },
+    "alerts": {
+      "title": "Élèves à accompagner",
+      "description": "Moyenne sous le seuil de validation ou aucune activité récente.",
+      "none": "Aucun élève en difficulté repéré.",
+      "all_one": "Voir l’alerte",
+      "all_other": "Voir les {{count}} alertes"
+    },
+    "class": {
+      "lead": "Parcours 1",
+      "students": "Élèves",
+      "avg": "Moyenne de la classe",
+      "avgHint": "Moyenne des élèves évalués",
+      "activeWeek": "Actifs cette semaine",
+      "activeWeekHint": "Au moins un exercice ou une révision",
+      "alerts": "Alertes",
+      "alertsHint": "Élèves à accompagner"
+    },
+    "students": {
+      "title": "Élèves",
+      "description": "Cliquez sur un élève pour voir son détail.",
+      "none": "Aucun élève dans cette classe.",
+      "name": "Élève",
+      "level": "Niveau",
+      "lessons": "Leçons validées",
+      "lessonsOf": "{{validated}} / {{attempted}}",
+      "avg": "Moyenne",
+      "last": "Dernière activité",
+      "never": "Jamais",
+      "reviews": "Révisions dues",
+      "regularity": "Régularité"
+    },
+    "activity": {
+      "title": "Activité",
+      "description": "Score moyen aux exercices, sur 8 semaines.",
+      "scores": "Score moyen par semaine (sur 100)",
+      "avg": "Score moyen",
+      "exercises": "Exercices faits",
+      "exercisesHelp": "Réponses aux exercices, par semaine.",
+      "exercisesBar_one": "{{count}} exercice la semaine du {{date}}",
+      "exercisesBar_other": "{{count}} exercices la semaine du {{date}}"
+    },
+    "lessons": {
+      "title": "Leçons",
+      "description": "Part d’élèves ayant validé chaque leçon commencée.",
+      "none": "Aucune leçon commencée.",
+      "lesson": "Leçon",
+      "attempted": "Élèves",
+      "of": "{{count}} sur {{total}}",
+      "validated": "Validée par",
+      "avg": "Moyenne"
+    },
+    "notions": {
+      "errors": "Erreurs fréquentes",
+      "errorsHelp": "Notions les plus souvent manquées.",
+      "difficult": "Notions difficiles",
+      "difficultHelp": "Taux d’échec le plus élevé.",
+      "toReview": "Notions à revoir",
+      "toReviewHelp": "Notions oubliées ou dues.",
+      "none": "Rien à signaler.",
+      "notion": "Notion",
+      "occurrences": "Erreurs",
+      "failureRate": "Taux d’échec",
+      "lapses": "Oublis",
+      "students": "Élèves",
+      "majority": "Majorité de la classe"
+    },
+    "student": {
+      "lessons": "Leçons validées",
+      "avg": "Moyenne",
+      "reviews": "Révisions dues",
+      "reviewsHint_one": "{{count}} faite sur 30 jours",
+      "reviewsHint_other": "{{count}} faites sur 30 jours",
+      "last": "Dernière activité",
+      "regularity": "Régularité : {{value}}",
+      "lessonsTitle": "Leçons",
+      "status": "État",
+      "best": "Meilleur score",
+      "lastScore": "Dernier score",
+      "attempts": "Essais",
+      "timeline": "Évaluations",
+      "timelineHelp": "Chaque évaluation de leçon, la plus récente en premier.",
+      "date": "Date",
+      "score": "Score",
+      "noTimeline": "Aucune évaluation pour l’instant.",
+      "errorsHelp": "Notions les plus souvent manquées par l’élève.",
+      "levels": "Niveau",
+      "noLevels": "Aucune proposition de niveau.",
+      "history": "Historique",
+      "noHistory": "Aucune activité pour l’instant."
+    },
+    "lessonStatus": {
+      "in_progress": "En cours",
+      "validated": "Validée",
+      "needs_reinforcement": "À renforcer",
+      "not_started": "Non commencée"
+    },
+    "notionStatus": {
+      "new": "Nouvelle",
+      "learning": "En apprentissage",
+      "review": "En révision",
+      "mastered": "Maîtrisée",
+      "fragile": "Fragile",
+      "suspended": "En pause"
+    },
+    "level": {
+      "change": "Niveau changé",
+      "proposal": "Proposition {{status}}",
+      "status": {
+        "pending": "en attente",
+        "accepted": "acceptée",
+        "declined": "refusée",
+        "expired": "expirée"
+      }
+    },
+    "history": {
+      "lesson_validated": "Leçon validée : {{title}}",
+      "assessment": "Évaluation : {{title}}",
+      "level": "Niveau : {{title}}",
+      "reviews_one": "{{count}} révision",
+      "reviews_other": "{{count}} révisions"
     }
   }
 }

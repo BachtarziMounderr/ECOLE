@@ -188,6 +188,9 @@ erDiagram
 ### `level_changes` (§21, REQ-LVL-006, DEC-073)
 `id, user_id, language_code, from_level, to_level, reason enum(proposal_up, proposal_down), proposal_id NULL (SET NULL), changed_at` — historique append-only du niveau personnel. RLS propriétaire (lecture professeur P1 en Phase 12 par fonctions dédiées).
 
+### `notion_lapses` (§32, REQ-HIST-004, DEC-074)
+`id, user_id, learner_notion_id (CASCADE), review_event_id UNIQUE, occurred_at` — une ligne par oubli (le compteur `lapses` de la notion augmente pendant la projection) : alimente « notion oubliée » dans l'historique et les oublis vus par le professeur. RLS propriétaire (lecture, insertion).
+
 `learner_languages` reçoit `reinforcement_level NULL, reinforcement_until NULL` : renforcement ciblé du niveau inférieur accepté (DEC-012), sans changer `level`.
 
 ### `placement_sessions` (§19, DEC-027, DEC-070)
@@ -257,6 +260,7 @@ erDiagram
 À chaque transaction, la couche d'accès exécute `SET LOCAL app.user_id`, `app.role`, `app.school_id` (staff) ou `app.student_school_ids` (élève).
 - Tables d'école (`classes`, `groups`, `class_*`, `invitation_codes`, `csv_imports`, `teacher_permissions`, `school_memberships`, `course_assignments`, cours `scope≠global`) : `USING (current_setting('app.role') = 'super_admin' OR school_id = current_setting('app.school_id')::uuid OR (app.role='student' AND school_id = ANY(app.student_school_ids)))` — affiné par table (un élève ne lit pas les codes d'invitation).
 - Tables personnelles (`learner_*`, `review_events`, `conversations*`) : `user_id = app.user_id` pour l'élève ; lecture staff via fonctions SQL `SECURITY DEFINER` dédiées aux tableaux de suivi (périmètre classe), jamais d'accès direct.
+- Fonctions de suivi (Phase 12, DEC-074) : `app_can_follow_class(classe)` (admin de l'école de la classe, ou professeur affecté à une classe active), puis `follow_class_students`, `follow_class_lessons`, `follow_lesson_progress`, `follow_assessments`, `follow_exercise_attempts`, `follow_class_notions`, `follow_notion_states`, `follow_reviews` (événements de conversation exclus), `follow_level_history` (Parcours 1 seulement), `follow_levels` — `SECURITY DEFINER`, `search_path` figé, chacune limitée aux élèves inscrits et aux leçons affectées à la classe ; rien du Parcours 2.
 - Le rôle de migration (propriétaire) est distinct du rôle applicatif (`lingua_app`, sans `BYPASSRLS`). Les jobs arq fixent explicitement le contexte.
 - La RLS **ne remplace pas** les contrôles applicatifs (DEC-030) ; elle garantit qu'un oubli de filtre ne fuit pas de données.
 

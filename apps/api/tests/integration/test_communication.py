@@ -315,6 +315,25 @@ async def test_invalid_ai_output_is_not_refunded(
     assert (await client.get(f"{COM}/en")).json()["quota"]["used"] == 2
 
 
+async def test_parallel_turns_of_a_learner_are_refused(
+    client: AsyncClient, owner_db: AsyncSession, app_engine: Any
+) -> None:
+    """Security review (Phase 11): a learner's parallel requests do not each hold a pooled
+    connection waiting for the previous one: they are refused at once."""
+    learner = await _learner(owner_db)
+    await login(client, learner.email)
+    conv = await _start(client)
+    async with AsyncSession(app_engine) as session, session.begin():
+        await set_rls_context(session, role="student", user_id=learner.id)
+        await session.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
+            {"k": f"conversation:{learner.id}"},
+        )
+        busy = await _say(client, conv["id"], GOOD)
+        assert busy.status_code == 409 and busy.json()["code"] == "turn_in_progress"
+    assert (await _say(client, conv["id"], GOOD)).status_code == 200
+
+
 async def test_ai_switched_off(client: AsyncClient, owner_db: AsyncSession) -> None:
     await _setting(owner_db, "ai_enabled", False)
     learner = await _learner(owner_db)

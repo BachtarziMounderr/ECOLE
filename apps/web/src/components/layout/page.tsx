@@ -62,7 +62,13 @@ export function Figure({ value, label, hint }: { value: number | string; label: 
 
 export function Table({ children, label }: { children: ReactNode; label: string }) {
   return (
-    <div className="border-line bg-surface overflow-x-auto rounded-[var(--radius-md)] border">
+    // Focusable so a table wider than the screen can be scrolled from the keyboard (WCAG 2.1.1).
+    <div
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+      className="border-line bg-surface focus-visible:outline-primary overflow-x-auto rounded-[var(--radius-md)] border focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
       <table
         aria-label={label}
         className="w-full border-collapse text-sm [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-start [&_th]:font-medium [&_thead]:bg-sunken [&_thead]:text-muted [&_tr+tr]:border-line [&_tr+tr]:border-t"

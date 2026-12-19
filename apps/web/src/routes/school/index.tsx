@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { Figure, PageHeader, Section } from '@/components/layout/page'
 import { Alert } from '@/components/ui/alert'
 import { Skeleton } from '@/components/ui/skeleton'
+import { FollowSummary, useFollowDashboard } from '@/features/follow/follow'
 import { api, unwrap } from '@/lib/api'
 import { formatNumber } from '@/lib/format'
 
@@ -16,6 +17,7 @@ function Dashboard() {
   const { me } = Route.useRouteContext()
   const data = useQuery({ queryKey: ['school', 'dashboard'], queryFn: () => unwrap(api.GET('/api/v1/school/dashboard')) })
   const school = useQuery({ queryKey: ['school', 'profile'], queryFn: () => unwrap(api.GET('/api/v1/school')) })
+  const follow = useFollowDashboard('school')
   const d = data.data
   return (
     <div className="flex flex-col gap-8">
@@ -45,6 +47,19 @@ function Dashboard() {
           <Shortcut to="/school/invitations" icon={Ticket} label={t('school.dashboard.code')} body={t('school.dashboard.codeBody')} />
           <Shortcut to="/school/classes" icon={LayoutGrid} label={t('school.dashboard.class')} body={t('school.dashboard.classBody')} />
         </ul>
+      </Section>
+      <Section
+        title={t('follow.title')}
+        description={t('follow.descriptionSchool')}
+        actions={
+          <Link to="/school/follow" className="text-primary text-sm font-medium underline-offset-4 hover:underline">
+            {t('follow.open')}
+          </Link>
+        }
+      >
+        {follow.isError ? <Alert tone="error">{t('common.loadError')}</Alert> : null}
+        {follow.isPending ? <Skeleton className="h-40" /> : null}
+        {follow.data ? <FollowSummary space="school" data={follow.data} compact /> : null}
       </Section>
     </div>
   )

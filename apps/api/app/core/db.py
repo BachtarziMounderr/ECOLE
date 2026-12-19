@@ -26,6 +26,26 @@ def get_engine() -> AsyncEngine:
     return _engine
 
 
+_accounting_factory: async_sessionmaker[AsyncSession] | None = None
+
+
+def get_accounting_session_factory() -> async_sessionmaker[AsyncSession]:
+    """A small separate pool for writes that must survive the request transaction (AI usage
+    accounting): taking them from the request pool while a request holds its own connection
+    could starve it (security review, Phase 11)."""
+    global _accounting_factory
+    if _accounting_factory is None:
+        engine = create_async_engine(
+            str(get_settings().database_url),
+            pool_pre_ping=True,
+            pool_size=2,
+            max_overflow=3,
+            pool_timeout=10,
+        )
+        _accounting_factory = async_sessionmaker(engine, expire_on_commit=False)
+    return _accounting_factory
+
+
 def get_session_factory() -> async_sessionmaker[AsyncSession]:
     get_engine()
     assert _session_factory is not None
@@ -48,8 +68,11 @@ async def get_db() -> AsyncIterator[AsyncSession]:
 
 
 async def dispose_engine() -> None:
-    global _engine, _session_factory
+    global _engine, _session_factory, _accounting_factory
     if _engine is not None:
         await _engine.dispose()
+    if _accounting_factory is not None:
+        await _accounting_factory.kw["bind"].dispose()
     _engine = None
     _session_factory = None
+    _accounting_factory = None

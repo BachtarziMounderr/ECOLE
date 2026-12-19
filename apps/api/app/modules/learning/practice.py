@@ -41,6 +41,7 @@ from app.modules.content.models import (
     LessonBlock,
     Notion,
 )
+from app.modules.content.notions import normalized_key
 from app.modules.learning import ai
 from app.modules.learning.models import (
     AIPracticeItem,
@@ -51,6 +52,8 @@ from app.modules.learning.models import (
     LessonProgress,
     LessonStatus,
 )
+from app.modules.memory import engine as memory
+from app.modules.memory.models import LearningPath, SourceType
 from app.modules.platform.settings_store import load_pedagogy_settings, load_raw_settings
 
 _rng = random.SystemRandom()
@@ -241,6 +244,83 @@ def _notion_out(notion: Notion) -> FailedNotion:
     )
 
 
+async def _notions_by_exercise(
+    session: AsyncSession, exercise_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, list[Notion]]:
+    if not exercise_ids:
+        return {}
+    rows = await session.execute(
+        select(ExerciseNotion.exercise_id, Notion)
+        .join(Notion, Notion.id == ExerciseNotion.notion_id)
+        .where(ExerciseNotion.exercise_id.in_(exercise_ids))
+    )
+    out: dict[uuid.UUID, list[Notion]] = {}
+    for exercise_id, notion in rows.all():
+        out.setdefault(exercise_id, []).append(notion)
+    return out
+
+
+def _encounter(opened: OpenLesson, kind: SourceType, source_id: uuid.UUID) -> memory.Encounter:
+    return memory.Encounter(
+        source_type=kind,
+        source_id=source_id,
+        path=LearningPath.SCHOOL,
+        school_id=opened.school_id,
+        label=opened.lesson.title,
+    )
+
+
+async def _to_memory(
+    session: AsyncSession,
+    principal: Principal,
+    opened: OpenLesson,
+    exercise: Exercise,
+    ratio: float,
+    feedback: dict[str, Any] | None,
+    *,
+    answered_at: datetime,
+    response_time_ms: int | None,
+    hint_used: bool,
+) -> None:
+    """An answer feeds the memory (Phase 9): the exercise's notions get a review event and
+    the corrections of a free text become personal notions (REQ-SRS-006, REQ-SRS-015)."""
+    notions = (await _notions_by_exercise(session, [exercise.id])).get(exercise.id, [])
+    encounter = _encounter(opened, SourceType.EXERCISE, exercise.id)
+    await memory.record_answer(
+        session,
+        user_id=principal.user_id,
+        notions=notions,
+        encounter=encounter,
+        kind=exercise.type.value,
+        ratio=ratio,
+        reviewed_at=answered_at,
+        response_time_ms=response_time_ms,
+        hint_used=hint_used,
+    )
+    await memory.record_corrections(
+        session,
+        user_id=principal.user_id,
+        language_code=opened.course.language_code,
+        feedback=feedback,
+        encounter=_encounter(opened, SourceType.CORRECTION, exercise.id),
+        reviewed_at=answered_at,
+    )
+
+
+async def _lesson_to_memory(
+    session: AsyncSession, principal: Principal, opened: OpenLesson
+) -> None:
+    """A validated lesson: all the notions it teaches join the learner's memory."""
+    exercises = await published_exercises(session, opened.lesson.id)
+    notions = await _notions_of(session, [e.id for e in exercises])
+    await memory.meet_all(
+        session,
+        principal.user_id,
+        notions,
+        _encounter(opened, SourceType.LESSON, opened.lesson.id),
+    )
+
+
 async def _progress_row(
     session: AsyncSession, principal: Principal, opened: OpenLesson
 ) -> LessonProgress:
@@ -299,6 +379,7 @@ async def answer_exercise(
         exercise.answer_key,
         body.answer,
     )
+    answered_at = _answered_at(body.answered_at)
     session.add(
         ExerciseAttempt(
             id=uuid7(),
@@ -313,9 +394,20 @@ async def answer_exercise(
             hint_used=body.hint_used,
             ai_feedback=feedback.model_dump() if feedback else None,
             client_event_id=body.client_event_id,
-            answered_at=_answered_at(body.answered_at),
+            answered_at=answered_at,
             received_at=utcnow(),
         )
+    )
+    await _to_memory(
+        session,
+        principal,
+        opened,
+        exercise,
+        ratio,
+        feedback.model_dump() if feedback else None,
+        answered_at=answered_at,
+        response_time_ms=body.response_time_ms,
+        hint_used=body.hint_used,
     )
     reveal = await _may_reveal(session, principal, opened, sets, exercise)
     await _touch(session, principal, opened)
@@ -488,6 +580,18 @@ async def submit_assessment(
                 received_at=now,
             )
         )
+    for exercise, given, ratio, feedback in graded:
+        await _to_memory(
+            session,
+            principal,
+            opened,
+            exercise,
+            ratio,
+            feedback.model_dump() if feedback else None,
+            answered_at=now,
+            response_time_ms=given.response_time_ms if given else None,
+            hint_used=False,
+        )
     score = score_percent([(ratio, exercise.points) for exercise, _, ratio, _ in graded])
     attempt.score = score
     attempt.passed = score >= attempt.pass_threshold
@@ -506,6 +610,8 @@ async def submit_assessment(
         row.validated_at = row.validated_at or now
     else:
         row.status = LessonStatus.NEEDS_REINFORCEMENT
+    if attempt.passed and not was_validated:
+        await _lesson_to_memory(session, principal, opened)
     await session.flush()
     return await _submitted(
         session,
@@ -577,6 +683,8 @@ async def complete_lesson(
     row.status = LessonStatus.VALIDATED
     row.validated_at = row.validated_at or utcnow()
     row.updated_at = utcnow()
+    if first:
+        await _lesson_to_memory(session, principal, opened)
     return CompleteOut(
         lesson_status=row.status, next_lesson_id=opened.next_lesson_id if first else None
     )
@@ -754,6 +862,36 @@ async def create_ai_practice(
     )
 
 
+async def _practice_to_memory(
+    session: AsyncSession,
+    principal: Principal,
+    opened: OpenLesson,
+    item: AIPracticeItem,
+    ratio: float,
+) -> None:
+    """AI practice trains the lesson's notions it names (keys matched against the lesson's
+    own notions; unknown keys are ignored, the AI never creates a notion here)."""
+    keys = {normalized_key(str(k)) for k in item.notion_keys}
+    if not keys:
+        return
+    exercises = await published_exercises(session, opened.lesson.id)
+    notions = [
+        n
+        for n in await _notions_of(session, [e.id for e in exercises])
+        if n.normalized_key in keys or normalized_key(n.front) in keys
+    ]
+    await memory.record_answer(
+        session,
+        user_id=principal.user_id,
+        notions=notions,
+        encounter=_encounter(opened, SourceType.AI_PRACTICE, item.id),
+        kind=item.type,
+        ratio=ratio,
+        reviewed_at=item.answered_at or utcnow(),
+        training=True,
+    )
+
+
 class AIPracticeAnswerIn(BaseModel):
     answer: dict[str, Any]
 
@@ -774,6 +912,7 @@ async def answer_ai_practice(
     )
     item.answer, item.score, item.answered_at = body.answer, ratio, utcnow()
     item.is_correct = _is_correct(item.type, ratio)
+    await _practice_to_memory(session, principal, opened, item, ratio)
     return AnswerResult(
         exercise_id=item.id,
         is_correct=item.is_correct,

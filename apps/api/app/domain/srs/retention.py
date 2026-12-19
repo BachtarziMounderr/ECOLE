@@ -13,7 +13,17 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from .config import DEFAULT_CONFIG, SrsConfig
-from .types import CardState, Status, days_between, ensure_utc
+from .scheduler import apply_review
+from .types import (
+    CardState,
+    ExerciseType,
+    ReviewInput,
+    ReviewSource,
+    SelfRating,
+    Status,
+    days_between,
+    ensure_utc,
+)
 
 TRACKED_STATUSES = frozenset({Status.LEARNING, Status.REVIEW, Status.MASTERED, Status.FRAGILE})
 
@@ -117,3 +127,48 @@ def sawtooth_curve(
         if current is not None:
             points.append(RetentionPoint(at, offset, retention(current, at, config)))
     return tuple(points)
+
+
+def planned_retention_curve(
+    states: Iterable[CardState],
+    start: datetime,
+    days: float,
+    step_days: float = 1.0,
+    config: SrsConfig = DEFAULT_CONFIG,
+) -> tuple[RetentionPoint, ...]:
+    """Per-language projection "if you follow your schedule": every tracked notion is reviewed
+    successfully (``good``) on its due date (or at ``start`` when already overdue)."""
+    tracked = [s for s in states if s.status in TRACKED_STATUSES]
+    if not tracked:
+        return ()
+    start = ensure_utc(start, "start")
+    end = start + timedelta(days=days)
+    offsets = _offsets(days, step_days)
+    totals = [0.0] * len(offsets)
+    for index, state in enumerate(tracked):
+        history = [state]
+        current = state
+        step = 0
+        while current.due_at is not None and current.due_at <= end and step < 400:
+            when = max(current.due_at, start, current.last_reviewed_at or start)
+            review = ReviewInput(
+                event_id=f"plan-{index}-{step}",
+                reviewed_at=when,
+                source=ReviewSource.FLASHCARD,
+                exercise_type=ExerciseType.FLASHCARD,
+                self_rating=SelfRating.GOOD,
+            )
+            current = apply_review(current, review, config=config)
+            history.append(current)
+            step += 1
+        for i, offset in enumerate(offsets):
+            at = start + timedelta(days=offset)
+            latest = history[0]
+            for s in history:
+                if s.last_reviewed_at is not None and s.last_reviewed_at <= at:
+                    latest = s
+            totals[i] += retention(latest, at, config)
+    return tuple(
+        RetentionPoint(start + timedelta(days=o), o, totals[i] / len(tracked))
+        for i, o in enumerate(offsets)
+    )

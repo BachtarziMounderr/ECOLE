@@ -22,6 +22,9 @@ class PedagogySettings:
     # Placement test (§19, DEC-070): success rate of a block to move up / down a level.
     placement_up_threshold: float = 70
     placement_down_threshold: float = 50
+    # Daily review queue per language (SRS_ALGORITHM §4, §11).
+    srs_daily_new_limit: int = 10
+    srs_daily_review_limit: int = 100
 
 
 async def load_raw_settings(session: AsyncSession) -> dict[str, Any]:

@@ -42,6 +42,9 @@ import { Route as TeachInvitationsRouteImport } from './routes/teach/invitations
 import { Route as TeachStudentsRouteImport } from './routes/teach/students'
 import { Route as AppLearnIndexRouteImport } from './routes/app/learn/index'
 import { Route as AppPlacementCodeRouteImport } from './routes/app/placement/$code'
+import { Route as AppReviewIndexRouteImport } from './routes/app/review/index'
+import { Route as AppReviewNotionsRouteImport } from './routes/app/review/notions'
+import { Route as AppReviewSessionRouteImport } from './routes/app/review/session'
 import { Route as ContentCoursesIndexRouteImport } from './routes/content/courses/index'
 import { Route as ContentCoursesCourseIdRouteImport } from './routes/content/courses/$courseId'
 import { Route as ContentLessonsLessonIdRouteImport } from './routes/content/lessons/$lessonId'
@@ -220,6 +223,21 @@ const AppPlacementCodeRoute = AppPlacementCodeRouteImport.update({
   path: '/placement/$code',
   getParentRoute: () => AppRoute,
 } as any)
+const AppReviewIndexRoute = AppReviewIndexRouteImport.update({
+  id: '/review/',
+  path: '/review/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppReviewNotionsRoute = AppReviewNotionsRouteImport.update({
+  id: '/review/notions',
+  path: '/review/notions',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppReviewSessionRoute = AppReviewSessionRouteImport.update({
+  id: '/review/session',
+  path: '/review/session',
+  getParentRoute: () => AppRoute,
+} as any)
 const ContentCoursesIndexRoute = ContentCoursesIndexRouteImport.update({
   id: '/courses/',
   path: '/courses/',
@@ -315,12 +333,15 @@ export interface FileRoutesByFullPath {
   '/school/': typeof SchoolIndexRoute
   '/teach/': typeof TeachIndexRoute
   '/app/placement/$code': typeof AppPlacementCodeRoute
+  '/app/review/notions': typeof AppReviewNotionsRoute
+  '/app/review/session': typeof AppReviewSessionRoute
   '/content/courses/$courseId': typeof ContentCoursesCourseIdRoute
   '/content/lessons/$lessonId': typeof ContentLessonsLessonIdRoute
   '/platform/schools/$schoolId': typeof PlatformSchoolsSchoolIdRoute
   '/school/classes/$classId': typeof SchoolClassesClassIdRoute
   '/school/students/$studentId': typeof SchoolStudentsStudentIdRoute
   '/app/learn/': typeof AppLearnIndexRoute
+  '/app/review/': typeof AppReviewIndexRoute
   '/content/courses/': typeof ContentCoursesIndexRoute
   '/platform/schools/': typeof PlatformSchoolsIndexRoute
   '/school/classes/': typeof SchoolClassesIndexRoute
@@ -358,12 +379,15 @@ export interface FileRoutesByTo {
   '/school': typeof SchoolIndexRoute
   '/teach': typeof TeachIndexRoute
   '/app/placement/$code': typeof AppPlacementCodeRoute
+  '/app/review/notions': typeof AppReviewNotionsRoute
+  '/app/review/session': typeof AppReviewSessionRoute
   '/content/courses/$courseId': typeof ContentCoursesCourseIdRoute
   '/content/lessons/$lessonId': typeof ContentLessonsLessonIdRoute
   '/platform/schools/$schoolId': typeof PlatformSchoolsSchoolIdRoute
   '/school/classes/$classId': typeof SchoolClassesClassIdRoute
   '/school/students/$studentId': typeof SchoolStudentsStudentIdRoute
   '/app/learn': typeof AppLearnIndexRoute
+  '/app/review': typeof AppReviewIndexRoute
   '/content/courses': typeof ContentCoursesIndexRoute
   '/platform/schools': typeof PlatformSchoolsIndexRoute
   '/school/classes': typeof SchoolClassesIndexRoute
@@ -406,12 +430,15 @@ export interface FileRoutesById {
   '/school/': typeof SchoolIndexRoute
   '/teach/': typeof TeachIndexRoute
   '/app/placement/$code': typeof AppPlacementCodeRoute
+  '/app/review/notions': typeof AppReviewNotionsRoute
+  '/app/review/session': typeof AppReviewSessionRoute
   '/content/courses/$courseId': typeof ContentCoursesCourseIdRoute
   '/content/lessons/$lessonId': typeof ContentLessonsLessonIdRoute
   '/platform/schools/$schoolId': typeof PlatformSchoolsSchoolIdRoute
   '/school/classes/$classId': typeof SchoolClassesClassIdRoute
   '/school/students/$studentId': typeof SchoolStudentsStudentIdRoute
   '/app/learn/': typeof AppLearnIndexRoute
+  '/app/review/': typeof AppReviewIndexRoute
   '/content/courses/': typeof ContentCoursesIndexRoute
   '/platform/schools/': typeof PlatformSchoolsIndexRoute
   '/school/classes/': typeof SchoolClassesIndexRoute
@@ -455,12 +482,15 @@ export interface FileRouteTypes {
     | '/school/'
     | '/teach/'
     | '/app/placement/$code'
+    | '/app/review/notions'
+    | '/app/review/session'
     | '/content/courses/$courseId'
     | '/content/lessons/$lessonId'
     | '/platform/schools/$schoolId'
     | '/school/classes/$classId'
     | '/school/students/$studentId'
     | '/app/learn/'
+    | '/app/review/'
     | '/content/courses/'
     | '/platform/schools/'
     | '/school/classes/'
@@ -498,12 +528,15 @@ export interface FileRouteTypes {
     | '/school'
     | '/teach'
     | '/app/placement/$code'
+    | '/app/review/notions'
+    | '/app/review/session'
     | '/content/courses/$courseId'
     | '/content/lessons/$lessonId'
     | '/platform/schools/$schoolId'
     | '/school/classes/$classId'
     | '/school/students/$studentId'
     | '/app/learn'
+    | '/app/review'
     | '/content/courses'
     | '/platform/schools'
     | '/school/classes'
@@ -545,12 +578,15 @@ export interface FileRouteTypes {
     | '/school/'
     | '/teach/'
     | '/app/placement/$code'
+    | '/app/review/notions'
+    | '/app/review/session'
     | '/content/courses/$courseId'
     | '/content/lessons/$lessonId'
     | '/platform/schools/$schoolId'
     | '/school/classes/$classId'
     | '/school/students/$studentId'
     | '/app/learn/'
+    | '/app/review/'
     | '/content/courses/'
     | '/platform/schools/'
     | '/school/classes/'
@@ -810,6 +846,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPlacementCodeRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/review/': {
+      id: '/app/review/'
+      path: '/review'
+      fullPath: '/app/review/'
+      preLoaderRoute: typeof AppReviewIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/review/notions': {
+      id: '/app/review/notions'
+      path: '/review/notions'
+      fullPath: '/app/review/notions'
+      preLoaderRoute: typeof AppReviewNotionsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/review/session': {
+      id: '/app/review/session'
+      path: '/review/session'
+      fullPath: '/app/review/session'
+      preLoaderRoute: typeof AppReviewSessionRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/content/courses/': {
       id: '/content/courses/'
       path: '/courses'
@@ -902,7 +959,10 @@ interface AppRouteChildren {
   AppOnboardingRoute: typeof AppOnboardingRoute
   AppIndexRoute: typeof AppIndexRoute
   AppPlacementCodeRoute: typeof AppPlacementCodeRoute
+  AppReviewNotionsRoute: typeof AppReviewNotionsRoute
+  AppReviewSessionRoute: typeof AppReviewSessionRoute
   AppLearnIndexRoute: typeof AppLearnIndexRoute
+  AppReviewIndexRoute: typeof AppReviewIndexRoute
   AppLearnAssessmentLessonIdRoute: typeof AppLearnAssessmentLessonIdRoute
   AppLearnCoursesCourseIdRoute: typeof AppLearnCoursesCourseIdRoute
   AppLearnLessonsLessonIdRoute: typeof AppLearnLessonsLessonIdRoute
@@ -913,7 +973,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppOnboardingRoute: AppOnboardingRoute,
   AppIndexRoute: AppIndexRoute,
   AppPlacementCodeRoute: AppPlacementCodeRoute,
+  AppReviewNotionsRoute: AppReviewNotionsRoute,
+  AppReviewSessionRoute: AppReviewSessionRoute,
   AppLearnIndexRoute: AppLearnIndexRoute,
+  AppReviewIndexRoute: AppReviewIndexRoute,
   AppLearnAssessmentLessonIdRoute: AppLearnAssessmentLessonIdRoute,
   AppLearnCoursesCourseIdRoute: AppLearnCoursesCourseIdRoute,
   AppLearnLessonsLessonIdRoute: AppLearnLessonsLessonIdRoute,

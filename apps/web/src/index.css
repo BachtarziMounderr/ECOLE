@@ -25,6 +25,9 @@
   --sidebar: 23 20 46;
   --sidebar-fg: 243 239 230;
   --sidebar-muted: 171 166 194;
+  /* Chart series (validated: lightness band, CVD and contrast on the light surface). */
+  --chart-1: 91 79 196;
+  --chart-2: 194 65 12;
   color-scheme: light;
 }
 
@@ -48,6 +51,8 @@
   --sidebar: 13 11 26;
   --sidebar-fg: 243 239 230;
   --sidebar-muted: 171 166 194;
+  --chart-1: 143 130 240;
+  --chart-2: 217 130 43;
   color-scheme: dark;
 }
 
@@ -69,6 +74,8 @@
   --color-danger: rgb(var(--danger));
   --color-warning: rgb(var(--warning));
   --color-info: rgb(var(--info));
+  --color-chart-1: rgb(var(--chart-1));
+  --color-chart-2: rgb(var(--chart-2));
   --color-focus: rgb(var(--focus));
   --color-sidebar: rgb(var(--sidebar));
   --color-sidebar-fg: rgb(var(--sidebar-fg));

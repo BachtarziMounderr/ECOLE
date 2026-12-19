@@ -29,6 +29,8 @@ const schema = z
     conversation_retention_months: int(1, 60),
     placement_up_threshold: pct.min(1),
     placement_down_threshold: pct.max(99),
+    srs_daily_new_limit: int(0, 100),
+    srs_daily_review_limit: int(1, 1000),
   })
   .refine((v) => v.level_down_threshold < v.lesson_pass_threshold && v.lesson_pass_threshold <= v.level_up_threshold, {
     path: ['lesson_pass_threshold'],
@@ -95,6 +97,11 @@ function SettingsPage() {
             <legend className="px-1 font-medium">{t('platform.settings.placement')}</legend>
             {field('placement_up_threshold', t('platform.settings.placementUp'), t('platform.settings.placementUpHint'))}
             {field('placement_down_threshold', t('platform.settings.placementDown'), t('platform.settings.placementDownHint'))}
+          </fieldset>
+          <fieldset className="border-line bg-surface grid gap-4 rounded-[var(--radius-md)] border p-5 sm:grid-cols-2">
+            <legend className="px-1 font-medium">{t('platform.settings.srs')}</legend>
+            {field('srs_daily_new_limit', t('platform.settings.srsNew'), t('platform.settings.srsNewHint'))}
+            {field('srs_daily_review_limit', t('platform.settings.srsReview'), t('platform.settings.srsReviewHint'))}
           </fieldset>
           <fieldset className="border-line bg-surface grid gap-4 rounded-[var(--radius-md)] border p-5 sm:grid-cols-3">
             <legend className="px-1 font-medium">{t('platform.settings.windows')}</legend>

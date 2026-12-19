@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { ClassCover } from '@/features/dashboard/class-cover'
 import { Hero } from '@/features/dashboard/hero'
 import { LANGUAGES_KEY } from '@/features/learn/languages'
+import { dueKey } from '@/features/memory/memory'
 import { Upcoming } from '@/features/dashboard/upcoming'
 import { api, unwrap } from '@/lib/api'
 import { errorMessage } from '@/lib/errors'
@@ -107,13 +108,13 @@ function Home() {
               <span className="text-muted text-sm">{t('learn.dashboard')}</span>
             </span>
           </Link>
+          <ReviewToday />
           <MyLanguages />
           <JoinClass />
           <Upcoming
             title={t('dashboard.student.upcoming')}
             items={[
               { icon: MessagesSquare, label: t('nav.student.speak'), body: t('dashboard.student.speak') },
-              { icon: Layers, label: t('nav.student.review'), body: t('dashboard.student.review') },
             ]}
           />
         </aside>
@@ -159,6 +160,45 @@ function JoinClass() {
         </Button>
       </form>
       {mutation.isError ? <Alert tone="error">{errorMessage(mutation.error, t)}</Alert> : null}
+    </Section>
+  )
+}
+
+/** REQ-GEN-007: what is due today, per language, one click from the session. */
+function ReviewToday() {
+  const { t } = useTranslation()
+  const languages = useQuery({ queryKey: LANGUAGES_KEY, queryFn: () => unwrap(api.GET('/api/v1/learning/languages')) })
+  const active = languages.data?.languages.filter((l) => !l.archived) ?? []
+  const dues = useQueries({
+    queries: active.map((l) => ({
+      queryKey: [...dueKey(l.language_code), 1],
+      queryFn: () => unwrap(api.GET('/api/v1/memory/{lang}/due', { params: { path: { lang: l.language_code }, query: { limit: 1 } } })),
+    })),
+  })
+  if (!active.length) return null
+  return (
+    <Section title={t('nav.student.review')}>
+      <ul className="border-line divide-line bg-surface flex flex-col divide-y rounded-[var(--radius-lg)] border">
+        {active.map((l, i) => {
+          const d = dues[i]?.data
+          const count = d ? d.due_count + d.new_count : 0
+          return (
+            <li key={l.language_code}>
+              <Link to="/app/review" search={{ lang: l.language_code }} className="hover:bg-sunken flex items-center gap-3 p-4 transition-colors">
+                <span className="bg-highlight/20 text-fg grid size-9 shrink-0 place-items-center rounded-[var(--radius-md)]">
+                  <Layers aria-hidden="true" className="size-5" />
+                </span>
+                <span className="flex flex-col gap-0.5">
+                  <span className="font-medium">{l.name_fr}</span>
+                  <span className="text-muted text-sm">
+                    {d ? (count ? t('memory.toReview', { count }) : t('memory.allDoneShort')) : '…'}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
     </Section>
   )
 }

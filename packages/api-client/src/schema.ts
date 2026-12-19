@@ -1106,6 +1106,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/memory/notions/{notion_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detail */
+        get: operations["detail_api_v1_memory_notions__notion_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set Status */
+        patch: operations["set_status_api_v1_memory_notions__notion_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/memory/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review */
+        post: operations["review_api_v1_memory_reviews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/memory/{lang}/due": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Due */
+        get: operations["due_api_v1_memory__lang__due_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/memory/{lang}/forgetting-curve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Curve */
+        get: operations["curve_api_v1_memory__lang__forgetting_curve_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/memory/{lang}/notions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Notions */
+        get: operations["notions_api_v1_memory__lang__notions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/audit-logs": {
         parameters: {
             query?: never;
@@ -2284,6 +2370,36 @@ export interface components {
             /** Exercise Ids */
             exercise_ids: string[];
         };
+        /** CardOut */
+        CardOut: {
+            /** Back */
+            back: string;
+            /** Due At */
+            due_at: string | null;
+            /** Examples */
+            examples: string[];
+            /** Explanation */
+            explanation: string | null;
+            /** Front */
+            front: string;
+            /** Interval Days */
+            interval_days: number;
+            /** Is New */
+            is_new: boolean;
+            kind: components["schemas"]["NotionKind"];
+            /** Language Code */
+            language_code: string;
+            /**
+             * Learner Notion Id
+             * Format: uuid
+             */
+            learner_notion_id: string;
+            /** Personal */
+            personal: boolean;
+            /** Sources */
+            sources: components["schemas"]["SourceOut"][];
+            status: components["schemas"]["NotionStatus"];
+        };
         /** ChangePasswordIn */
         ChangePasswordIn: {
             /** Current Password */
@@ -2493,6 +2609,31 @@ export interface components {
              */
             updated_at: string;
         };
+        /** CurveOut */
+        CurveOut: {
+            /** Forecast */
+            forecast: components["schemas"]["ForecastPoint"][];
+            /** Language Code */
+            language_code: string;
+            /** Retention Now */
+            retention_now: number | null;
+            /** Reviews */
+            reviews: components["schemas"]["DayCount"][];
+            /** Tracked */
+            tracked: number;
+            /** Upcoming */
+            upcoming: components["schemas"]["DayCount"][];
+        };
+        /** CurvePoint */
+        CurvePoint: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Retention */
+            retention: number;
+        };
         /** DashboardOut */
         DashboardOut: {
             /** Autonomous Learners */
@@ -2513,6 +2654,16 @@ export interface components {
             students_in_schools: number;
             /** Teachers */
             teachers: number;
+        };
+        /** DayCount */
+        DayCount: {
+            /** Count */
+            count: number;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
         };
         /** DocumentOut */
         DocumentOut: {
@@ -2559,6 +2710,22 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** DueOut */
+        DueOut: {
+            /** Cards */
+            cards: components["schemas"]["CardOut"][];
+            counts: components["schemas"]["StatusCounts"];
+            /** Due Count */
+            due_count: number;
+            /** Language Code */
+            language_code: string;
+            /** New Count */
+            new_count: number;
+            /** Next Due At */
+            next_due_at: string | null;
+            /** Total */
+            total: number;
+        };
         /** EmailIn */
         EmailIn: {
             /**
@@ -2573,6 +2740,19 @@ export interface components {
             group_id?: string | null;
             /** User Ids */
             user_ids: string[];
+        };
+        /** EventOut */
+        EventOut: {
+            /** Grade */
+            grade: number;
+            /** Outcome */
+            outcome: string;
+            /**
+             * Reviewed At
+             * Format: date-time
+             */
+            reviewed_at: string;
+            source: components["schemas"]["ReviewEventSource"];
         };
         /** ExerciseIn */
         ExerciseIn: {
@@ -2718,6 +2898,18 @@ export interface components {
             confirm: components["schemas"]["ProfileConfirmation"];
             /** New Password */
             new_password: string;
+        };
+        /** ForecastPoint */
+        ForecastPoint: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** If You Review */
+            if_you_review: number;
+            /** If You Stop */
+            if_you_stop: number;
         };
         /** GroupIn */
         GroupIn: {
@@ -3552,6 +3744,24 @@ export interface components {
             /** Language Code */
             language_code: string;
         };
+        /** NotionDetailOut */
+        NotionDetailOut: {
+            card: components["schemas"]["CardOut"];
+            /** Curve */
+            curve: components["schemas"]["CurvePoint"][];
+            /** Error Count */
+            error_count: number;
+            /**
+             * First Seen At
+             * Format: date-time
+             */
+            first_seen_at: string;
+            /** History */
+            history: components["schemas"]["EventOut"][];
+            /** Last Reviewed At */
+            last_reviewed_at: string | null;
+            state: components["schemas"]["NotionStateOut"];
+        };
         /** NotionIdsIn */
         NotionIdsIn: {
             /** Notion Ids */
@@ -3599,6 +3809,32 @@ export interface components {
             id: string;
             kind: components["schemas"]["NotionKind"];
         };
+        /** NotionStateOut */
+        NotionStateOut: {
+            /** Due At */
+            due_at: string | null;
+            /** Easiness */
+            easiness: number;
+            /** Interval Days */
+            interval_days: number;
+            /** Lapses */
+            lapses: number;
+            /**
+             * Learner Notion Id
+             * Format: uuid
+             */
+            learner_notion_id: string;
+            /** Repetitions */
+            repetitions: number;
+            /** State Version */
+            state_version: number;
+            status: components["schemas"]["NotionStatus"];
+        };
+        /**
+         * NotionStatus
+         * @enum {string}
+         */
+        NotionStatus: "new" | "learning" | "review" | "mastered" | "fragile" | "suspended";
         /** OpenPlacement */
         OpenPlacement: {
             /**
@@ -3619,6 +3855,13 @@ export interface components {
         Page_AuditLogOut_: {
             /** Items */
             items: components["schemas"]["AuditLogOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** Page[CardOut] */
+        Page_CardOut_: {
+            /** Items */
+            items: components["schemas"]["CardOut"][];
             /** Next Cursor */
             next_cursor: string | null;
         };
@@ -3806,6 +4049,44 @@ export interface components {
             token: string;
         };
         /**
+         * ReviewEventSource
+         * @enum {string}
+         */
+        ReviewEventSource: "lesson" | "training" | "flashcard" | "correction" | "conversation";
+        /** ReviewIn */
+        ReviewIn: {
+            /**
+             * Client Event Id
+             * Format: uuid
+             */
+            client_event_id: string;
+            /** Device Id */
+            device_id?: string | null;
+            /**
+             * Hint Used
+             * @default false
+             */
+            hint_used: boolean;
+            /**
+             * Learner Notion Id
+             * Format: uuid
+             */
+            learner_notion_id: string;
+            /** Response Time Ms */
+            response_time_ms?: number | null;
+            /** Reviewed At */
+            reviewed_at?: string | null;
+            self_rating: components["schemas"]["SelfRating"];
+        };
+        /** ReviewOut */
+        ReviewOut: {
+            /** Duplicate */
+            duplicate: boolean;
+            /** Grade */
+            grade: number;
+            learner_notion: components["schemas"]["NotionStateOut"];
+        };
+        /**
          * ReviewStatus
          * @enum {string}
          */
@@ -3957,6 +4238,12 @@ export interface components {
             /** Teachers Count */
             teachers_count: number;
         };
+        /**
+         * SelfRating
+         * @description Flashcard self-assessment buttons (section 5.1).
+         * @enum {string}
+         */
+        SelfRating: "again" | "hard" | "good" | "easy";
         /** SettingsOut */
         SettingsOut: {
             /** Ai Daily Messages Per User */
@@ -3979,6 +4266,10 @@ export interface components {
             placement_down_threshold: number;
             /** Placement Up Threshold */
             placement_up_threshold: number;
+            /** Srs Daily New Limit */
+            srs_daily_new_limit: number;
+            /** Srs Daily Review Limit */
+            srs_daily_review_limit: number;
         };
         /**
          * SettingsPatch
@@ -4005,6 +4296,10 @@ export interface components {
             placement_down_threshold?: number | null;
             /** Placement Up Threshold */
             placement_up_threshold?: number | null;
+            /** Srs Daily New Limit */
+            srs_daily_new_limit?: number | null;
+            /** Srs Daily Review Limit */
+            srs_daily_review_limit?: number | null;
         };
         /** SignupIn */
         SignupIn: {
@@ -4041,6 +4336,56 @@ export interface components {
          * @enum {string}
          */
         Skill: "vocabulary" | "grammar" | "reading" | "listening" | "writing";
+        /** SourceOut */
+        SourceOut: {
+            /** Label */
+            label: string | null;
+            /** Path */
+            path: string;
+            /** Source Type */
+            source_type: string;
+        };
+        /** StatusCounts */
+        StatusCounts: {
+            /**
+             * Fragile
+             * @default 0
+             */
+            fragile: number;
+            /**
+             * Learning
+             * @default 0
+             */
+            learning: number;
+            /**
+             * Mastered
+             * @default 0
+             */
+            mastered: number;
+            /**
+             * New
+             * @default 0
+             */
+            new: number;
+            /**
+             * Review
+             * @default 0
+             */
+            review: number;
+            /**
+             * Suspended
+             * @default 0
+             */
+            suspended: number;
+        };
+        /** StatusPatch */
+        StatusPatch: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "suspended" | "active";
+        };
         /** StudentCreate */
         StudentCreate: {
             /**
@@ -6767,6 +7112,206 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MembershipOut"][];
+                };
+            };
+        };
+    };
+    detail_api_v1_memory_notions__notion_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotionDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_status_api_v1_memory_notions__notion_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotionStateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_api_v1_memory_reviews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    due_api_v1_memory__lang__due_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                lang: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DueOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    curve_api_v1_memory__lang__forgetting_curve_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lang: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurveOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    notions_api_v1_memory__lang__notions_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["NotionStatus"] | null;
+                kind?: components["schemas"]["NotionKind"] | null;
+                q?: string | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                lang: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_CardOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

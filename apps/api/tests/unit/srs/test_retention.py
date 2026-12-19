@@ -114,3 +114,38 @@ def test_retention_after_apply_review_is_one() -> None:
     s = apply_review(None, flashcard(day(0), SelfRating.GOOD))
     assert retention(s, day(0)) == 1.0
     assert retention(s, day(1)) == pytest.approx(0.9)
+
+
+def test_planned_curve_keeps_memory_above_the_no_review_curve() -> None:
+    from app.domain.srs import planned_retention_curve
+
+    states = [
+        make_state(
+            interval_days=1.0,
+            last_reviewed_at=day(0),
+            repetitions=1,
+            status=Status.LEARNING,
+            due_at=day(1),
+        ),
+        make_state(
+            interval_days=6.0,
+            last_reviewed_at=day(-2),
+            repetitions=2,
+            status=Status.REVIEW,
+            due_at=day(4),
+        ),
+    ]
+    planned = planned_retention_curve(states, day(0), days=30, config=NO_FUZZ)
+    idle = average_retention_curve(states, day(0), days=30, config=NO_FUZZ)
+    assert len(planned) == len(idle) == 31
+    assert all(p.retention >= i.retention - 1e-9 for p, i in zip(planned, idle, strict=True))
+    # Reviewing on the due date keeps the average around the target retention.
+    assert min(p.retention for p in planned) >= 0.85
+    assert idle[-1].retention < 0.5
+
+
+def test_planned_curve_is_empty_without_tracked_notions() -> None:
+    from app.domain.srs import planned_retention_curve
+
+    assert planned_retention_curve([new_card_state(T0)], day(0), days=10) == ()
+    assert planned_retention_curve([], day(0), days=10) == ()

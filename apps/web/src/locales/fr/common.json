@@ -325,7 +325,12 @@
       "placementUpHint": "Réussite d'un bloc à partir de laquelle le test passe au niveau supérieur.",
       "placementDown": "Seuil de descente (%)",
       "placementDownHint": "Réussite d'un bloc en dessous de laquelle le test redescend d'un niveau.",
-      "placementCoherence": "Le seuil de descente doit être inférieur au seuil de montée."
+      "placementCoherence": "Le seuil de descente doit être inférieur au seuil de montée.",
+      "srs": "Révisions (répétition espacée)",
+      "srsNew": "Nouvelles notions par jour",
+      "srsNewHint": "Par langue, dans la séance du jour.",
+      "srsReview": "Révisions par jour (maximum)",
+      "srsReviewHint": "Par langue ; les plus urgentes passent d'abord."
     },
     "languages": {
       "title": "Langues et niveaux",
@@ -1294,5 +1299,135 @@
     "accept": "Passer au niveau {{level}}",
     "keep": "Garder le niveau {{level}}",
     "toDashboard": "Aller à mon espace"
+  },
+  "memory": {
+    "title": "Réviser",
+    "description": "Tes notions reviennent au bon moment : plus tard quand tu les maîtrises, plus tôt quand elles s'effacent.",
+    "languages": "Langue révisée",
+    "noLanguage": "Ajoute d'abord une langue pour commencer à mémoriser.",
+    "today": "Aujourd'hui en {{language}}",
+    "toReview_one": "1 notion à réviser",
+    "toReview_other": "{{count}} notions à réviser",
+    "split": "{{due}} à revoir, {{fresh}} nouvelle(s) à découvrir.",
+    "allDone": "Tes révisions du jour sont faites.",
+    "nextDue": "Prochaine révision le {{date}}.",
+    "nothingScheduled": "Aucune révision n'est programmée pour l'instant.",
+    "empty": "Les notions de tes leçons et de tes corrections apparaîtront ici dès que tu feras des exercices.",
+    "start": "Commencer la séance",
+    "goLearn": "Continuer une leçon",
+    "allNotions": "Voir mes notions ({{count}})",
+    "new": "Nouvelle",
+    "personal": "Ma correction",
+    "figure": {
+      "learningHint": "en cours de mémorisation",
+      "masteredHint": "intervalle de 3 semaines ou plus",
+      "fragileHint": "oubliées plusieurs fois récemment",
+      "newHint": "pas encore révisées"
+    },
+    "status": {
+      "new": "Nouvelles",
+      "learning": "En apprentissage",
+      "review": "En révision",
+      "mastered": "Maîtrisées",
+      "fragile": "Fragiles",
+      "suspended": "En pause"
+    },
+    "kind": {
+      "vocabulary": "Vocabulaire",
+      "expression": "Expression",
+      "grammar_rule": "Règle de grammaire",
+      "concept": "Concept",
+      "sentence_structure": "Structure de phrase",
+      "natural_phrasing": "Formulation naturelle",
+      "error_pattern": "Erreur à corriger"
+    },
+    "source": {
+      "lesson": "Leçon",
+      "exercise": "Exercice",
+      "flashcard_deck": "Cartes",
+      "conversation": "Conversation",
+      "correction": "Correction",
+      "ai_practice": "Entraînement IA"
+    },
+    "eventSource": {
+      "lesson": "exercice de leçon",
+      "training": "entraînement",
+      "flashcard": "carte de révision",
+      "correction": "correction",
+      "conversation": "conversation"
+    },
+    "outcome": {
+      "success": "réussie",
+      "hesitation": "hésitation",
+      "failure": "oubliée"
+    },
+    "rating": {
+      "again": "À revoir",
+      "hard": "Difficile",
+      "good": "Bien",
+      "easy": "Facile"
+    },
+    "ratingHint": {
+      "again": "je ne m'en souvenais pas",
+      "hard": "retrouvée avec effort",
+      "good": "retrouvée",
+      "easy": "évidente"
+    },
+    "session": {
+      "title": "Séance de révision — {{language}}",
+      "description": "Essaie de te souvenir de la réponse avant de la retourner, puis dis honnêtement comment ça s'est passé.",
+      "remaining_one": "Encore 1 carte",
+      "remaining_other": "Encore {{count}} cartes",
+      "recall": "Cherche la réponse dans ta tête, puis retourne la carte (touche Espace).",
+      "reveal": "Afficher la réponse",
+      "howWell": "Comment t'en es-tu souvenu ? (touches 1 à 4)",
+      "finished": "Séance terminée",
+      "summary_one": "1 révision enregistrée. Les prochaines dates sont calculées pour toi.",
+      "summary_other": "{{count}} révisions enregistrées. Les prochaines dates sont calculées pour toi.",
+      "back": "Retour à Réviser"
+    },
+    "curve": {
+      "section": "Ta courbe de mémorisation",
+      "description": "Ce que tu retiendras probablement dans les 30 prochains jours.",
+      "title": "Mémoire estimée (%)",
+      "review": "Si tu fais tes révisions",
+      "stop": "Si tu arrêtes de réviser",
+      "reviewShort": "Révisions : {{value}}",
+      "stopShort": "Sans révision : {{value}}",
+      "aria": "Mémoire estimée dans 30 jours : {{review}} si tu fais tes révisions, {{stop}} si tu arrêtes.",
+      "today": "Auj.",
+      "estimate": "Estimation pédagogique calculée à partir de tes révisions, pas une mesure exacte.",
+      "table": "Voir les valeurs en tableau",
+      "date": "Date",
+      "none": "La courbe apparaîtra après ta première révision."
+    },
+    "upcoming": {
+      "title": "Les 14 prochains jours",
+      "description": "Nombre de notions à revoir chaque jour.",
+      "bar_one": "{{date}} : 1 notion",
+      "bar_other": "{{date}} : {{count}} notions"
+    },
+    "notions": {
+      "title": "Mes notions",
+      "description": "Tout ce que tu as rencontré dans tes leçons et tes corrections, et où tu en es.",
+      "search": "Rechercher",
+      "status": "État",
+      "kind": "Type",
+      "all": "Tous",
+      "none": "Aucune notion ne correspond.",
+      "pause": "Mettre en pause",
+      "resume": "Reprendre les révisions",
+      "paused": "Notion mise en pause : elle ne reviendra plus dans tes séances.",
+      "resumed": "La notion revient dans tes révisions.",
+      "state": "État",
+      "next": "Prochaine révision",
+      "firstSeen": "Rencontrée le",
+      "errors": "Erreurs",
+      "sources": "Rencontrée dans",
+      "history": "Historique",
+      "curve": "Mémoire estimée de cette notion (ligne pointillée : 90 %)",
+      "curveAria": "Mémoire estimée de cette notion : {{value}} % à la fin de la période."
+    },
+    "allDoneShort": "Rien à réviser aujourd'hui"
   }
 }

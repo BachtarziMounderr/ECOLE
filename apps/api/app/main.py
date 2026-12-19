@@ -16,6 +16,7 @@ from app.core.redis import close_redis
 from app.modules.content.router import content_router, learn_router, library_router
 from app.modules.identity.router import auth_router, me_router
 from app.modules.learning.router import router as learning_router
+from app.modules.memory.router import router as memory_router
 from app.modules.platform.router import platform_router
 from app.modules.school.router import join_router, school_router, teach_router
 
@@ -54,6 +55,7 @@ def create_app() -> FastAPI:
         library_router,
         learn_router,
         learning_router,
+        memory_router,
     ):
         app.include_router(router, prefix="/api/v1")
     return app

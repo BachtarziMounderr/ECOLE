@@ -40,6 +40,7 @@ from app.modules.organization.models import (
 )
 from app.modules.schools.models import School, SchoolLanguage
 from app.seeds.library import seed_library
+from app.seeds.memory import seed_memory
 
 DEMO_PASSWORD = "Lingua-Demo-2026"  # noqa: S105 — public demo credential, refused in production
 DOMAIN = "demo.example.com"
@@ -217,6 +218,8 @@ async def seed(session: AsyncSession) -> Seeded:
         )
     )
     await seed_library(session, u["superadmin"])
+    await session.flush()
+    await seed_memory(session, u["sofiane"], "en", "B1")
     await session.commit()
     return out
 

@@ -305,16 +305,16 @@ Les éléments générés sont créés en `draft` (`origin=ai_generated`) et n'a
 
 Routes décrites en §3.13 (`/learning/languages/{code}/placement`, `/learning/placement/{session_id}/…`). La banque d'items est versionnée dans le code (DEC-070) : pas de route `/placement-items` au MVP.
 
-### 3.15 `memory` — notions, SRS, flashcards (§16–§18, DEC-023/024)
+### 3.15 `memory` — notions, SRS, flashcards (§16–§18, DEC-023/024, implémenté DEC-071)
 | Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
 |---|---|---|---|---|
-| GET | `/memory/{lang}/due` | ÉL | `?limit=20` → `{due_count, new_count, cards: [Card{learner_notion_id, kind, front, back, examples, status, due_at}]}` | |
-| POST | `/memory/reviews` | ÉL | `{learner_notion_id, self_rating?: again\|hard\|good\|easy, outcome?, response_time_ms, hint_used, reviewed_at, client_event_id}` → `{learner_notion: {status, due_at, interval_days, easiness}}` | 404, 409 duplicate (renvoie l'état) |
-| GET | `/memory/{lang}/notions` | ÉL | `?status&kind&q&cursor` → `Page[LearnerNotion{…, sources: [{source_type, path, label}]}]` | |
-| GET | `/memory/notions/{id}` | ÉL | → détail + historique des révisions | 404 |
-| PATCH | `/memory/notions/{id}` | ÉL | `{status: suspended\|active}` | 404 |
-| GET | `/memory/{lang}/forgetting-curve` | ÉL | → `{points: [{date, retention_estimate, reviews}], upcoming: [{date, count}]}` (§16, §31) | |
-| GET | `/memory/{lang}/offline-package` | ÉL | → `{package_version, generated_at, cards, vocabulary, exercises (déterministes, exercices d’entraînement uniquement — jamais d’évaluation —, answer_key en clair pour correction locale, recorrigés par le serveur), expires_at}` (§34) | |
+| GET | `/memory/{lang}/due` | ÉL | `?limit=50 (≤ 200)` → `{language_code, due_count, new_count, total, counts: {new, learning, review, mastered, fragile, suspended}, next_due_at, cards: [Card{learner_notion_id, language_code, kind, front, back, explanation, examples, status, due_at, interval_days, is_new, personal, sources: [{source_type, path, label}]}]}` — `cards` dans l'ordre de la séance | 404 langue non suivie |
+| POST | `/memory/reviews` | ÉL | `{learner_notion_id, self_rating: again\|hard\|good\|easy, response_time_ms?, hint_used, reviewed_at?, client_event_id, device_id?}` → `{duplicate, grade, learner_notion: {learner_notion_id, status, due_at, interval_days, easiness, repetitions, lapses, state_version}}` ; même `client_event_id` → 200 `duplicate: true` | 404, 409 `notion_suspended`, 409 `duplicate_event` (identifiant d'un autre élève), 429 |
+| GET | `/memory/{lang}/notions` | ÉL | `?status&kind&q&limit&cursor` → `Page[Card]` | 404 |
+| GET | `/memory/notions/{id}` | ÉL | → `{card, state, first_seen_at, last_reviewed_at, error_count, history: [{reviewed_at, source, grade, outcome}], curve: [{date, retention}]}` | 404 |
+| PATCH | `/memory/notions/{id}` | ÉL | `{status: suspended\|active}` → état | 404 |
+| GET | `/memory/{lang}/forgetting-curve` | ÉL | → `{language_code, tracked, retention_now, forecast: [{date, if_you_review, if_you_stop}] (31 j), upcoming: [{date, count}] (14 j), reviews: [{date, count}] (30 j)}` (§16, §31) | 404 |
+| GET | `/memory/{lang}/offline-package` | ÉL | (Phase 13) → `{package_version, generated_at, cards, vocabulary, exercises (déterministes, exercices d'entraînement uniquement — jamais d'évaluation —, answer_key en clair pour correction locale, recorrigés par le serveur), expires_at}` (§34) | |
 
 ### 3.16 `sync` — `/api/v1/sync` (§34, DEC-039)
 | Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |

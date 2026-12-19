@@ -882,6 +882,99 @@
         "title": "BulkPublishIn",
         "type": "object"
       },
+      "CardOut": {
+        "properties": {
+          "back": {
+            "title": "Back",
+            "type": "string"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "examples": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Examples",
+            "type": "array"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation"
+          },
+          "front": {
+            "title": "Front",
+            "type": "string"
+          },
+          "interval_days": {
+            "title": "Interval Days",
+            "type": "number"
+          },
+          "is_new": {
+            "title": "Is New",
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/NotionKind"
+          },
+          "language_code": {
+            "title": "Language Code",
+            "type": "string"
+          },
+          "learner_notion_id": {
+            "format": "uuid",
+            "title": "Learner Notion Id",
+            "type": "string"
+          },
+          "personal": {
+            "title": "Personal",
+            "type": "boolean"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceOut"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "status": {
+            "$ref": "#/components/schemas/NotionStatus"
+          }
+        },
+        "required": [
+          "learner_notion_id",
+          "language_code",
+          "kind",
+          "front",
+          "back",
+          "explanation",
+          "examples",
+          "status",
+          "due_at",
+          "interval_days",
+          "is_new",
+          "personal",
+          "sources"
+        ],
+        "title": "CardOut",
+        "type": "object"
+      },
       "ChangePasswordIn": {
         "additionalProperties": false,
         "properties": {
@@ -1590,6 +1683,79 @@
         "title": "CourseSummary",
         "type": "object"
       },
+      "CurveOut": {
+        "properties": {
+          "forecast": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastPoint"
+            },
+            "title": "Forecast",
+            "type": "array"
+          },
+          "language_code": {
+            "title": "Language Code",
+            "type": "string"
+          },
+          "retention_now": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Now"
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/DayCount"
+            },
+            "title": "Reviews",
+            "type": "array"
+          },
+          "tracked": {
+            "title": "Tracked",
+            "type": "integer"
+          },
+          "upcoming": {
+            "items": {
+              "$ref": "#/components/schemas/DayCount"
+            },
+            "title": "Upcoming",
+            "type": "array"
+          }
+        },
+        "required": [
+          "language_code",
+          "tracked",
+          "retention_now",
+          "forecast",
+          "upcoming",
+          "reviews"
+        ],
+        "title": "CurveOut",
+        "type": "object"
+      },
+      "CurvePoint": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "retention": {
+            "title": "Retention",
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "retention"
+        ],
+        "title": "CurvePoint",
+        "type": "object"
+      },
       "DashboardOut": {
         "properties": {
           "autonomous_learners": {
@@ -1641,6 +1807,25 @@
           "signups_7d"
         ],
         "title": "DashboardOut",
+        "type": "object"
+      },
+      "DayCount": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "count"
+        ],
+        "title": "DayCount",
         "type": "object"
       },
       "DocumentOut": {
@@ -1741,6 +1926,59 @@
         "title": "DownloadUrlOut",
         "type": "object"
       },
+      "DueOut": {
+        "properties": {
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/CardOut"
+            },
+            "title": "Cards",
+            "type": "array"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/StatusCounts"
+          },
+          "due_count": {
+            "title": "Due Count",
+            "type": "integer"
+          },
+          "language_code": {
+            "title": "Language Code",
+            "type": "string"
+          },
+          "new_count": {
+            "title": "New Count",
+            "type": "integer"
+          },
+          "next_due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Due At"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "language_code",
+          "due_count",
+          "new_count",
+          "total",
+          "counts",
+          "next_due_at",
+          "cards"
+        ],
+        "title": "DueOut",
+        "type": "object"
+      },
       "EmailIn": {
         "additionalProperties": false,
         "properties": {
@@ -1786,6 +2024,34 @@
           "user_ids"
         ],
         "title": "EnrollIn",
+        "type": "object"
+      },
+      "EventOut": {
+        "properties": {
+          "grade": {
+            "title": "Grade",
+            "type": "integer"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "format": "date-time",
+            "title": "Reviewed At",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ReviewEventSource"
+          }
+        },
+        "required": [
+          "reviewed_at",
+          "source",
+          "grade",
+          "outcome"
+        ],
+        "title": "EventOut",
         "type": "object"
       },
       "ExerciseIn": {
@@ -2177,6 +2443,30 @@
           "confirm"
         ],
         "title": "FirstLoginPasswordIn",
+        "type": "object"
+      },
+      "ForecastPoint": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "if_you_review": {
+            "title": "If You Review",
+            "type": "number"
+          },
+          "if_you_stop": {
+            "title": "If You Stop",
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "if_you_review",
+          "if_you_stop"
+        ],
+        "title": "ForecastPoint",
         "type": "object"
       },
       "GroupIn": {
@@ -4385,6 +4675,62 @@
         "title": "NotionCreate",
         "type": "object"
       },
+      "NotionDetailOut": {
+        "properties": {
+          "card": {
+            "$ref": "#/components/schemas/CardOut"
+          },
+          "curve": {
+            "items": {
+              "$ref": "#/components/schemas/CurvePoint"
+            },
+            "title": "Curve",
+            "type": "array"
+          },
+          "error_count": {
+            "title": "Error Count",
+            "type": "integer"
+          },
+          "first_seen_at": {
+            "format": "date-time",
+            "title": "First Seen At",
+            "type": "string"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/EventOut"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "last_reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Reviewed At"
+          },
+          "state": {
+            "$ref": "#/components/schemas/NotionStateOut"
+          }
+        },
+        "required": [
+          "card",
+          "state",
+          "first_seen_at",
+          "last_reviewed_at",
+          "error_count",
+          "history",
+          "curve"
+        ],
+        "title": "NotionDetailOut",
+        "type": "object"
+      },
       "NotionIdsIn": {
         "additionalProperties": false,
         "properties": {
@@ -4519,6 +4865,74 @@
         "title": "NotionRef",
         "type": "object"
       },
+      "NotionStateOut": {
+        "properties": {
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "easiness": {
+            "title": "Easiness",
+            "type": "number"
+          },
+          "interval_days": {
+            "title": "Interval Days",
+            "type": "number"
+          },
+          "lapses": {
+            "title": "Lapses",
+            "type": "integer"
+          },
+          "learner_notion_id": {
+            "format": "uuid",
+            "title": "Learner Notion Id",
+            "type": "string"
+          },
+          "repetitions": {
+            "title": "Repetitions",
+            "type": "integer"
+          },
+          "state_version": {
+            "title": "State Version",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/NotionStatus"
+          }
+        },
+        "required": [
+          "learner_notion_id",
+          "status",
+          "due_at",
+          "interval_days",
+          "easiness",
+          "repetitions",
+          "lapses",
+          "state_version"
+        ],
+        "title": "NotionStateOut",
+        "type": "object"
+      },
+      "NotionStatus": {
+        "enum": [
+          "new",
+          "learning",
+          "review",
+          "mastered",
+          "fragile",
+          "suspended"
+        ],
+        "title": "NotionStatus",
+        "type": "string"
+      },
       "OpenPlacement": {
         "properties": {
           "id": {
@@ -4595,6 +5009,34 @@
           "next_cursor"
         ],
         "title": "Page[AuditLogOut]",
+        "type": "object"
+      },
+      "Page_CardOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CardOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "Page[CardOut]",
         "type": "object"
       },
       "Page_ClassOut_": {
@@ -5187,6 +5629,105 @@
         "title": "ResetPasswordIn",
         "type": "object"
       },
+      "ReviewEventSource": {
+        "enum": [
+          "lesson",
+          "training",
+          "flashcard",
+          "correction",
+          "conversation"
+        ],
+        "title": "ReviewEventSource",
+        "type": "string"
+      },
+      "ReviewIn": {
+        "properties": {
+          "client_event_id": {
+            "format": "uuid",
+            "title": "Client Event Id",
+            "type": "string"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "hint_used": {
+            "default": false,
+            "title": "Hint Used",
+            "type": "boolean"
+          },
+          "learner_notion_id": {
+            "format": "uuid",
+            "title": "Learner Notion Id",
+            "type": "string"
+          },
+          "response_time_ms": {
+            "anyOf": [
+              {
+                "maximum": 3600000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Time Ms"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "self_rating": {
+            "$ref": "#/components/schemas/SelfRating"
+          }
+        },
+        "required": [
+          "learner_notion_id",
+          "self_rating",
+          "client_event_id"
+        ],
+        "title": "ReviewIn",
+        "type": "object"
+      },
+      "ReviewOut": {
+        "properties": {
+          "duplicate": {
+            "title": "Duplicate",
+            "type": "boolean"
+          },
+          "grade": {
+            "title": "Grade",
+            "type": "integer"
+          },
+          "learner_notion": {
+            "$ref": "#/components/schemas/NotionStateOut"
+          }
+        },
+        "required": [
+          "duplicate",
+          "grade",
+          "learner_notion"
+        ],
+        "title": "ReviewOut",
+        "type": "object"
+      },
       "ReviewStatus": {
         "enum": [
           "draft",
@@ -5613,6 +6154,17 @@
         "title": "SchoolSummary",
         "type": "object"
       },
+      "SelfRating": {
+        "description": "Flashcard self-assessment buttons (section 5.1).",
+        "enum": [
+          "again",
+          "hard",
+          "good",
+          "easy"
+        ],
+        "title": "SelfRating",
+        "type": "string"
+      },
       "SettingsOut": {
         "properties": {
           "ai_daily_messages_per_user": {
@@ -5654,6 +6206,14 @@
           "placement_up_threshold": {
             "title": "Placement Up Threshold",
             "type": "number"
+          },
+          "srs_daily_new_limit": {
+            "title": "Srs Daily New Limit",
+            "type": "integer"
+          },
+          "srs_daily_review_limit": {
+            "title": "Srs Daily Review Limit",
+            "type": "integer"
           }
         },
         "required": [
@@ -5666,7 +6226,9 @@
           "ai_daily_messages_per_user",
           "conversation_retention_months",
           "placement_up_threshold",
-          "placement_down_threshold"
+          "placement_down_threshold",
+          "srs_daily_new_limit",
+          "srs_daily_review_limit"
         ],
         "title": "SettingsOut",
         "type": "object"
@@ -5804,6 +6366,32 @@
               }
             ],
             "title": "Placement Up Threshold"
+          },
+          "srs_daily_new_limit": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Srs Daily New Limit"
+          },
+          "srs_daily_review_limit": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Srs Daily Review Limit"
           }
         },
         "title": "SettingsPatch",
@@ -5895,6 +6483,89 @@
         ],
         "title": "Skill",
         "type": "string"
+      },
+      "SourceOut": {
+        "properties": {
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "source_type": {
+            "title": "Source Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_type",
+          "path",
+          "label"
+        ],
+        "title": "SourceOut",
+        "type": "object"
+      },
+      "StatusCounts": {
+        "properties": {
+          "fragile": {
+            "default": 0,
+            "title": "Fragile",
+            "type": "integer"
+          },
+          "learning": {
+            "default": 0,
+            "title": "Learning",
+            "type": "integer"
+          },
+          "mastered": {
+            "default": 0,
+            "title": "Mastered",
+            "type": "integer"
+          },
+          "new": {
+            "default": 0,
+            "title": "New",
+            "type": "integer"
+          },
+          "review": {
+            "default": 0,
+            "title": "Review",
+            "type": "integer"
+          },
+          "suspended": {
+            "default": 0,
+            "title": "Suspended",
+            "type": "integer"
+          }
+        },
+        "title": "StatusCounts",
+        "type": "object"
+      },
+      "StatusPatch": {
+        "properties": {
+          "status": {
+            "enum": [
+              "suspended",
+              "active"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "StatusPatch",
+        "type": "object"
       },
       "StudentCreate": {
         "additionalProperties": false,
@@ -10180,6 +10851,366 @@
         "summary": "My Memberships",
         "tags": [
           "join"
+        ]
+      }
+    },
+    "/api/v1/memory/notions/{notion_id}": {
+      "get": {
+        "operationId": "detail_api_v1_memory_notions__notion_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "notion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Notion Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotionDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Detail",
+        "tags": [
+          "memory"
+        ]
+      },
+      "patch": {
+        "operationId": "set_status_api_v1_memory_notions__notion_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "notion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Notion Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotionStateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Status",
+        "tags": [
+          "memory"
+        ]
+      }
+    },
+    "/api/v1/memory/reviews": {
+      "post": {
+        "operationId": "review_api_v1_memory_reviews_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Review",
+        "tags": [
+          "memory"
+        ]
+      }
+    },
+    "/api/v1/memory/{lang}/due": {
+      "get": {
+        "operationId": "due_api_v1_memory__lang__due_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lang",
+            "required": true,
+            "schema": {
+              "maxLength": 8,
+              "minLength": 2,
+              "pattern": "^[a-z]{2,3}$",
+              "title": "Lang",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DueOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Due",
+        "tags": [
+          "memory"
+        ]
+      }
+    },
+    "/api/v1/memory/{lang}/forgetting-curve": {
+      "get": {
+        "operationId": "curve_api_v1_memory__lang__forgetting_curve_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lang",
+            "required": true,
+            "schema": {
+              "maxLength": 8,
+              "minLength": 2,
+              "pattern": "^[a-z]{2,3}$",
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurveOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Curve",
+        "tags": [
+          "memory"
+        ]
+      }
+    },
+    "/api/v1/memory/{lang}/notions": {
+      "get": {
+        "operationId": "notions_api_v1_memory__lang__notions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lang",
+            "required": true,
+            "schema": {
+              "maxLength": 8,
+              "minLength": 2,
+              "pattern": "^[a-z]{2,3}$",
+              "title": "Lang",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/NotionStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/NotionKind"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_CardOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Notions",
+        "tags": [
+          "memory"
         ]
       }
     },

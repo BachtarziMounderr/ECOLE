@@ -201,14 +201,14 @@ erDiagram
 ### `notions` (catalogue, DEC-024)
 `id, language_code, kind enum(vocabulary, expression, grammar_rule, concept, sentence_structure, natural_phrasing, error_pattern), normalized_key text, scope content_scope, school_id NULL, owner_id NULL (notion personnelle d'un élève issue du P2), front text, back text, explanation text, examples jsonb, cefr_level NULL, base_difficulty smallint 1–5, created_at` — UNIQUE(language_code, scope, coalesce(school_id), coalesce(owner_id), normalized_key).
 
-### `learner_notions` (état SRS, §17-18)
-`id, user_id, notion_id, language_code, status enum(new, learning, review, mastered, fragile, suspended), easiness numeric(4,2) default 2.5, interval_days numeric, repetitions int, lapses int, error_count int, due_at timestamptz, last_reviewed_at, first_seen_at, state_version bigint` — UNIQUE(user_id, notion_id) ; index (user_id, language_code, due_at).
+### `learner_notions` (état SRS, §17-18) — implémentée (DEC-071)
+`id, user_id, notion_id, language_code, status enum(new, learning, review, mastered, fragile, suspended), easiness float, interval_days float, repetitions int, lapses int, error_count int, due_at timestamptz, last_reviewed_at, first_seen_at, suspended_at NULL, engine_state jsonb (erreurs/oublis récents, série, dernière issue), state_version bigint (séquence globale learner_notions_state_version_seq)` — UNIQUE(user_id, notion_id) ; index (user_id, language_code, due_at). Projection recalculée par rejeu complet des événements de la notion.
 
 ### `notion_sources` (provenance, §18)
-`id, learner_notion_id, source_type enum(lesson, exercise, flashcard_deck, conversation, correction, ai_practice), source_id uuid, path enum(school, communication), school_id NULL, created_at`.
+`id, learner_notion_id, user_id, source_type enum(lesson, exercise, flashcard_deck, conversation, correction, ai_practice), source_id uuid, path enum(school, communication), school_id NULL (SET NULL), label, created_at` — UNIQUE(learner_notion_id, source_type, source_id).
 
 ### `review_events` (append-only, DEC-039)
-`id uuid (généré client), user_id, learner_notion_id, grade smallint 0–5, outcome enum(success, failure, hesitation), response_time_ms, hint_used, self_rating enum(again, hard, good, easy) NULL, source enum(flashcard, exercise, conversation, offline), reviewed_at (horloge client, bornée), received_at, device_id` — jamais modifiés ; l'état `learner_notions` est une projection recalculable.
+`id uuid (client), user_id, learner_notion_id, source enum(lesson, training, flashcard, correction, conversation), exercise_type, correct, partial_score, response_time_ms, hint_used, self_rating NULL, signal NULL, grade smallint 0–5 (CHECK), outcome, reviewed_at (horloge client bornée à [reçu − 30 j, reçu + 5 min]), received_at, clock_adjusted, device_id` — jamais modifiés (RLS : lecture + insertion seulement) ; l'état `learner_notions` est une projection recalculable.
 
 ## 6. Parcours 2
 

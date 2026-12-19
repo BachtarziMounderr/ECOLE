@@ -14,15 +14,19 @@ from app.modules.content.models import (
     ContentScope,
     Course,
     Exercise,
+    ExerciseNotion,
     ExerciseOrigin,
     ExerciseType,
     ExerciseUsage,
     Lesson,
     LessonBlock,
+    Notion,
+    NotionKind,
     PublicationStatus,
     ReviewStatus,
     Skill,
 )
+from app.modules.content.notions import normalized_key
 from app.modules.identity.models import User
 
 Ex = tuple[str, str, str, dict[str, Any], dict[str, Any]]  # usage, type, skill, prompt, key
@@ -58,6 +62,27 @@ COURSES: list[dict[str, Any]] = [
             {
                 "title": "Ich heiße … — je m'appelle …",
                 "objective": "Se présenter avec heißen, sein et kommen.",
+                "notions": [
+                    (
+                        "grammar_rule",
+                        "heißen : ich heiße, du heißt",
+                        "s'appeler : ich heiße, du heißt, er/sie heißt",
+                        "Ich heiße Amel.",
+                    ),
+                    (
+                        "grammar_rule",
+                        "sein : ich bin, du bist",
+                        "être : ich bin, du bist, er/sie ist",
+                        "Ich bin 16 Jahre alt.",
+                    ),
+                    (
+                        "grammar_rule",
+                        "kommen : ich komme, du kommst",
+                        "venir : ich komme, du kommst, er/sie kommt",
+                        "Ich komme aus Algerien.",
+                    ),
+                ],
+                "links": [[0], [2], [1], [2]],
                 "text": (
                     "Pour se présenter : « Ich heiße Amel » (je m'appelle Amel), « Ich bin "
                     "16 Jahre alt » (j'ai 16 ans), « Ich komme aus Algerien » (je viens "
@@ -88,6 +113,27 @@ COURSES: list[dict[str, Any]] = [
             {
                 "title": "Fragen stellen — poser des questions",
                 "objective": "Demander le nom, l'origine et l'âge de quelqu'un.",
+                "notions": [
+                    (
+                        "expression",
+                        "Wie heißt du?",
+                        "Comment t'appelles-tu ?",
+                        "Wie heißt du? — Ich heiße Yanis.",
+                    ),
+                    (
+                        "expression",
+                        "Woher kommst du?",
+                        "D'où viens-tu ?",
+                        "Woher kommst du? — Aus Oran.",
+                    ),
+                    (
+                        "expression",
+                        "Wie alt bist du?",
+                        "Quel âge as-tu ?",
+                        "Wie alt bist du? — Ich bin 17.",
+                    ),
+                ],
+                "links": [[0], [2], [1]],
                 "text": (
                     "Les questions commencent par un mot interrogatif suivi du verbe : « Wie "
                     "heißt du? », « Woher kommst du? », « Wie alt bist du? »."
@@ -121,6 +167,27 @@ COURSES: list[dict[str, Any]] = [
             {
                 "title": "Present simple: habits",
                 "objective": "Utiliser le présent simple pour les habitudes (he/she/it + -s).",
+                "notions": [
+                    (
+                        "grammar_rule",
+                        "he / she / it + -s",
+                        "Présent simple : à la 3e personne du singulier, le verbe prend -s.",
+                        "She walks to school.",
+                    ),
+                    (
+                        "grammar_rule",
+                        "Does + sujet + verbe ?",
+                        "Question au présent simple avec he / she / it.",
+                        "Does she like coffee?",
+                    ),
+                    (
+                        "expression",
+                        "have breakfast",
+                        "prendre le petit-déjeuner",
+                        "They have breakfast at 7.",
+                    ),
+                ],
+                "links": [[0], [2], [0], [1]],
                 "text": (
                     "We use the present simple for habits: « I get up at seven », « She "
                     "walks to school ». With he, she and it the verb takes -s: he plays, she "
@@ -159,6 +226,21 @@ COURSES: list[dict[str, Any]] = [
             {
                 "title": "Going to for plans",
                 "objective": "Exprimer une intention décidée avec be going to.",
+                "notions": [
+                    (
+                        "grammar_rule",
+                        "be going to",
+                        "Projet déjà décidé.",
+                        "We're going to visit Constantine next summer.",
+                    ),
+                    (
+                        "grammar_rule",
+                        "will (décision immédiate)",
+                        "Décision prise au moment où l'on parle.",
+                        "It's cold — I'll take a jacket.",
+                    ),
+                ],
+                "links": [[0], [1], [0]],
                 "text": (
                     "Use be going to for plans already decided: « We're going to visit "
                     "Constantine next summer ». Use will for decisions made now: « It's "
@@ -235,11 +317,31 @@ async def seed_library(session: AsyncSession, owner: User) -> int:
                     body={"text": lesson_spec["text"]},
                 )
             )
+            notions = []
+            for kind_, front, back, example in lesson_spec["notions"]:
+                notion = Notion(
+                    id=uuid7(),
+                    language_code=spec["language"],
+                    kind=NotionKind(kind_),
+                    normalized_key=normalized_key(front),
+                    scope=ContentScope.GLOBAL,
+                    school_id=None,
+                    front=front,
+                    back=back,
+                    examples=[example],
+                    cefr_level=spec["level"],
+                    base_difficulty=2,
+                    created_by=owner.id,
+                )
+                session.add(notion)
+                notions.append(notion)
+            await session.flush()
             for index, (usage, kind, skill, prompt, key) in enumerate(lesson_spec["exercises"]):
                 prompt, key = validate_exercise(kind, prompt, key)
+                exercise_id = uuid7()
                 session.add(
                     Exercise(
-                        id=uuid7(),
+                        id=exercise_id,
                         lesson_id=lesson.id,
                         school_id=None,
                         usage=ExerciseUsage(usage),
@@ -252,5 +354,14 @@ async def seed_library(session: AsyncSession, owner: User) -> int:
                         position=index,
                     )
                 )
+                await session.flush()
+                for notion_index in lesson_spec["links"][index]:
+                    session.add(
+                        ExerciseNotion(
+                            exercise_id=exercise_id,
+                            notion_id=notions[notion_index].id,
+                            school_id=None,
+                        )
+                    )
     await session.flush()
     return len(COURSES)

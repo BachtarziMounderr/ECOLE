@@ -3,6 +3,7 @@
 from app.modules.content import models as content_models
 from app.modules.identity import models as identity_models
 from app.modules.learning import models as learning_models
+from app.modules.memory import models as memory_models
 from app.modules.organization import models as organization_models
 from app.modules.platform import models as platform_models
 from app.modules.school import models as school_models
@@ -12,6 +13,7 @@ __all__ = [
     "content_models",
     "identity_models",
     "learning_models",
+    "memory_models",
     "organization_models",
     "platform_models",
     "school_models",

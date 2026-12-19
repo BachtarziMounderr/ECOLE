@@ -10,15 +10,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.rls import set_rls_context
 from app.modules.communication.models import Conversation, ConversationStatus
+from app.modules.content.models import Notion, NotionKind
+from app.modules.identity import account
 from app.modules.identity.models import User, UserRole, UserStatus
 from app.modules.learning.models import ExerciseAttempt
+from app.modules.memory import engine
+from app.modules.memory.models import LearnerNotion, LearningPath, NotionSource, SourceType
 from app.modules.notifications import service as notifications
 from app.modules.notifications.models import NotificationKind
 from tests.factories import DEFAULT_PASSWORD, make_user
 from tests.helpers import login
 from tests.integration.test_content import _school
 from tests.integration.test_learning_practice import LEARN, _setup
-from tests.integration.test_memory import _speaks
+from tests.integration.test_memory import _row, _speaks
 
 ME = "/api/v1/me"
 
@@ -62,16 +66,36 @@ async def test_a_learner_deletes_their_account(
     await _speaks(owner_db, learner)
     fill = f"{LEARN}/exercises/{s['ids']['fill']}/answer"
     assert (await client.post(fill, json={"answer": {"answers": ["walked"]}})).status_code == 200
-    owner_db.add(
-        Conversation(
-            user_id=learner.id,
-            language_code="en",
-            level_snapshot="B1",
-            status=ConversationStatus.COMPLETED,
-            prompt_version="v1",
-            purge_after=date.today() + timedelta(days=365),
-        )
+    conversation = Conversation(
+        user_id=learner.id,
+        language_code="en",
+        level_snapshot="B1",
+        status=ConversationStatus.COMPLETED,
+        prompt_version="v1",
+        purge_after=date.today() + timedelta(days=365),
     )
+    owner_db.add(conversation)
+    await owner_db.flush()
+    # Met in the conversation: a memorised expression (only there) and "go / went" (also in
+    # a lesson, so it stays as Parcours 1 memory).
+    await set_rls_context(owner_db, role="system")
+    talk = engine.Encounter(
+        SourceType.CONVERSATION, conversation.id, LearningPath.COMMUNICATION, None, "Talk"
+    )
+    expression = await engine.personal_notion(
+        owner_db,
+        user_id=learner.id,
+        language_code="en",
+        kind=NotionKind.EXPRESSION,
+        front="break the ice",
+        back="briser la glace",
+        explanation=None,
+    )
+    await engine.meet(owner_db, learner.id, expression, talk)
+    went = (await _row(owner_db, learner, "go / went")).notion_id
+    school_notion = await owner_db.get(Notion, went)
+    assert school_notion is not None
+    await engine.meet(owner_db, learner.id, school_notion, talk)
     await owner_db.commit()
     await set_rls_context(owner_db, role="system")
     await notifications.notify(owner_db, learner.id, NotificationKind.SYSTEM, "Hi", "Body")
@@ -96,6 +120,16 @@ async def test_a_learner_deletes_their_account(
             {"u": learner.id},
         )
         assert n == 0, table
+    sources = (
+        await owner_db.execute(
+            select(NotionSource.path, Notion.front)
+            .join(LearnerNotion, LearnerNotion.id == NotionSource.learner_notion_id)
+            .join(Notion, Notion.id == LearnerNotion.notion_id)
+            .where(NotionSource.user_id == learner.id)
+        )
+    ).all()
+    assert {(str(p), f) for p, f in sources} == {("school", "go / went")}
+    assert await owner_db.get(Notion, expression.id, populate_existing=True) is None
     attempts = await owner_db.scalar(
         select(text("count(*)"))
         .select_from(ExerciseAttempt)
@@ -119,3 +153,21 @@ async def test_only_learners_delete_their_own_account(
     await login(client, teacher.email)
     response = await client.post(f"{ME}/delete-account", json={"password": DEFAULT_PASSWORD})
     assert response.status_code == 403  # staff accounts are closed by their school (RBAC)
+
+
+async def test_every_table_of_a_learner_is_purged_or_kept_on_purpose(
+    owner_db: AsyncSession,
+) -> None:
+    """A new table referencing users must be classified for account deletion (DEC-078)."""
+    rows = await owner_db.execute(
+        text(
+            "SELECT DISTINCT c.conrelid::regclass::text FROM pg_constraint c "
+            "JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY(c.conkey) "
+            "WHERE c.contype = 'f' AND c.confrelid = 'users'::regclass "
+            "AND a.attname IN ('user_id', 'owner_id')"
+        )
+    )
+    tables = {r[0] for r in rows}
+    classified = account.PURGED_TABLES | account.KEPT_TABLES
+    assert tables - classified == set()
+    assert not account.PURGED_TABLES & account.KEPT_TABLES

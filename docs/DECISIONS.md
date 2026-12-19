@@ -360,6 +360,9 @@ Une revue indépendante du commit 699db65 n'a trouvé aucun problème grave, mai
   - La suppression est **immédiate**, ce qui respecte le délai « sous 30 jours ».
   - Identité anonymisée : e-mail `deleted+<id>@invalid`, identifiant, noms, date de naissance, données du représentant, mot de passe et MFA.
   - Le Parcours 2 de l'élève est effacé : conversations, retours, statistiques d'erreurs de communication. Ses notifications, abonnements push et préférences le sont aussi.
+  - La mémoire née uniquement des conversations est effacée : sources `communication`, cartes rencontrées seulement en conversation (avec leurs révisions et oublis) et notions personnelles devenues orphelines. Une notion vue aussi en cours reste.
+  - Les jetons à usage unique sont effacés.
+  - Chaque table liée à `users` est classée « effacée » ou « conservée » (`PURGED_TABLES` / `KEPT_TABLES`). Un test échoue si une nouvelle table n'est pas classée.
   - Toutes les sessions sont révoquées et l'action est journalisée (`account.deleted`).
   - Les résultats du Parcours 1 restent rattachés à l'identifiant anonyme, pour l'historique des écoles (DEC-008, DEC-053).
   - Côté navigateur, on se désabonne des push et on efface les données hors ligne. Puis retour à la connexion avec le message « Votre compte a été supprimé ».

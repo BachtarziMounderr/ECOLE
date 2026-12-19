@@ -9,7 +9,7 @@ keep their historical statistics (DEC-008, DEC-053)."""
 
 import uuid
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, exists, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.audit import audit
@@ -18,14 +18,91 @@ from app.core.errors import AppError
 from app.core.rls import set_rls_context
 from app.core.security.passwords import verify_password_async
 from app.modules.communication.models import Conversation, MessageFeedback
-from app.modules.identity.models import MfaRecoveryCode, User, UserRole, UserStatus
+from app.modules.content.models import Notion
+from app.modules.identity.models import MfaRecoveryCode, OneTimeToken, User, UserRole, UserStatus
 from app.modules.identity.service import revoke_all_sessions, revoke_other_sessions
-from app.modules.memory.models import LearnerErrorStat, LearningPath
+from app.modules.memory.models import LearnerErrorStat, LearnerNotion, LearningPath, NotionSource
 from app.modules.notifications.models import (
     Notification,
     NotificationPreference,
     PushSubscription,
 )
+
+# Every table holding a learner's rows (FK to users), classified; a test keeps this complete.
+# Purged: Parcours 2, personal notices, secrets and the memory met only in conversations.
+PURGED_TABLES = frozenset(
+    {
+        "conversations",
+        "conversation_messages",  # cascade from conversations
+        "message_feedback",
+        "learner_error_stats",  # communication rows only
+        "notion_sources",  # communication rows only
+        "learner_notions",  # notions met only in conversations (cascade: reviews, lapses)
+        "review_events",
+        "notion_lapses",
+        "notions",  # personal notions left without any learner notion
+        "notifications",
+        "notification_preferences",
+        "push_subscriptions",
+        "mfa_recovery_codes",
+        "one_time_tokens",
+    }
+)
+# Kept under the anonymised id: Parcours 1 results and school history (DEC-008, DEC-053).
+KEPT_TABLES = frozenset(
+    {
+        "school_memberships",
+        "class_enrollments",
+        "group_members",
+        "invitation_code_uses",
+        "learner_languages",
+        "lesson_progress",
+        "exercise_attempts",
+        "assessment_attempts",
+        "ai_practice_items",
+        "placement_sessions",
+        "level_proposals",
+        "level_changes",
+        "ai_usage",  # cost accounting, no content
+        "refresh_tokens",  # all revoked: token hashes only, they expire
+        "courses",  # owned by staff, never by a learner
+        "documents",  # idem
+    }
+)
+
+
+async def _purge_communication_memory(session: AsyncSession, user_id: uuid.UUID) -> None:
+    """Notions met in conversations: the sources go, and a notion met nowhere else goes with
+    its reviews; one also met in a lesson stays (Parcours 1)."""
+    met = list(
+        (
+            await session.scalars(
+                select(NotionSource.learner_notion_id).where(
+                    NotionSource.user_id == user_id,
+                    NotionSource.path == LearningPath.COMMUNICATION,
+                )
+            )
+        ).all()
+    )
+    await session.execute(
+        delete(NotionSource).where(
+            NotionSource.user_id == user_id, NotionSource.path == LearningPath.COMMUNICATION
+        )
+    )
+    if met:
+        await session.execute(
+            delete(LearnerNotion).where(
+                LearnerNotion.user_id == user_id,
+                LearnerNotion.id.in_(met),
+                ~exists().where(NotionSource.learner_notion_id == LearnerNotion.id),
+            )
+        )
+    await session.execute(
+        delete(Notion).where(
+            Notion.owner_id == user_id,
+            ~exists().where(LearnerNotion.notion_id == Notion.id),
+        )
+    )
 
 
 async def logout_others(session: AsyncSession, user_id: uuid.UUID, keep_family: uuid.UUID) -> None:
@@ -51,7 +128,14 @@ async def delete_account(session: AsyncSession, user_id: uuid.UUID, password: st
             LearnerErrorStat.path == LearningPath.COMMUNICATION,
         )
     )
-    for model in (Notification, PushSubscription, NotificationPreference, MfaRecoveryCode):
+    await _purge_communication_memory(session, user_id)
+    for model in (
+        Notification,
+        PushSubscription,
+        NotificationPreference,
+        MfaRecoveryCode,
+        OneTimeToken,
+    ):
         await session.execute(delete(model).where(model.user_id == user_id))
     # The identity is anonymised; the row stays so that school results keep their owner id.
     user.email = f"deleted+{user.id}@invalid"

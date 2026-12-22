@@ -4,6 +4,41 @@ Plateforme intelligente d'apprentissage des langues pour les **écoles de langue
 
 > **Statut :** voir [`docs/PROGRESS.md`](docs/PROGRESS.md). **Reprise du projet par un autre agent ou développeur :** lire [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
+> **In English.** Multi-tenant language-learning SaaS (English and German) for language schools and self-learners in Algeria: school courses with graded lessons and exercises, an AI conversation partner adapted to the CEFR level, spaced repetition that brings back what was learnt in class, offline-first PWA, and four role-based spaces (learner, teacher, school admin, platform admin). Built with FastAPI, PostgreSQL row-level security, React 19 and Tailwind. Local MVP, not deployed.
+
+## Aperçu
+
+> Captures prises sur les données de démonstration (personnes et écoles fictives).
+
+### Espace élève
+| Accueil du jour | Mes cours |
+|---|---|
+| ![Accueil de l'élève](docs/screenshots/02-student-home.png) | ![Mes cours](docs/screenshots/03-student-my-courses.png) |
+| **Réviser (répétition espacée)** | **Parler avec l'IA** |
+| ![Révisions](docs/screenshots/04-student-review.png) | ![Situations de conversation](docs/screenshots/05-student-speak.png) |
+| **Progrès** | **Mode sombre** |
+| ![Progression](docs/screenshots/06-student-progress.png) | ![Accueil en mode sombre](docs/screenshots/14-student-home-dark.png) |
+
+| Mobile : accueil | Mobile : mes cours |
+|---|---|
+| <img src="docs/screenshots/15-student-mobile.png" alt="Accueil élève sur mobile" width="300"> | <img src="docs/screenshots/16-student-mobile-courses.png" alt="Mes cours sur mobile" width="300"> |
+
+### Espace professeur
+| Accueil | Créer un cours et inviter par lien |
+|---|---|
+| ![Accueil du professeur](docs/screenshots/08-teacher-home.png) | ![Créer un cours](docs/screenshots/09-teacher-create-course.png) |
+| **Cours et contenus** | **Suivi des élèves (Parcours 1)** |
+| ![Cours du professeur](docs/screenshots/10-teacher-courses.png) | ![Suivi des élèves](docs/screenshots/11-teacher-follow.png) |
+
+### Espace école
+| Tableau de bord | Apparence de l'école (couleur, photo, nom) |
+|---|---|
+| ![Tableau de bord de l'école](docs/screenshots/12-school-admin-home.png) | ![Apparence de l'école](docs/screenshots/13-school-appearance.png) |
+
+| Connexion |
+|---|
+| ![Page de connexion](docs/screenshots/01-login.png) |
+
 ## Concepts clés
 - **Parcours 1 — École** : cours, exercices, évaluations (seuil de validation 70 %), renforcement ciblé, suivi par le professeur.
 - **Parcours 2 — Communication** : situations de la vie réelle, conversations écrites avec l'IA, corrections expliquées, synthèse vocale.

@@ -226,3 +226,16 @@ Correspondance avec les noms attendus par shadcn/ui : `background → --bg`, `fo
 - **Photos** : auto-hébergées dans `apps/web/public/images` (WebP, 16 à 190 Ko ; aucune requête vers un tiers depuis le navigateur, CSP `img-src 'self'` inchangée). Sources Wikimedia Commons sous licences libres (domaine public, CC BY, CC BY-SA), listées dans `public/images/credits.json` et `components/media/photos.tsx`. **Attribution obligatoire** : `<PhotoCredits>` est affiché à côté de chaque photo (auteur lié à la page source, licence). Toute nouvelle photo : licence vérifiée, auteur et source consignés, image redimensionnée et compressée.
 - Unsplash écarté : téléchargement automatisé bloqué par une protection anti-robots, que nous ne contournons pas.
 
+## 13. Refonte d'après les maquettes et apparence par école (2026-12-22, DEC-083)
+> Remplace les §1 à §4 et §12 là où ils diffèrent (couleurs, polices, rayons, rail encre). Le reste (accessibilité, RTL, gouvernance) s'applique toujours.
+
+- **Couleurs (clair / sombre)** : fond `#F1F4F5` / `#0D1316`, carte `#FFFFFF` / `#162025`, texte `#12191D` / `#EDF3F4`, texte secondaire `#526068` / `#A5B3B9`, filets `#DAE1E4` / `#2A373D`, soleil `#FFBE45` (mise en avant). Focus : `#B85C00` en clair (4,6:1), soleil en sombre ; contour 3 px, décalage 3 px.
+- **Couleur de l'école** : une parmi six (pétrole `#0B4F5E`, indigo `#3A2F7D`, bordeaux `#7A2638`, sapin `#1F5A3A`, outremer `#1B4A9C`, ardoise `#2B3640`). En clair `--primary` = la couleur ; en sombre, teinte à 45 % vers le blanc. `--soft` = mélange léger de la couleur pour les fonds teintés.
+- **Variables par école** (`lib/school-theme.ts`, posées sur `<html>`) : `--school-accent`, `--primary-light`, `--primary-dark`, `--school-photo` (`url(...)`), `--school-name`. Réglage : Tableau de bord de l'école → « Apparence de l'école », ou Établissement.
+- **Typographie** : Bricolage Grotesque (titres, `font-display`) et Figtree (texte), SIL OFL, auto-hébergées dans `public/fonts` (licence jointe) ; JetBrains Mono pour les codes. Titre d'accueil `clamp(2.75rem, 7vw, 6.5rem)`, `text-wrap: balance` sur h1 à h3.
+- **Rayons** 8 / 16 / 28 px ; boutons en pastille (`rounded-full`), petite élévation au survol (seulement sans `prefers-reduced-motion`).
+- **Structure des accueils** (`features/dashboard/hero.tsx`) : bandeau photo pleine largeur sous l'en-tête transparent, voile dégradé de la couleur de l'école (voile plein à 82 % sur mobile, sens inversé en RTL), chiffres réels, puis panneaux (`Panel`) qui chevauchent le bas du bandeau. Crédits photo toujours visibles.
+- **En-tête** : bande à la couleur de l'école sur les pages internes, logo blanc, nom de l'école (grand écran), navigation en pastilles ; mobile élève : barre d'onglets inférieure ; mobile personnel : rangée défilante.
+- **Mouvement** : `rise` (entrée des panneaux), `drift` (lent mouvement de la photo), `grow` (barres) ; tous désactivés sous `prefers-reduced-motion`.
+- **Suivi** (`features/dashboard/follow-panels.tsx`) : alertes, notions difficiles (barres du taux d'échec), classes (barre des actifs sur 7 jours) ; tableaux dans une zone défilable au clavier.
+

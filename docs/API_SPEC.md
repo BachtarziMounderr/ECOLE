@@ -140,7 +140,7 @@ Notation des corps : `{champ: type}` ; `?` = optionnel ; `[T]` = liste ; `Page[T
 ### 3.2 `me` — `/api/v1/me`
 | Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
 |---|---|---|---|---|
-| GET | `/me` | tous | → `Me` | |
+| GET | `/me` | tous | → `Me` ; `school` (personnel) et chaque `memberships[]` (élève) portent `appearance: {accent, photo}` de l'école (DEC-083) | |
 | PATCH | `/me` | tous | `{first_name?, last_name?, username?, ui_locale?, timezone?}` → `Me` | 409 username, 422 fuseau inconnu |
 | POST | `/me/join-class` | ÉL | `{code}` + `Idempotency-Key` → `{school, class, group?}` (crée appartenance + inscription) (DEC-005) | 410 invitation_code_invalid, 409 already_enrolled |
 | GET | `/me/memberships` | ÉL | → `[{school, classes:[{id,name,language_code,cefr_level,teachers:[name]}], status}]` | |
@@ -179,7 +179,7 @@ Notation des corps : `{champ: type}` ; `?` = optionnel ; `[T]` = liste ; `Page[T
 |---|---|---|---|
 | GET | `/dashboard` | → `{students_active, students_pending_activation, students_total, teachers, classes, active_codes, imports_to_confirm}` (livré Phase 5) ; `lessons_validated_7d, reviews_7d, avg_assessment_score_30d` (P1 uniquement) ajoutés avec les Phases 6B/7 | |
 | GET | `/` | → `School` (la sienne) | |
-| PATCH | `/settings` | `{name?, contact_email?, timezone?}` (fuseau validé contre `pg_timezone_names` ; changements journalisés avec ancienne/nouvelle valeur) | 422 |
+| PATCH | `/settings` | `{name?, contact_email?, timezone?, appearance?: {accent, photo}}` (fuseau validé contre `pg_timezone_names` ; `accent` ∈ petrole, indigo, bordeaux, sapin, outremer, ardoise ; `photo` ∈ library, classroom, desk ; jamais de couleur ni d'URL libre ; changements journalisés avec ancienne/nouvelle valeur) (DEC-083) | 422 |
 | PUT | `/languages` | `{languages: [code]}` (parmi les langues actives plateforme) → `School` | 422, 409 language_in_use |
 | GET | `/teachers` | `?q&status&cursor` → `Page[Teacher{…, permissions, classes}]` | |
 | POST | `/teachers` | `{email, first_name, last_name}` → 201 (bienvenue + mot de passe temporaire) | 409 |

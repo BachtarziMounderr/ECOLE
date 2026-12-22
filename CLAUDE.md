@@ -34,7 +34,7 @@ Infra: PostgreSQL 17, Redis 7, SeaweedFS (S3), Mailpit, Caddy, Docker Compose, G
 `apps/api` (core/, domain/, integrations/, modules/<domain>/{models,schemas,repository,service,router,policies}.py, prompts/, workers/, migrations/, seeds/, tests/) · `apps/web/src` (routes/{student,teacher,admin,superadmin,auth}, features/, components/ui/, lib/) · `packages/api-client` (generated) · `infra/` · `docs/`.
 
 ## Commands
-Host ports: web 8088, Postgres 55432 (8080/5432 are used by the PO's local Apache/Postgres — never stop them).
+Host ports: web 8088, Postgres 55432 by default (8080/5432 are used by the PO's local Apache/Postgres — never stop them). If Windows reserves the 55432 range, set `POSTGRES_HOST_PORT` in `.env` and the DB URLs in `apps/api/.env` (this machine: 54329).
 - Infra only: `docker compose up -d` · full stack: `docker compose --profile app up -d --build` → http://localhost:8088 (Mailpit UI :8025, S3 :8333)
 - API (in `apps/api`): `uv run pytest` · `uv run ruff check . && uv run ruff format --check .` · `uv run mypy app` · migrations `uv run alembic upgrade head` · demo data `uv run python -m app.seeds.demo --reset` (password `Lingua-Demo-2026`, see README); demo courses from the PO's PDFs (stack running) `uv run python -m app.seeds.pdf_courses --pdf-dir ../..`
 - Typed client: `pnpm gen:api` after any API schema change (regenerates `packages/api-client`).

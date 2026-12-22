@@ -9,7 +9,7 @@ Communicate with the PO in **French**; code, identifiers, commits in **English**
 3. `docs/REQUIREMENTS_MATRIX.md` — every requirement (REQ-*) with status, files, tests.
 
 ## Session start checklist
-Read this file → `docs/PROGRESS.md` → latest `docs/DECISIONS.md` entries → `git status`/`git log` → next unfinished task in `docs/ROADMAP.md` → run the test suites to detect regressions → resume.
+Read this file → `docs/HANDOFF.md` (full handoff) → `docs/PROGRESS.md` → latest `docs/DECISIONS.md` entries → `git status`/`git log` → next unfinished task in `docs/ROADMAP.md` → run the test suites to detect regressions → resume.
 
 ## Non-negotiable rules
 - Never remove, simplify or change a spec feature without PO approval. Separate spec requirements from recommendations.
@@ -42,7 +42,7 @@ Host ports: web 8088, Postgres 55432 by default (8080/5432 are used by the PO's 
 - Local `.env` is generated from `.env.example` with random secrets; never commit it.
 
 ## Docs map
-PRODUCT_SPEC · USER_FLOWS · ARCHITECTURE · DATABASE_SCHEMA · RBAC_MATRIX · API_SPEC · AI_ARCHITECTURE · SRS_ALGORITHM · OFFLINE_SYNC · SECURITY · DESIGN_SYSTEM · TEST_PLAN · ROADMAP · PROGRESS · DECISIONS · KNOWN_ISSUES (all in `docs/`).
+HANDOFF · PRODUCT_SPEC · USER_FLOWS · ARCHITECTURE · DATABASE_SCHEMA · RBAC_MATRIX · API_SPEC · AI_ARCHITECTURE · SRS_ALGORITHM · OFFLINE_SYNC · SECURITY · DESIGN_SYSTEM · TEST_PLAN · ROADMAP · PROGRESS · DECISIONS · KNOWN_ISSUES (all in `docs/`).
 
 ## Definition of done (per feature)
 Requirement reread → acceptance criteria → tests first where logic exists → backend + permissions → UI wired to API → error cases → tests run green → independent review (security review for sensitive code) → docs + matrix + PROGRESS updated → coherent commit (if authorized).

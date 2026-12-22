@@ -2,7 +2,7 @@
 
 Plateforme intelligente d'apprentissage des langues pour les **écoles de langues** et les **apprenants autonomes** : apprendre, pratiquer, mémoriser et **réutiliser au bon moment**, grâce à la répétition espacée et à un partenaire de conversation IA adapté au niveau CECRL.
 
-> **Statut :** voir [`docs/PROGRESS.md`](docs/PROGRESS.md).
+> **Statut :** voir [`docs/PROGRESS.md`](docs/PROGRESS.md). **Reprise du projet par un autre agent ou développeur :** lire [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
 ## Concepts clés
 - **Parcours 1 — École** : cours, exercices, évaluations (seuil de validation 70 %), renforcement ciblé, suivi par le professeur.
@@ -64,3 +64,4 @@ Client API typé : `pnpm gen:api` régénère `packages/api-client` depuis le co
 | [AI_ARCHITECTURE](docs/AI_ARCHITECTURE.md) · [SRS_ALGORITHM](docs/SRS_ALGORITHM.md) · [OFFLINE_SYNC](docs/OFFLINE_SYNC.md) | Moteurs |
 | [SECURITY](docs/SECURITY.md) · [TEST_PLAN](docs/TEST_PLAN.md) · [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) | Qualité |
 | [ROADMAP](docs/ROADMAP.md) · [PROGRESS](docs/PROGRESS.md) · [KNOWN_ISSUES](docs/KNOWN_ISSUES.md) | Pilotage |
+| [HANDOFF](docs/HANDOFF.md) | Passation complète : état, règles, architecture, tests, pièges, reste à faire |

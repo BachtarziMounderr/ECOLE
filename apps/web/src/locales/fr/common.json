@@ -774,6 +774,27 @@
       "contactHint": "Affichée aux élèves et utilisée par la plateforme pour vous joindre.",
       "languages": "Langues proposées",
       "languagesHelp": "Les classes ne peuvent être créées que dans ces langues. Une langue utilisée par une classe active ne peut pas être retirée."
+    },
+    "appearance": {
+      "title": "Apparence de l’école",
+      "description": "Le nom, la couleur et la photo s’appliquent aux espaces des élèves, des professeurs et de l’administration.",
+      "name": "Nom affiché",
+      "accent": "Couleur principale",
+      "photo": "Photo d’accueil",
+      "accents": {
+        "petrole": "Pétrole",
+        "indigo": "Indigo",
+        "bordeaux": "Bordeaux",
+        "sapin": "Sapin",
+        "outremer": "Outremer",
+        "ardoise": "Ardoise"
+      },
+      "photos": {
+        "library": "Salle de lecture",
+        "classroom": "Salle de classe",
+        "desk": "Bureau et carnet"
+      },
+      "studentsNote": "Un élève inscrit dans plusieurs écoles voit l’apparence neutre de Lingua AI."
     }
   },
   "dashboard": {
@@ -790,7 +811,13 @@
       "review": "Des révisions espacées pour retenir ce que tu apprends.",
       "classCount_one": "{{count}} classe en cours.",
       "classCount_other": "{{count}} classes en cours.",
-      "openCourses": "Voir les cours"
+      "openCourses": "Voir les cours",
+      "ctaReview_one": "Réviser ma notion",
+      "ctaReview_other": "Réviser mes {{count}} notions",
+      "ctaLearn": "Continuer mes leçons",
+      "ctaJoin": "J’ai un code de classe",
+      "ctaSpeak": "Parler avec l’IA",
+      "classesTitle": "Mes classes"
     },
     "teacher": {
       "classes_one": "classe",
@@ -807,7 +834,12 @@
       "upcoming": "Bientôt",
       "tracking": "Résultats, notions difficiles et progression de vos classes.",
       "seeClass": "Voir les élèves de {{name}}",
-      "coursesBody": "Créer vos cours, leçons et exercices, et les attribuer à vos classes."
+      "coursesBody": "Créer vos cours, leçons et exercices, et les attribuer à vos classes.",
+      "classLinks": "Pour cette classe",
+      "followOf": "Suivi de {{name}}",
+      "activeShare": "{{active}} élève(s) actif(s) sur {{total}} cette semaine",
+      "failure": "{{value}} d’échec",
+      "coursesCta": "Préparer mes cours"
     },
     "today": {
       "title": "Aujourd’hui",
@@ -831,7 +863,23 @@
       "use": "Pour l’utiliser",
       "noSituation": "Aucune situation proposée",
       "noSituationHint": "Choisis une situation dans l’espace Parler.",
-      "pathOff": "Le parcours Communication n’est pas activé pour cette langue."
+      "pathOff": "Le parcours Communication n’est pas activé pour cette langue.",
+      "yourLevel": "{{level}}, ton niveau",
+      "levelScale": "Niveau actuel en {{language}} : {{level}}, palier {{rank}} sur 6",
+      "reviewCta": "Commencer la révision",
+      "speakCta": "Commencer la conversation",
+      "learnCta": "Ouvrir la leçon",
+      "learnCtaNone": "Voir mes cours",
+      "riskCta": "Revoir mes notions"
+    },
+    "school": {
+      "toDo": "À traiter",
+      "toDoNone": "Rien à traiter pour l’instant.",
+      "pendingLink_one": "{{count}} compte élève pas encore activé",
+      "pendingLink_other": "{{count}} comptes élèves pas encore activés",
+      "importsLink_one": "{{count}} import CSV à confirmer",
+      "importsLink_other": "{{count}} imports CSV à confirmer",
+      "open": "Ouvrir"
     }
   },
   "content": {
@@ -1848,7 +1896,9 @@
       "description": "Moyenne sous le seuil de validation ou aucune activité récente.",
       "none": "Aucun élève en difficulté repéré.",
       "all_one": "Voir l’alerte",
-      "all_other": "Voir les {{count}} alertes"
+      "all_other": "Voir les {{count}} alertes",
+      "reason": "Motif",
+      "student": "Élève"
     },
     "class": {
       "lead": "Parcours 1",

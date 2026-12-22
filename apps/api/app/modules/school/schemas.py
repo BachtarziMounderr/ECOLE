@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 from app.modules.identity.schemas import SignupIn, StrictModel
+from app.modules.schools.appearance import Accent, Appearance, Photo
 
 Cefr = Literal["A1", "A2", "B1", "B2", "C1", "C2"]
 Permission = Literal[
@@ -38,10 +39,17 @@ class SchoolOut(BaseModel):
     contact_email: str | None
     timezone: str
     languages: list[SchoolLanguageOut]
+    appearance: Appearance
+
+
+class AppearanceIn(StrictModel):
+    accent: Accent
+    photo: Photo
 
 
 class SchoolSettingsIn(StrictModel):
     name: str | None = Field(default=None, min_length=2, max_length=150)
+    appearance: AppearanceIn | None = None
     contact_email: EmailStr | None = None
     timezone: str | None = Field(default=None, max_length=64)
 

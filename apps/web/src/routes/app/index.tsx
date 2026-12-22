@@ -3,22 +3,20 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { BookOpen, Languages, MessagesSquare } from 'lucide-react'
+import { BookOpen, Languages } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
-import { Section } from '@/components/layout/page'
-import { PhotoCredits, coverFor } from '@/components/media/photos'
 import { Alert } from '@/components/ui/alert'
 import { LevelBadge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { TextField } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
-import { ClassCover } from '@/features/dashboard/class-cover'
-import { Hero } from '@/features/dashboard/hero'
-import { TodayPlan } from '@/features/dashboard/today'
+import { DashboardBody, HERO_ACTION, Hero, Panel, PanelTitle } from '@/features/dashboard/hero'
+import { TodayPlan, useDashboard } from '@/features/dashboard/today'
 import { LANGUAGES_KEY } from '@/features/learn/languages'
 import { LevelProposals } from '@/features/progress/level'
 import { api, unwrap } from '@/lib/api'
 import { errorMessage } from '@/lib/errors'
+import { schoolPhotoKey, themeFor } from '@/lib/school-theme'
 
 export const Route = createFileRoute('/app/')({
   validateSearch: (search: Record<string, unknown>): { join?: string } =>
@@ -40,97 +38,85 @@ export const Route = createFileRoute('/app/')({
 function Home() {
   const { t } = useTranslation()
   const { me } = Route.useRouteContext()
+  const theme = themeFor(me)
   const memberships = useQuery({ queryKey: ['me', 'memberships'], queryFn: () => unwrap(api.GET('/api/v1/me/memberships')) })
+  const dashboard = useDashboard()
   const schools = memberships.data ?? []
   const classes = schools.flatMap((m) => m.classes.map((c) => ({ ...c, school: m.school_name })))
+  const toReview = (dashboard.data?.languages ?? []).reduce((n, l) => n + l.due_today + l.new_today, 0)
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col">
       <Hero
-        photo="hero-student"
+        credit={schoolPhotoKey(theme)}
         title={t('home.student.hello', { name: me.first_name })}
         lead={
           schools.length
             ? `${t('home.student.schools', { count: schools.length, list: schools.map((m) => m.school_name).join(', ') })}. ${t('dashboard.student.classCount', { count: classes.length })}`
             : t('dashboard.student.leadAutonomous')
         }
+        actions={
+          <>
+            {toReview ? (
+              <Link to="/app/review" className={HERO_ACTION.main}>
+                {t('dashboard.student.ctaReview', { count: toReview })}
+              </Link>
+            ) : (
+              <Link to="/app/learn" className={HERO_ACTION.main}>
+                {t('dashboard.student.ctaLearn')}
+              </Link>
+            )}
+            {memberships.isSuccess && classes.length === 0 ? (
+              <a href="#join" className={HERO_ACTION.second}>
+                {t('dashboard.student.ctaJoin')}
+              </a>
+            ) : (
+              <Link to="/app/speak" className={HERO_ACTION.second}>
+                {t('dashboard.student.ctaSpeak')}
+              </Link>
+            )}
+          </>
+        }
       />
-      <LevelProposals />
-      <TodayPlan />
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <Section title={t('home.student.classes')}>
-          {memberships.isPending ? <Skeleton className="h-56" /> : null}
-          {memberships.isError ? <Alert tone="error">{t('common.loadError')}</Alert> : null}
-          {memberships.isSuccess && classes.length === 0 ? (
-            <p className="border-line-strong text-muted rounded-[var(--radius-lg)] border border-dashed p-6">
-              {t('dashboard.student.noClass')}
-            </p>
-          ) : null}
-          {classes.length ? (
-            <>
-              <ul className="grid gap-5 sm:grid-cols-2">
+      <DashboardBody>
+        <LevelProposals />
+        <TodayPlan />
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(340px,100%),1fr))] gap-6">
+          <Panel aria-labelledby="classes-title" delay={0.5} className="gap-4">
+            <PanelTitle id="classes-title" className="text-2xl">
+              {t('dashboard.student.classesTitle')}
+            </PanelTitle>
+            {memberships.isPending ? <Skeleton className="h-24" /> : null}
+            {memberships.isError ? <Alert tone="error">{t('common.loadError')}</Alert> : null}
+            {classes.length ? (
+              <ul className="divide-line flex flex-col divide-y">
                 {classes.map((c) => (
-                  <ClassCover
-                    key={c.id}
-                    id={c.id}
-                    name={c.name}
-                    languageCode={c.language_code}
-                    level={c.cefr_level}
-                    meta={
-                      <>
-                        <p>{c.school}</p>
-                        {c.teachers.length ? <p>{t('dashboard.student.teachers', { count: c.teachers.length, list: c.teachers.join(', ') })}</p> : null}
-                      </>
-                    }
-                    footer={
-                      <Link
-                        to="/app/learn"
-                        className="text-primary inline-flex items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline"
-                      >
-                        <BookOpen className="size-4" aria-hidden="true" />
-                        {t('dashboard.student.openCourses', { name: c.name })}
-                      </Link>
-                    }
-                  />
+                  <li key={c.id} className="flex flex-col gap-1 py-3 first:pt-0">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold">{c.name}</span>
+                      <LevelBadge level={c.cefr_level} />
+                    </span>
+                    <span className="text-muted text-sm">
+                      {c.school}
+                      {c.teachers.length ? ` · ${t('dashboard.student.teachers', { count: c.teachers.length, list: c.teachers.join(', ') })}` : ''}
+                    </span>
+                    <Link to="/app/learn" className="text-primary inline-flex w-fit items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline">
+                      <BookOpen className="size-4" aria-hidden="true" />
+                      {t('dashboard.student.openCourses', { name: c.name })}
+                    </Link>
+                  </li>
                 ))}
               </ul>
-              <PhotoCredits keys={classes.map((c) => coverFor(c.language_code, c.id))} className="text-muted" />
-            </>
-          ) : null}
-        </Section>
-        <aside className="flex flex-col gap-10" aria-label={t('dashboard.aside')}>
-          <Link
-            to="/app/learn"
-            className="border-line bg-surface hover:border-primary/40 flex gap-3 rounded-[var(--radius-lg)] border p-4 transition-colors"
-          >
-            <span className="bg-primary/10 text-primary grid size-9 shrink-0 place-items-center rounded-[var(--radius-md)]">
-              <BookOpen aria-hidden="true" className="size-5" />
-            </span>
-            <span className="flex flex-col gap-0.5">
-              <span className="font-medium">{t('learn.title')}</span>
-              <span className="text-muted text-sm">{t('learn.dashboard')}</span>
-            </span>
-          </Link>
-          <Link
-            to="/app/speak"
-            className="border-line bg-surface hover:border-primary/40 flex gap-3 rounded-[var(--radius-lg)] border p-4 transition-colors"
-          >
-            <span className="bg-primary/10 text-primary grid size-9 shrink-0 place-items-center rounded-[var(--radius-md)]">
-              <MessagesSquare aria-hidden="true" className="size-5" />
-            </span>
-            <span className="flex flex-col gap-0.5">
-              <span className="font-medium">{t('nav.student.speak')}</span>
-              <span className="text-muted text-sm">{t('dashboard.student.speak')}</span>
-            </span>
-          </Link>
+            ) : null}
+            <JoinClass empty={memberships.isSuccess && classes.length === 0} />
+          </Panel>
           <MyLanguages />
-          <JoinClass />
-        </aside>
-      </div>
+        </div>
+      </DashboardBody>
     </div>
   )
 }
 
-function JoinClass() {
+function JoinClass({ empty }: { empty: boolean }) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const { join } = Route.useSearch()
@@ -144,15 +130,21 @@ function JoinClass() {
     },
   })
   return (
-    <Section title={t('home.student.joinTitle')} description={t('home.student.joinHelp')}>
-      <form
-        noValidate
-        className="border-line bg-surface flex flex-col gap-3 rounded-[var(--radius-lg)] border p-5"
-        onSubmit={(e) => {
-          e.preventDefault()
-          mutation.mutate()
-        }}
-      >
+    <form
+      id="join"
+      noValidate
+      aria-labelledby="join-title"
+      className="mt-auto flex flex-col gap-3 scroll-mt-8"
+      onSubmit={(e) => {
+        e.preventDefault()
+        mutation.mutate()
+      }}
+    >
+      <h3 id="join-title" className="font-semibold">
+        {t('home.student.joinTitle')}
+      </h3>
+      <p className="text-muted text-sm">{empty ? t('dashboard.student.noClass') : t('home.student.joinHelp')}</p>
+      <div className="flex flex-wrap items-end gap-2.5">
         <TextField
           label={t('join.code')}
           value={code}
@@ -160,14 +152,14 @@ function JoinClass() {
           autoComplete="off"
           spellCheck={false}
           maxLength={40}
-          className="[&_input]:font-mono [&_input]:tracking-wider"
+          className="min-w-0 flex-[1_1_10rem] [&_input]:font-mono [&_input]:tracking-wider"
         />
         <Button type="submit" disabled={code.trim().length < 4} loading={mutation.isPending}>
           {t('home.student.join')}
         </Button>
-      </form>
+      </div>
       {mutation.isError ? <Alert tone="error">{errorMessage(mutation.error, t)}</Alert> : null}
-    </Section>
+    </form>
   )
 }
 
@@ -176,16 +168,19 @@ function MyLanguages() {
   const languages = useQuery({ queryKey: LANGUAGES_KEY, queryFn: () => unwrap(api.GET('/api/v1/learning/languages')) })
   const active = languages.data?.languages.filter((l) => !l.archived) ?? []
   return (
-    <Section title={t('languages.title')}>
+    <Panel aria-labelledby="languages-title" delay={0.55} className="gap-4">
+      <PanelTitle id="languages-title" className="text-2xl">
+        {t('languages.title')}
+      </PanelTitle>
       {languages.isPending ? <Skeleton className="h-24" /> : null}
       {languages.isError ? <Alert tone="error">{t('common.loadError')}</Alert> : null}
       {languages.data ? (
-        <div className="border-line bg-surface flex flex-col gap-3 rounded-[var(--radius-lg)] border p-5">
+        <>
           {active.length ? (
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col gap-2.5">
               {active.map((l) => (
                 <li key={l.language_code} className="flex items-center justify-between gap-3">
-                  <span className="font-medium">{l.name_fr}</span>
+                  <span className="font-semibold">{l.name_fr}</span>
                   {l.level ? <LevelBadge level={l.level} /> : <span className="text-muted text-sm">{t('languages.noLevel')}</span>}
                 </li>
               ))}
@@ -193,16 +188,18 @@ function MyLanguages() {
           ) : (
             <p className="text-muted text-sm">{t('languages.none')}</p>
           )}
-          {active.some((l) => !l.level) ? (
-            <Link to="/app/onboarding" className="text-primary text-sm font-medium underline-offset-4 hover:underline">
-              {t('languages.defineLevel')}
+          <div className="mt-auto flex flex-col gap-2">
+            {active.some((l) => !l.level) ? (
+              <Link to="/app/onboarding" className="text-primary text-sm font-semibold underline-offset-4 hover:underline">
+                {t('languages.defineLevel')}
+              </Link>
+            ) : null}
+            <Link to="/app/languages" className="text-primary inline-flex items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline">
+              <Languages className="size-4" aria-hidden="true" /> {t('languages.manage')}
             </Link>
-          ) : null}
-          <Link to="/app/languages" className="text-primary inline-flex items-center gap-2 text-sm font-medium underline-offset-4 hover:underline">
-            <Languages className="size-4" aria-hidden="true" /> {t('languages.manage')}
-          </Link>
-        </div>
+          </div>
+        </>
       ) : null}
-    </Section>
+    </Panel>
   )
 }

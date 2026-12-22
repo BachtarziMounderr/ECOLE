@@ -1,30 +1,53 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/readex-pro';
-@import '@fontsource-variable/fraunces';
 @import '@fontsource/jetbrains-mono/400.css';
 
-/* "Encre & Safran" tokens (docs/DESIGN_SYSTEM.md). RGB triplets allow alpha. */
+/* Self-hosted, OFL (public/fonts/LICENSE.md). One variable file per family covers its weights. */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url('/fonts/bricolage-grotesque-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/figtree-latin.woff2') format('woff2');
+}
+
+/*
+ * Tokens (docs/DESIGN_SYSTEM.md). RGB triplets allow alpha.
+ * The school's colour comes from src/lib/school-theme.ts, which sets --school-accent,
+ * --primary-light, --primary-dark, --school-photo and --school-name on <html>; --primary picks
+ * the light or dark one here. The values below are Lingua AI's own look.
+ */
 :root {
-  --bg: 246 245 250;
+  --school-accent: #0b4f5e;
+  --primary-light: 11 79 94;
+  --primary-dark: 145 176 183;
+  --primary: var(--primary-light);
+  --school-photo: url('/images/hero-student.webp');
+  --school-name: 'Lingua AI';
+
+  --bg: 241 244 245;
   --surface: 255 255 255;
-  --surface-sunken: 236 234 244;
-  --fg: 23 20 46;
-  --fg-muted: 87 83 107;
-  --border: 218 215 230;
-  --border-strong: 127 121 144;
-  --primary: 58 46 140;
+  --surface-sunken: 232 237 239;
+  --fg: 18 25 29;
+  --fg-muted: 82 96 104;
+  --border: 218 225 228;
+  --border-strong: 127 140 146;
   --primary-fg: 255 255 255;
-  --highlight: 233 162 59;
-  --highlight-fg: 23 20 46;
+  --highlight: 255 190 69;
+  --highlight-fg: 18 25 29;
   --success: 14 110 97;
   --danger: 176 58 38;
   --warning: 133 84 0;
   --info: 29 90 147;
-  --focus: 194 65 12;
-  /* Navigation rail: deep ink in both themes (school-dashboard chrome). */
-  --sidebar: 23 20 46;
-  --sidebar-fg: 243 239 230;
-  --sidebar-muted: 171 166 194;
+  --focus: 184 92 0;
+  /* The school's colour softened on the card: progress tracks, quiet panels. */
+  --soft: color-mix(in oklab, var(--school-accent) 9%, rgb(var(--surface)));
   /* Chart series (validated: lightness band, CVD and contrast on the light surface). */
   --chart-1: 91 79 196;
   --chart-2: 194 65 12;
@@ -32,25 +55,23 @@
 }
 
 .dark {
-  --bg: 18 16 34;
-  --surface: 28 26 51;
-  --surface-sunken: 13 11 26;
-  --fg: 243 239 230;
-  --fg-muted: 171 166 194;
-  --border: 46 43 72;
-  --border-strong: 110 104 144;
-  --primary: 169 157 255;
-  --primary-fg: 23 20 46;
-  --highlight: 240 184 92;
-  --highlight-fg: 23 20 46;
+  --primary: var(--primary-dark);
+  --bg: 13 19 22;
+  --surface: 22 32 37;
+  --surface-sunken: 9 14 16;
+  --fg: 237 243 244;
+  --fg-muted: 165 179 185;
+  --border: 42 55 61;
+  --border-strong: 95 112 120;
+  --primary-fg: 18 25 29;
+  --highlight: 255 190 69;
+  --highlight-fg: 18 25 29;
   --success: 79 199 176;
   --danger: 242 145 124;
   --warning: 240 184 92;
   --info: 125 184 240;
-  --focus: 253 186 116;
-  --sidebar: 13 11 26;
-  --sidebar-fg: 243 239 230;
-  --sidebar-muted: 171 166 194;
+  --focus: 255 190 69;
+  --soft: color-mix(in oklab, var(--school-accent) 34%, rgb(var(--surface)));
   --chart-1: 143 130 240;
   --chart-2: 217 130 43;
   color-scheme: dark;
@@ -77,23 +98,22 @@
   --color-chart-1: rgb(var(--chart-1));
   --color-chart-2: rgb(var(--chart-2));
   --color-focus: rgb(var(--focus));
-  --color-sidebar: rgb(var(--sidebar));
-  --color-sidebar-fg: rgb(var(--sidebar-fg));
-  --color-sidebar-muted: rgb(var(--sidebar-muted));
+  --color-accent: var(--school-accent);
+  --color-soft: var(--soft);
 
-  --font-sans: 'Readex Pro Variable', 'Noto Sans Arabic', system-ui, sans-serif;
-  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-sans: 'Figtree', 'Noto Sans Arabic', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Noto Sans Arabic', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
 
-  --shadow-1: 0 1px 2px rgb(23 20 46 / 0.06), 0 1px 1px rgb(23 20 46 / 0.04);
-  --shadow-2: 0 4px 12px rgb(23 20 46 / 0.08);
-  --shadow-3: 0 12px 32px rgb(23 20 46 / 0.14);
+  --shadow-1: 0 1px 2px rgb(10 25 32 / 0.06), 0 1px 1px rgb(10 25 32 / 0.04);
+  --shadow-2: 0 12px 32px -18px rgb(10 25 32 / 0.3);
+  --shadow-3: 0 24px 60px -28px rgb(10 25 32 / 0.35);
 
-  --ease-ink: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-ink: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 @layer base {
@@ -111,12 +131,17 @@
     text-rendering: optimizeLegibility;
   }
   :focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
     border-radius: var(--radius-sm);
   }
   ::selection {
     background: rgb(var(--highlight) / 0.45);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -142,4 +167,46 @@
   background-repeat: no-repeat;
   background-position: 0 88%;
   padding-inline: 0.15em;
+}
+
+/* Motion of the dashboards (maquettes 2026-12-22): one entrance, slow drift of the welcome photo,
+   bars that grow. All of it stops with prefers-reduced-motion (rule in @layer base above). */
+@keyframes lingua-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes lingua-drift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.09) translate(-1.2%, -1%);
+  }
+}
+@keyframes lingua-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@utility rise {
+  animation: lingua-rise 0.8s var(--ease-ink) both;
+}
+@utility drift {
+  animation: lingua-drift 26s ease-in-out infinite alternate;
+}
+@utility grow {
+  transform-origin: left;
+  animation: lingua-grow 1.3s var(--ease-ink) 0.5s both;
+  &:dir(rtl) {
+    transform-origin: right;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .drift,
+  .grow {
+    animation: none !important;
+  }
 }

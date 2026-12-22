@@ -80,7 +80,8 @@ test('create a school, then its administrator, who activates the account', async
   await admin.getByLabel('Confirmer le mot de passe').fill('Atlas-Tellien-2031')
   await admin.getByRole('button', { name: 'Enregistrer et continuer' }).click()
   await expect(admin).toHaveURL(/\/school$/)
-  await expect(admin.getByText(`Administration de l’école · ${schoolName}`).or(admin.getByText(`Administration de l'école · ${schoolName}`))).toBeVisible()
+  // The new school's home carries its name (title of the administration's home, header band).
+  await expect(admin.getByRole('heading', { level: 1, name: schoolName })).toBeVisible()
 
   // Suspending the school ends the admin's session at once.
   await sa.getByRole('button', { name: "Suspendre l'école" }).click()

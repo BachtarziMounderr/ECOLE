@@ -1,10 +1,10 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { ACCOUNT_PATH } from "@/features/account/page";
 import type { LucideIcon } from "lucide-react";
 import { LogOut } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Logo, LogoMark } from "@/components/brand/logo";
+import { Logo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import { cn } from "@/lib/cn";
 import { offlineDb } from "@/lib/offline/db";
 import { useOnline, usePendingCount } from "@/lib/offline/hooks";
 import { flush } from "@/lib/offline/sync";
+import { useSchoolTheme } from "@/lib/school-theme";
 
 export interface NavItem {
   label: string;
@@ -27,8 +28,18 @@ export interface NavItem {
   offlineReady?: boolean;
 }
 
-/** rail: ink sidebar (md+) · bar: staff top nav on mobile · tab: student bottom tab bar. */
-type Tone = "rail" | "bar" | "tab";
+/** pill: header band (desktop, and staff on mobile) · tab: student bottom tab bar on mobile. */
+type Tone = "pill" | "tab";
+
+/** Spaces' home pages: the welcome photo runs under the header band. */
+const HOMES = new Set(["/app", "/teach", "/school", "/platform"]);
+
+/** Same width and gutters as the header, for every page of a space. */
+export const PAGE_CONTAINER =
+  "mx-auto w-full max-w-[1360px] px-[clamp(16px,2.8vw,40px)]";
+
+/** Icon buttons of the header band: white on the school colour. */
+const ON_ACCENT = "text-white hover:bg-white/15 hover:text-white";
 
 function NavEntry({
   item,
@@ -46,8 +57,8 @@ function NavEntry({
   const Icon = item.icon;
   const compact = tone === "tab";
   const base = compact
-    ? "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[0.7rem] font-medium"
-    : "relative flex min-h-11 items-center gap-3 rounded-[var(--radius-md)] px-3 text-sm font-medium";
+    ? "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[0.7rem] font-semibold"
+    : "flex h-11 items-center gap-2 rounded-full px-4 text-[0.9375rem] font-semibold whitespace-nowrap";
   if (unavailable || !item.to) {
     return (
       <li className={compact ? "flex flex-1" : undefined}>
@@ -57,23 +68,18 @@ function NavEntry({
           className={cn(
             base,
             "cursor-not-allowed",
-            tone === "rail" ? "text-sidebar-muted/80" : "text-muted/70",
+            compact ? "text-muted/70" : "text-white/65",
           )}
         >
-          <Icon aria-hidden="true" className="size-5 shrink-0" />
-          <span className={compact ? "leading-tight" : "flex-1"}>
+          {compact ? <Icon aria-hidden="true" className="size-5 shrink-0" /> : null}
+          <span className={compact ? "leading-tight" : undefined}>
             {item.label}
             <span className="sr-only"> — {reason}</span>
           </span>
           {compact ? null : (
             <span
               aria-hidden="true"
-              className={cn(
-                "rounded-full px-2 py-0.5 text-xs",
-                tone === "rail"
-                  ? "text-sidebar-muted bg-white/10"
-                  : "bg-sunken text-muted",
-              )}
+              className="rounded-full bg-white/15 px-2 py-0.5 text-xs font-medium"
             >
               {tag}
             </span>
@@ -90,24 +96,20 @@ function NavEntry({
         activeOptions={{ exact: item.to.split("/").length <= 2 }}
         className={cn(
           base,
-          tone === "rail"
-            ? [
-                "text-sidebar-fg/85 hover:text-sidebar-fg hover:bg-white/8",
-                "data-[status=active]:text-sidebar-fg data-[status=active]:bg-white/12",
-                // Saffron marker on the active entry (logical side: RTL-ready).
-                "data-[status=active]:before:bg-highlight before:absolute before:inset-y-2.5 before:start-0 before:w-1 before:rounded-full",
-              ]
-            : "text-fg hover:bg-sunken",
-          tone === "tab" && "data-[status=active]:text-primary",
-          tone === "bar" &&
-            "data-[status=active]:bg-primary/10 data-[status=active]:text-primary",
+          compact
+            ? "text-fg data-[status=active]:text-primary"
+            : "text-white transition-colors hover:bg-white/15 data-[status=active]:bg-white data-[status=active]:text-[rgb(18_25_29)]",
         )}
       >
-        <Icon aria-hidden="true" className="size-5 shrink-0" />
+        {compact ? <Icon aria-hidden="true" className="size-5 shrink-0" /> : null}
         <span>{item.label}</span>
       </Link>
     </li>
   );
+}
+
+function initials(me: Me): string {
+  return `${me.first_name.charAt(0)}${me.last_name.charAt(0)}`.toUpperCase() || "?";
 }
 
 export function AppShell({
@@ -118,7 +120,7 @@ export function AppShell({
 }: {
   me: Me;
   nav: NavItem[];
-  /** student: bottom tab bar on mobile; staff: sidebar from md upward, drawer-less top nav on mobile. */
+  /** student: bottom tab bar on mobile; staff: navigation kept in the header band on mobile. */
   variant: "student" | "staff";
   children: ReactNode;
 }) {
@@ -129,165 +131,152 @@ export function AppShell({
   const [confirmLogout, setConfirmLogout] = useState(false);
   const isStudent = me.role === "student";
   const db = offlineDb();
+  const theme = useSchoolTheme(me);
+  const pathname = useRouterState({ select: (s) => s.location.pathname.replace(/\/$/, "") });
+  const home = HOMES.has(pathname);
+  const band = useRef<HTMLElement>(null);
+  // The band's height lets a home page slide its welcome photo underneath (--band-h).
+  useLayoutEffect(() => {
+    const node = band.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => root.style.setProperty("--band-h", `${node.offsetHeight}px`));
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--band-h");
+    };
+  }, []);
   function requestLogout() {
     if (pending > 0) setConfirmLogout(true);
     else logout.mutate();
   }
-  const context =
-    me.school?.name ?? me.memberships.map((m) => m.school_name).join(", ");
+  const fullName = `${me.first_name} ${me.last_name}`.trim();
+  const accountLabel = `${fullName} · ${t("nav.account")}`;
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[16rem_minmax(0,1fr)]">
-      {/* The column carries the ink so it runs the full page height; the rail itself stays in view. */}
-      <div className="bg-sidebar hidden md:block">
-        <aside className="text-sidebar-fg sticky top-0 flex h-dvh flex-col gap-8 p-4">
-          <Link to="/" className="px-2 pt-2" aria-label={t("app.name")}>
-            <Logo />
-          </Link>
-          <nav aria-label={t("nav.main")}>
-            <ul className="flex flex-col gap-1">
+    <div className="bg-bg flex min-h-dvh flex-col">
+      <header
+        ref={band}
+        className={cn("relative z-20 text-white", home ? "bg-transparent" : "bg-accent")}
+      >
+        <div className={cn(PAGE_CONTAINER, "flex flex-wrap items-center gap-x-7 gap-y-3 py-4 md:py-6")}>
+          <div className="flex min-w-0 items-center gap-3">
+            <Link to="/" aria-label={t("app.name")} className="flex min-h-11 items-center rounded-[var(--radius-sm)]">
+              <Logo onAccent />
+            </Link>
+            {theme.name ? (
+              <p className="hidden max-w-56 truncate border-s border-white/30 ps-3 text-sm font-semibold text-white/90 lg:block">
+                {theme.name}
+              </p>
+            ) : null}
+          </div>
+          <nav
+            aria-label={t("nav.main")}
+            className={cn("order-last w-full md:order-none md:w-auto md:flex-[1_1_520px]", variant === "student" && "hidden md:block")}
+          >
+            <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 md:flex-wrap md:overflow-visible md:pb-0 [&_li]:shrink-0">
               {nav.map((item) => (
-                <NavEntry
-                  key={item.label}
-                  item={item}
-                  tone="rail"
-                  online={online}
-                />
+                <NavEntry key={item.label} item={item} tone="pill" online={online} />
               ))}
             </ul>
           </nav>
-          {context ? (
-            <p className="text-sidebar-muted mt-auto border-t border-white/10 px-2 pt-4 text-xs leading-relaxed">
-              {context}
-            </p>
-          ) : null}
-        </aside>
-      </div>
-      <div className="flex min-h-dvh flex-col">
-        <header className="border-line bg-surface/90 sticky top-0 z-10 flex items-center gap-3 border-b px-4 py-2 backdrop-blur md:px-8">
-          <Link to="/" className="md:hidden" aria-label={t("app.name")}>
-            <LogoMark />
-          </Link>
-          <div className="min-w-0 flex-1">
-            {/* The name opens the account settings (REQ-AUTH-011); offline they need a connection. */}
+          <div className="ms-auto flex items-center gap-1 rounded-full bg-[color-mix(in_oklab,var(--school-accent)_82%,transparent)] p-1 ps-2 sm:ps-3">
+            {isStudent ? <OfflineStatus onAccent /> : null}
+            <NotificationBell role={me.role as Role} enabled={online} className={ON_ACCENT} />
+            <ThemeToggle className={ON_ACCENT} />
+            <Button
+              variant="ghost"
+              size="icon"
+              className={ON_ACCENT}
+              onClick={requestLogout}
+              loading={logout.isPending}
+              aria-label={t("auth.logout")}
+              title={t("auth.logout")}
+            >
+              {logout.isPending ? null : <LogOut />}
+            </Button>
+            {/* The initials open the account settings (REQ-AUTH-011); offline they need a connection. */}
             {online ? (
               <Link
                 to={ACCOUNT_PATH[me.role as Role]}
-                title={t("nav.account")}
-                className="hover:text-primary focus-visible:outline-primary block w-fit max-w-full truncate rounded-sm text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+                aria-label={accountLabel}
+                title={`${accountLabel} (${t(`roles.${me.role}`)})`}
+                className="bg-highlight text-highlight-fg grid size-11 place-items-center rounded-full text-[0.9375rem] font-bold motion-safe:transition-transform motion-safe:hover:-translate-y-0.5"
               >
-                {me.first_name} {me.last_name}
-                <span className="sr-only"> · {t("nav.account")}</span>
+                <span aria-hidden="true">{initials(me)}</span>
               </Link>
             ) : (
-              <p className="truncate text-sm font-semibold">
-                {me.first_name} {me.last_name}
-              </p>
+              <span
+                aria-label={`${fullName} — ${t("offline.needsConnection")}`}
+                role="img"
+                className="bg-highlight/70 text-highlight-fg grid size-11 place-items-center rounded-full text-[0.9375rem] font-bold"
+              >
+                <span aria-hidden="true">{initials(me)}</span>
+              </span>
             )}
-            <p className="text-muted truncate text-xs">
-              {t(`roles.${me.role}`)}
-              {context ? ` · ${context}` : ""}
-            </p>
           </div>
-          {isStudent ? <OfflineStatus /> : null}
-          <NotificationBell role={me.role as Role} enabled={online} />
-          <ThemeToggle />
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={requestLogout}
-            loading={logout.isPending}
-            aria-label={t("auth.logout")}
-            title={t("auth.logout")}
-          >
-            {logout.isPending ? null : <LogOut />}
-          </Button>
-        </header>
-        {variant === "staff" ? (
-          <nav
-            aria-label={t("nav.main")}
-            className="border-line overflow-x-auto border-b md:hidden"
-          >
-            <ul className="flex gap-1 px-2 py-1 [&_li]:shrink-0">
-              {nav.map((item) => (
-                <NavEntry
-                  key={item.label}
-                  item={item}
-                  tone="bar"
-                  online={online}
-                />
-              ))}
-            </ul>
-          </nav>
+        </div>
+      </header>
+      <main
+        id="main"
+        className={cn(
+          "flex-1",
+          home ? "pb-16" : cn(PAGE_CONTAINER, "py-8 md:py-12"),
+          variant === "student" && "pb-28 md:pb-16",
+        )}
+      >
+        {isStudent && !online ? (
+          <Alert tone="info" className={cn("mb-6 max-w-3xl", home && cn(PAGE_CONTAINER, "mt-6"))}>
+            {t("offline.banner")}
+          </Alert>
         ) : null}
-        <main
-          id="main"
-          className={cn(
-            "flex-1 px-4 py-6 md:px-8 md:py-10",
-            variant === "student" && "pb-24 md:pb-10",
-          )}
+        {children}
+      </main>
+      <Dialog
+        open={confirmLogout}
+        onOpenChange={setConfirmLogout}
+        title={t("offline.logoutTitle")}
+        description={t("offline.logoutBody", { count: pending })}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setConfirmLogout(false)}>
+              {t("common.cancel")}
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={!online || !db}
+              onClick={() => {
+                if (db) void flush(db).catch(() => undefined);
+                setConfirmLogout(false);
+              }}
+            >
+              {t("offline.syncNow")}
+            </Button>
+            <Button variant="danger" loading={logout.isPending} onClick={() => logout.mutate()}>
+              {t("offline.logoutAnyway")}
+            </Button>
+          </>
+        }
+      />
+      {variant === "student" ? (
+        <nav
+          aria-label={t("nav.main")}
+          className="border-line bg-surface fixed inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] md:hidden"
         >
-          {isStudent && !online ? (
-            <Alert tone="info" className="mb-6 max-w-3xl">
-              {t("offline.banner")}
-            </Alert>
-          ) : null}
-          {children}
-        </main>
-        <Dialog
-          open={confirmLogout}
-          onOpenChange={setConfirmLogout}
-          title={t("offline.logoutTitle")}
-          description={t("offline.logoutBody", { count: pending })}
-          footer={
-            <>
-              <Button variant="secondary" onClick={() => setConfirmLogout(false)}>
-                {t("common.cancel")}
-              </Button>
-              <Button
-                variant="secondary"
-                disabled={!online || !db}
-                onClick={() => {
-                  if (db) void flush(db).catch(() => undefined);
-                  setConfirmLogout(false);
-                }}
-              >
-                {t("offline.syncNow")}
-              </Button>
-              <Button
-                variant="danger"
-                loading={logout.isPending}
-                onClick={() => logout.mutate()}
-              >
-                {t("offline.logoutAnyway")}
-              </Button>
-            </>
-          }
-        />
-        {variant === "student" ? (
-          <nav
-            aria-label={t("nav.main")}
-            className="border-line bg-surface fixed inset-x-0 bottom-0 z-10 border-t pb-[env(safe-area-inset-bottom)] md:hidden"
-          >
-            <ul className="flex">
-              {nav.map((item) => (
-                <NavEntry
-                  key={item.label}
-                  item={item}
-                  tone="tab"
-                  online={online}
-                />
-              ))}
-            </ul>
-          </nav>
-        ) : null}
-      </div>
+          <ul className="flex">
+            {nav.map((item) => (
+              <NavEntry key={item.label} item={item} tone="tab" online={online} />
+            ))}
+          </ul>
+        </nav>
+      ) : null}
     </div>
   );
 }
 
 export function EmptySpace({ title, body }: { title: string; body: string }) {
   return (
-    <section className="border-line-strong flex max-w-2xl flex-col gap-2 rounded-[var(--radius-lg)] border border-dashed p-6">
+    <section className="border-line-strong flex max-w-2xl flex-col gap-2 rounded-[var(--radius-lg)] border border-dashed p-7">
       <h2 className="font-display text-xl font-semibold">{title}</h2>
       <p className="text-muted">{body}</p>
     </section>

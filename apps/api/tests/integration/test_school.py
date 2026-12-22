@@ -948,6 +948,47 @@ async def test_admin_edits_name_timezone_and_contact(
     assert entry["metadata"]["name"] == {"old": "École A", "new": "Lycée Horizon"}
 
 
+async def test_school_appearance_reaches_every_space(
+    client: AsyncClient, other_client: AsyncClient, owner_db: AsyncSession
+) -> None:
+    school = await _school(owner_db, "École A")
+    school.settings = {"ai_budget": {"monthly_usd": 5}}
+    await owner_db.commit()
+    cls = await make_class(owner_db, school)
+    student = await make_user(owner_db, UserRole.STUDENT, school=school)
+    await enroll(owner_db, cls, student)
+    await _admin(client, owner_db, school)
+    default = (await client.get(API)).json()["appearance"]
+    assert default == {"accent": "petrole", "photo": "library"}
+
+    for bad in ({"accent": "#ff0000"}, {"accent": "indigo", "photo": "https://x.y/z.jpg"}):
+        refused = await client.patch(f"{API}/settings", json={"appearance": bad})
+        assert refused.status_code == 422
+    resp = await client.patch(
+        f"{API}/settings", json={"appearance": {"accent": "bordeaux", "photo": "classroom"}}
+    )
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["appearance"] == {"accent": "bordeaux", "photo": "classroom"}
+    await owner_db.refresh(school)
+    assert school.settings["ai_budget"] == {"monthly_usd": 5}  # platform keys untouched
+    me = (await client.get("/api/v1/me")).json()
+    assert me["school"]["appearance"] == {"accent": "bordeaux", "photo": "classroom"}
+
+    await login(other_client, student.email)
+    memberships = (await other_client.get("/api/v1/me")).json()["memberships"]
+    assert memberships[0]["appearance"] == {"accent": "bordeaux", "photo": "classroom"}
+
+    teacher = await _teacher(owner_db, school, (cls,), ())
+    await login(other_client, teacher.email)
+    assert (await other_client.get("/api/v1/me")).json()["school"]["appearance"]["accent"] == (
+        "bordeaux"
+    )
+    denied = await other_client.patch(
+        f"{API}/settings", json={"appearance": {"accent": "sapin", "photo": "desk"}}
+    )
+    assert denied.status_code == 403
+
+
 async def test_admin_suspends_then_reactivates_a_learner(
     client: AsyncClient, other_client: AsyncClient, owner_db: AsyncSession
 ) -> None:

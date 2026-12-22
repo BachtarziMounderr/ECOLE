@@ -1,34 +1,30 @@
 import { cn } from '@/lib/cn'
 
-/** Monogram: the forgetting curve dips, then a review (saffron dot) lifts it back up. */
-export function LogoMark({ className }: { className?: string }) {
+/**
+ * Monogram: an "L" that turns into a forward line, and the sun dot of a review.
+ * `onAccent`: white tile for the school-coloured header; otherwise a tile in the school colour.
+ */
+export function LogoMark({ className, onAccent = false }: { className?: string; onAccent?: boolean }) {
   return (
-    <svg viewBox="0 0 32 32" aria-hidden="true" className={cn('size-8', className)}>
-      <rect width="32" height="32" rx="8" className="fill-primary" />
+    <svg viewBox="0 0 34 34" aria-hidden="true" className={cn('size-[34px] shrink-0', className)}>
+      <rect width="34" height="34" rx="10" className={onAccent ? 'fill-white' : 'fill-accent'} />
       <path
-        d="M8 7v14.5c0 2 1.2 3.5 3.5 3.5H17"
+        d="M11 8v11a6 6 0 0 0 6 6h7"
         fill="none"
-        strokeWidth="3"
+        strokeWidth="3.6"
         strokeLinecap="round"
-        className="stroke-primary-fg"
+        className={onAccent ? 'stroke-accent' : 'stroke-white'}
       />
-      <path
-        d="M13 11c2.4 4.5 5 6.4 8 6.6"
-        fill="none"
-        strokeWidth="2"
-        strokeLinecap="round"
-        className="stroke-primary-fg/60"
-      />
-      <circle cx="23.5" cy="17.6" r="2.6" className="fill-highlight" />
+      <circle cx="23.5" cy="12.5" r="3.2" className="fill-highlight" />
     </svg>
   )
 }
 
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className, onAccent = false }: { className?: string; onAccent?: boolean }) {
   return (
-    <span className={cn('inline-flex items-center gap-2.5', className)}>
-      <LogoMark />
-      <span className="font-display text-xl font-semibold tracking-tight">Lingua AI</span>
+    <span className={cn('inline-flex items-center gap-3', className)}>
+      <LogoMark onAccent={onAccent} />
+      <span className="font-display text-[1.375rem] font-bold tracking-tight">Lingua AI</span>
     </span>
   )
 }

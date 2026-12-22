@@ -16,8 +16,8 @@ export function AuthLayout({
   const { t } = useTranslation()
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <aside className="bg-primary text-primary-fg dark:bg-[#1C1840] dark:[--color-primary-fg:rgb(243_241_250)] hidden flex-col justify-between p-10 lg:flex xl:p-14">
-        <span className="font-display text-2xl font-semibold">Lingua AI</span>
+      <aside className="bg-accent hidden text-white [--color-primary-fg:rgb(255_255_255)] flex-col justify-between p-10 lg:flex xl:p-14">
+        <Logo onAccent />
         <div className="flex max-w-xl flex-col gap-8">
           <p className="font-display text-4xl leading-tight font-medium xl:text-5xl">
             {t('brand.promise')}

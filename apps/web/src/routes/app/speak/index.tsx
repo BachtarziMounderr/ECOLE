@@ -135,16 +135,16 @@ function Recommended({ overview: o, lang, disabled }: { overview: Overview; lang
   const rec = o.recommendation
   if (!rec) return null
   return (
-    <section aria-labelledby="rec-title" className="bg-sidebar text-sidebar-fg rounded-[var(--radius-lg)] p-6 sm:p-8">
+    <section aria-labelledby="rec-title" className="bg-accent text-white rounded-[var(--radius-lg)] p-6 sm:p-8">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="flex max-w-2xl flex-col gap-2">
-          <p className="text-sidebar-muted flex items-center gap-2 text-sm font-medium">
+          <p className="text-white/80 flex items-center gap-2 text-sm font-medium">
             <Sparkles aria-hidden="true" className="size-4" /> {t('speak.recommended')}
           </p>
           <h2 id="rec-title" className="font-display text-3xl leading-tight font-semibold">
             {rec.situation.title_fr}
           </h2>
-          <p className="text-sidebar-muted">{rec.situation.objective_fr}</p>
+          <p className="text-white/80">{rec.situation.objective_fr}</p>
           <p className="text-sm">{t(`speak.reason.${rec.reason}`)}</p>
           {rec.targets.length ? (
             <ul aria-label={t('speak.targets')} className="mt-1 flex flex-wrap gap-2">

@@ -16,7 +16,7 @@ export function applyStoredTheme() {
   document.documentElement.classList.toggle('dark', initialTheme() === 'dark')
 }
 
-export function ThemeToggle() {
+export function ThemeToggle({ className }: { className?: string }) {
   const { t } = useTranslation()
   const [theme, setTheme] = useState<Theme>(initialTheme)
   useEffect(() => {
@@ -28,6 +28,7 @@ export function ThemeToggle() {
     <Button
       variant="ghost"
       size="icon"
+      className={className}
       onClick={() => setTheme(next)}
       aria-label={next === 'dark' ? t('theme.toDark') : t('theme.toLight')}
     >

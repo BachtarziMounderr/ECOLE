@@ -1,12 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { Figure, PageHeader, Section } from '@/components/layout/page'
+import { Figure, Section } from '@/components/layout/page'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { DashboardBody, Hero, HeroFigures, Panel } from '@/features/dashboard/hero'
 import { api, unwrap } from '@/lib/api'
 import { formatNumber } from '@/lib/format'
+import { schoolPhotoKey, themeFor } from '@/lib/school-theme'
 
 export const Route = createFileRoute('/platform/')({ component: Dashboard })
 
@@ -20,8 +22,24 @@ function Dashboard() {
   const d = query.data
   const n = (v: number | undefined) => (v === undefined ? '' : formatNumber(v))
   return (
-    <div className="flex flex-col gap-8">
-      <PageHeader title={t('home.staff.hello', { name: me.first_name })} description={t('platform.dashboard.description')} />
+    <div className="flex flex-col">
+      <Hero
+        credit={schoolPhotoKey(themeFor(me))}
+        title={t('home.staff.hello', { name: me.first_name })}
+        lead={t('platform.dashboard.description')}
+      >
+        {d ? (
+          <HeroFigures
+            items={[
+              { label: t('platform.dashboard.schoolsActive'), value: n(d.schools_active) },
+              { label: t('platform.dashboard.teachers'), value: n(d.teachers) },
+              { label: t('platform.dashboard.studentsInSchools'), value: n(d.students_in_schools) },
+              { label: t('platform.dashboard.autonomous'), value: n(d.autonomous_learners) },
+            ]}
+          />
+        ) : null}
+      </Hero>
+      <DashboardBody>
       {query.isError ? (
         <Alert tone="error" title={t('common.loadError')}>
           <Button variant="link" onClick={() => void query.refetch()}>
@@ -37,7 +55,7 @@ function Dashboard() {
         </div>
       ) : null}
       {d ? (
-        <>
+        <Panel delay={0.15} className="gap-10">
           <Section title={t('platform.dashboard.schools')}>
             <dl className="grid gap-4 sm:grid-cols-3">
               <Figure label={t('platform.dashboard.schoolsActive')} value={n(d.schools_active)} />
@@ -59,8 +77,9 @@ function Dashboard() {
               <Figure label={t('platform.dashboard.signups7')} value={n(d.signups_7d)} />
             </dl>
           </Section>
-        </>
+        </Panel>
       ) : null}
+      </DashboardBody>
     </div>
   )
 }

@@ -162,15 +162,15 @@ function Result({ conversation: c }: { conversation: Conversation }) {
   const r = c.result
   if (!r) return null
   return (
-    <section aria-labelledby="result-title" className="bg-sidebar text-sidebar-fg flex flex-col gap-3 rounded-[var(--radius-lg)] p-6">
-      <h2 id="result-title" className="text-sidebar-muted text-sm font-medium">
+    <section aria-labelledby="result-title" className="bg-accent text-white flex flex-col gap-3 rounded-[var(--radius-lg)] p-6">
+      <h2 id="result-title" className="text-white/80 text-sm font-medium">
         {t('speak.result.title')}
       </h2>
       <p className="font-display text-4xl font-semibold">{r.score === null ? t('speak.result.noScore') : `${Math.round(r.score)} %`}</p>
       <p>{r.summary_fr}</p>
       {r.notions_to_review.length ? (
         <div className="flex flex-col gap-2">
-          <p className="text-sidebar-muted text-sm">{t('speak.result.toReview', { count: r.notions_to_review.length })}</p>
+          <p className="text-white/80 text-sm">{t('speak.result.toReview', { count: r.notions_to_review.length })}</p>
           <ul className="flex flex-wrap gap-2">
             {r.notions_to_review.map((n) => (
               <li key={n.learner_notion_id} className="rounded-full bg-white/10 px-3 py-1 text-sm">

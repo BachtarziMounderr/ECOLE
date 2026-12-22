@@ -64,7 +64,7 @@ function CoursePath() {
                   lesson.status === 'validated'
                     ? 'bg-success text-white'
                     : lesson.unlocked
-                      ? 'bg-primary text-[rgb(243_239_230)]'
+                      ? 'bg-primary text-[rgb(255_255_255)]'
                       : 'bg-sunken text-muted border-line-strong border'
                 }`}
               >

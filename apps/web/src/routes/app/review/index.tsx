@@ -37,16 +37,16 @@ function Review() {
         <>
           <LanguageTabs languages={active} current={code} to="/app/review" />
           {d ? (
-            <section aria-labelledby="today-title" className="bg-sidebar text-sidebar-fg relative overflow-hidden rounded-[var(--radius-lg)] p-6 sm:p-8">
+            <section aria-labelledby="today-title" className="bg-accent text-white relative overflow-hidden rounded-[var(--radius-lg)] p-6 sm:p-8">
               <div className="flex flex-wrap items-end justify-between gap-6">
                 <div className="flex max-w-xl flex-col gap-2">
-                  <h2 id="today-title" className="text-sidebar-muted text-sm font-medium">
+                  <h2 id="today-title" className="text-white/80 text-sm font-medium">
                     {t('memory.today', { language: current.name_fr })}
                   </h2>
                   <p className="font-display text-4xl leading-tight font-semibold sm:text-5xl">
                     {toDo ? t('memory.toReview', { count: toDo }) : t('memory.allDone')}
                   </p>
-                  <p className="text-sidebar-muted">
+                  <p className="text-white/80">
                     {toDo
                       ? t('memory.split', { due: d.due_count, fresh: d.new_count })
                       : d.next_due_at

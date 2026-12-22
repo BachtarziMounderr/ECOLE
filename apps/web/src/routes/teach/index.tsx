@@ -1,26 +1,28 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { BookOpen, FileSpreadsheet, Ticket, Users } from 'lucide-react'
+import { ArrowRight, BookOpen, FileSpreadsheet, Ticket, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Section } from '@/components/layout/page'
-import { PhotoCredits, coverFor } from '@/components/media/photos'
 import { Alert } from '@/components/ui/alert'
+import { LevelBadge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
-import { ClassCover } from '@/features/dashboard/class-cover'
-import { Hero, HeroFigures } from '@/features/dashboard/hero'
-import { FollowSummary, useFollowDashboard } from '@/features/follow/follow'
-import { can, useClassOptions } from '@/features/school/shared'
+import { AlertsPanel, DifficultNotionsPanel, FollowBlock } from '@/features/dashboard/follow-panels'
+import { DashboardBody, HERO_ACTION, Hero, HeroFigures, Panel } from '@/features/dashboard/hero'
+import { useFollowDashboard } from '@/features/follow/follow'
+import { can, languageName, useClassOptions } from '@/features/school/shared'
 import { formatNumber } from '@/lib/format'
+import { schoolPhotoKey, themeFor } from '@/lib/school-theme'
 
 export const Route = createFileRoute('/teach/')({ component: Home })
 
 function Home() {
   const { t } = useTranslation()
   const { me } = Route.useRouteContext()
+  const theme = themeFor(me)
   const classes = useClassOptions(me)
   const follow = useFollowDashboard('teach')
   const list = classes.data ?? []
   const enrolments = list.reduce((n, c) => n + c.students_count, 0)
   const groups = list.reduce((n, c) => n + c.groups.length, 0)
+  const activity = new Map((follow.data?.classes ?? []).map((c) => [c.id, c]))
   const actions = [
     { to: '/content/courses' as const, icon: BookOpen, label: t('nav.teacher.courses'), body: t('dashboard.teacher.coursesBody') },
     { to: '/teach/students' as const, icon: Users, label: t('dashboard.teacher.students'), body: t('dashboard.teacher.studentsBody') },
@@ -32,8 +34,49 @@ function Home() {
       : []),
   ]
   return (
-    <div className="flex flex-col gap-10">
-      <Hero photo="hero-teacher" title={t('home.staff.hello', { name: me.first_name })} lead={me.school?.name}>
+    <div className="flex flex-col">
+      <Hero
+        credit={schoolPhotoKey(theme)}
+        title={t('home.staff.hello', { name: me.first_name })}
+        lead={me.school?.name}
+        actions={
+          <>
+            <Link to="/content/courses" className={HERO_ACTION.main}>
+              {t('dashboard.teacher.coursesCta')}
+            </Link>
+            <Link to="/teach/students" className={HERO_ACTION.second}>
+              {t('dashboard.teacher.students')}
+            </Link>
+          </>
+        }
+        aside={
+          <section
+            aria-labelledby="actions-title"
+            className="rise bg-surface text-fg flex max-w-[540px] flex-[1_1_420px] flex-col gap-2 rounded-[var(--radius-lg)] p-6 shadow-[0_30px_70px_-30px_rgb(8_20_26/0.55)]"
+            style={{ animationDelay: '0.15s' }}
+          >
+            <h2 id="actions-title" className="font-display px-4 pt-1 pb-2 text-[1.625rem] font-semibold tracking-[-0.02em]">
+              {t('dashboard.teacher.actions')}
+            </h2>
+            <ul className="flex flex-col gap-1">
+              {actions.map(({ to, icon: Icon, label, body }) => (
+                <li key={to}>
+                  <Link to={to} className="hover:bg-soft group flex items-center gap-4 rounded-[18px] px-4 py-3.5 transition-colors">
+                    <span className="bg-soft text-primary grid size-11 shrink-0 place-items-center rounded-[14px]">
+                      <Icon aria-hidden="true" className="size-5" />
+                    </span>
+                    <span className="flex flex-col">
+                      <strong className="font-semibold">{label}</strong>
+                      <span className="text-muted text-[0.9375rem]">{body}</span>
+                    </span>
+                    <ArrowRight aria-hidden="true" className="text-muted ms-auto size-5 shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-1 rtl:-scale-x-100" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        }
+      >
         {classes.isSuccess ? (
           <HeroFigures
             items={[
@@ -44,93 +87,65 @@ function Home() {
           />
         ) : null}
       </Hero>
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <Section title={t('teach.home.classes')}>
+      <DashboardBody>
+        <section aria-labelledby="classes-title" className="flex flex-col gap-4">
+          <h2 id="classes-title" className="sr-only">
+            {t('teach.home.classes')}
+          </h2>
           {classes.isError ? <Alert tone="error">{t('common.loadError')}</Alert> : null}
-          {classes.isPending ? <Skeleton className="h-56" /> : null}
+          {classes.isPending ? <Skeleton className="h-48 rounded-[var(--radius-lg)]" /> : null}
           {classes.isSuccess && list.length === 0 ? (
-            <p className="border-line-strong text-muted rounded-[var(--radius-lg)] border border-dashed p-6">{t('teach.home.noClass')}</p>
+            <Panel>
+              <p className="text-muted">{t('teach.home.noClass')}</p>
+            </Panel>
           ) : null}
           {list.length ? (
-            <>
-              <ul className="grid gap-5 sm:grid-cols-2">
-                {list.map((c) => (
-                  <ClassCover
-                    key={c.id}
-                    id={c.id}
-                    name={c.name}
-                    languageCode={c.language_code}
-                    level={c.cefr_level}
-                    meta={
-                      <p>
+            <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(340px,100%),1fr))] gap-6">
+              {list.map((c, i) => {
+                const a = activity.get(c.id)
+                return (
+                  <li key={c.id} className="flex">
+                    <Panel as="div" delay={0.25 + i * 0.05} className="flex-1 gap-1">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <h3 className="font-display text-[1.75rem] leading-tight font-semibold tracking-[-0.02em]">{c.name}</h3>
+                        <span className="text-primary shrink-0 font-semibold">{languageName(c.language_code)}</span>
+                      </div>
+                      <p className="text-muted flex flex-wrap items-center gap-2">
+                        <LevelBadge level={c.cefr_level} />
                         {t('teach.home.students', { count: c.students_count })}
                         {c.groups.length ? `, ${t('school.classes.groupsCount', { count: c.groups.length })}` : ''}
                       </p>
-                    }
-                    footer={
-                      <span className="flex flex-wrap gap-x-4 gap-y-1">
-                        <Link
-                          to="/teach/students"
-                          search={{ class: c.id }}
-                          className="text-primary text-sm font-medium underline-offset-4 hover:underline"
-                        >
+                      {a ? <p className="text-muted text-sm">{t('dashboard.teacher.activeShare', { active: a.active_students_7d, total: a.students })}</p> : null}
+                      <span aria-hidden="true" className="min-h-4 flex-1" />
+                      <div className="bg-soft mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[18px] px-4 py-3">
+                        <Link to="/teach/students" search={{ class: c.id }} className="text-primary font-semibold underline-offset-4 hover:underline">
                           {t('dashboard.teacher.seeClass', { name: c.name })}
                         </Link>
                         <Link
                           to="/teach/follow/$classId"
                           params={{ classId: c.id }}
-                          className="text-primary text-sm font-medium underline-offset-4 hover:underline"
+                          aria-label={t('dashboard.teacher.followOf', { name: c.name })}
+                          className="text-primary font-semibold underline-offset-4 hover:underline"
                         >
                           {t('follow.seeClass')}
                         </Link>
-                      </span>
-                    }
-                  />
-                ))}
-              </ul>
-              <PhotoCredits keys={list.map((c) => coverFor(c.language_code, c.id))} className="text-muted" />
-            </>
-          ) : null}
-        </Section>
-        <aside className="flex flex-col gap-10" aria-label={t('dashboard.aside')}>
-          <section aria-labelledby="actions-title" className="flex flex-col gap-3">
-            <h2 id="actions-title" className="font-display text-lg font-semibold">
-              {t('dashboard.teacher.actions')}
-            </h2>
-            <ul className="flex flex-col gap-2">
-              {actions.map(({ to, icon: Icon, label, body }) => (
-                <li key={to}>
-                  <Link
-                    to={to}
-                    className="border-line bg-surface hover:border-primary/40 flex gap-3 rounded-[var(--radius-lg)] border p-4 transition-colors"
-                  >
-                    <span className="bg-primary/10 text-primary grid size-9 shrink-0 place-items-center rounded-[var(--radius-md)]">
-                      <Icon aria-hidden="true" className="size-5" />
-                    </span>
-                    <span className="flex flex-col gap-0.5">
-                      <span className="font-medium">{label}</span>
-                      <span className="text-muted text-sm">{body}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
+                      </div>
+                    </Panel>
+                  </li>
+                )
+              })}
             </ul>
-          </section>
-        </aside>
-      </div>
-      <Section
-        title={t('follow.title')}
-        description={t('follow.descriptionTeacher')}
-        actions={
-          <Link to="/teach/follow" className="text-primary text-sm font-medium underline-offset-4 hover:underline">
-            {t('follow.open')}
-          </Link>
-        }
-      >
-        {follow.isError ? <Alert tone="error">{t('common.loadError')}</Alert> : null}
-        {follow.isPending ? <Skeleton className="h-40" /> : null}
-        {follow.data ? <FollowSummary space="teach" data={follow.data} compact /> : null}
-      </Section>
+          ) : null}
+        </section>
+        <FollowBlock space="teach">
+          {(data) => (
+            <div className="flex flex-wrap gap-6">
+              <AlertsPanel space="teach" data={data} className="min-w-0 flex-[999_1_640px]" />
+              <DifficultNotionsPanel data={data} className="flex-[1_1_340px]" />
+            </div>
+          )}
+        </FollowBlock>
+      </DashboardBody>
     </div>
   )
 }

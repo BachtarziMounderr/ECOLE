@@ -594,6 +594,67 @@
         "title": "AnswerResult",
         "type": "object"
       },
+      "Appearance": {
+        "properties": {
+          "accent": {
+            "default": "petrole",
+            "enum": [
+              "petrole",
+              "indigo",
+              "bordeaux",
+              "sapin",
+              "outremer",
+              "ardoise"
+            ],
+            "title": "Accent",
+            "type": "string"
+          },
+          "photo": {
+            "default": "library",
+            "enum": [
+              "library",
+              "classroom",
+              "desk"
+            ],
+            "title": "Photo",
+            "type": "string"
+          }
+        },
+        "title": "Appearance",
+        "type": "object"
+      },
+      "AppearanceIn": {
+        "additionalProperties": false,
+        "properties": {
+          "accent": {
+            "enum": [
+              "petrole",
+              "indigo",
+              "bordeaux",
+              "sapin",
+              "outremer",
+              "ardoise"
+            ],
+            "title": "Accent",
+            "type": "string"
+          },
+          "photo": {
+            "enum": [
+              "library",
+              "classroom",
+              "desk"
+            ],
+            "title": "Photo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accent",
+          "photo"
+        ],
+        "title": "AppearanceIn",
+        "type": "object"
+      },
       "AssessmentOut": {
         "properties": {
           "attempt_id": {
@@ -5876,6 +5937,9 @@
       },
       "MembershipRef": {
         "properties": {
+          "appearance": {
+            "$ref": "#/components/schemas/Appearance"
+          },
           "school_id": {
             "format": "uuid",
             "title": "School Id",
@@ -5888,7 +5952,8 @@
         },
         "required": [
           "school_id",
-          "school_name"
+          "school_name",
+          "appearance"
         ],
         "title": "MembershipRef",
         "type": "object"
@@ -8440,6 +8505,9 @@
       },
       "SchoolOut": {
         "properties": {
+          "appearance": {
+            "$ref": "#/components/schemas/Appearance"
+          },
           "contact_email": {
             "anyOf": [
               {
@@ -8477,7 +8545,8 @@
           "name",
           "contact_email",
           "timezone",
-          "languages"
+          "languages",
+          "appearance"
         ],
         "title": "SchoolOut",
         "type": "object"
@@ -8532,6 +8601,9 @@
       },
       "SchoolRef": {
         "properties": {
+          "appearance": {
+            "$ref": "#/components/schemas/Appearance"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -8544,7 +8616,8 @@
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "appearance"
         ],
         "title": "SchoolRef",
         "type": "object"
@@ -8552,6 +8625,16 @@
       "SchoolSettingsIn": {
         "additionalProperties": false,
         "properties": {
+          "appearance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppearanceIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "contact_email": {
             "anyOf": [
               {

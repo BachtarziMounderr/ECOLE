@@ -14,6 +14,9 @@ export default defineConfig({
   use: {
     baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:8088',
     trace: 'retain-on-failure',
+    // Entrance animations fade cards in: axe would measure contrast mid-fade. The app honours
+    // prefers-reduced-motion (index.css), so the checks see the final rendering.
+    reducedMotion: 'reduce',
   },
   projects: [
     { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },

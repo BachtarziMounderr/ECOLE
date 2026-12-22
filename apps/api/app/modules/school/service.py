@@ -33,6 +33,8 @@ from app.modules.school.schemas import (
     SchoolOut,
     SchoolSettingsIn,
 )
+from app.modules.schools.appearance import SETTINGS_KEY as APPEARANCE_KEY
+from app.modules.schools.appearance import Appearance, appearance_of
 from app.modules.schools.models import School, SchoolLanguage
 
 
@@ -67,6 +69,7 @@ async def get_school(session: AsyncSession, principal: Principal) -> SchoolOut:
         contact_email=school.contact_email,
         timezone=school.timezone,
         languages=await _languages(session, school.id),
+        appearance=appearance_of(school.settings),
     )
 
 
@@ -92,6 +95,13 @@ async def update_settings(
         if contact != school.contact_email:
             changes["contact_email"] = {"old": school.contact_email, "new": contact}
             school.contact_email = contact
+    if data.appearance is not None:
+        old = appearance_of(school.settings)
+        new = Appearance(accent=data.appearance.accent, photo=data.appearance.photo)
+        if new != old:
+            changes["appearance"] = {"old": old.model_dump(), "new": new.model_dump()}
+            # A new dict: the platform's keys (AI budget) stay, and SQLAlchemy sees the change.
+            school.settings = {**(school.settings or {}), APPEARANCE_KEY: new.model_dump()}
     await session.flush()
     if changes:
         await scope.audit_school(

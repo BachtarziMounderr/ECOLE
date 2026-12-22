@@ -45,6 +45,7 @@ from app.modules.organization.models import (
     SchoolMembership,
     TeacherPermissionGrant,
 )
+from app.modules.schools.appearance import appearance_of
 from app.modules.schools.models import School, SchoolStatus
 
 LOCK_AFTER_FAILURES = 5
@@ -703,11 +704,13 @@ async def build_me(session: AsyncSession, user: User) -> MeOut:
     if user.school_id is not None:
         school = await session.get(School, user.school_id)
         if school is not None:
-            school_ref = SchoolRef(id=school.id, name=school.name)
+            school_ref = SchoolRef(
+                id=school.id, name=school.name, appearance=appearance_of(school.settings)
+            )
     memberships: list[MembershipRef] = []
     if user.role == UserRole.STUDENT:
         rows = await session.execute(
-            select(School.id, School.name)
+            select(School.id, School.name, School.settings)
             .join(SchoolMembership, SchoolMembership.school_id == School.id)
             .where(
                 SchoolMembership.user_id == user.id,
@@ -716,7 +719,12 @@ async def build_me(session: AsyncSession, user: User) -> MeOut:
             )
         )
         memberships = sorted(
-            (MembershipRef(school_id=r.id, school_name=r.name) for r in rows),
+            (
+                MembershipRef(
+                    school_id=r.id, school_name=r.name, appearance=appearance_of(r.settings)
+                )
+                for r in rows
+            ),
             key=lambda m: collation_key(m.school_name),
         )
     return MeOut(

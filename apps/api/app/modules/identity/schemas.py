@@ -6,6 +6,8 @@ from zoneinfo import available_timezones
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
+from app.modules.schools.appearance import Appearance
+
 USERNAME_PATTERN = r"^[A-Za-z0-9_.-]{3,30}$"
 
 
@@ -21,11 +23,13 @@ class LoginIn(StrictModel):
 class SchoolRef(BaseModel):
     id: uuid.UUID
     name: str
+    appearance: Appearance
 
 
 class MembershipRef(BaseModel):
     school_id: uuid.UUID
     school_name: str
+    appearance: Appearance
 
 
 class MeOut(BaseModel):

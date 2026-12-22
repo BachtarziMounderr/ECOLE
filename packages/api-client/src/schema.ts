@@ -2956,6 +2956,34 @@ export interface components {
             /** Score */
             score: number;
         };
+        /** Appearance */
+        Appearance: {
+            /**
+             * Accent
+             * @default petrole
+             * @enum {string}
+             */
+            accent: "petrole" | "indigo" | "bordeaux" | "sapin" | "outremer" | "ardoise";
+            /**
+             * Photo
+             * @default library
+             * @enum {string}
+             */
+            photo: "library" | "classroom" | "desk";
+        };
+        /** AppearanceIn */
+        AppearanceIn: {
+            /**
+             * Accent
+             * @enum {string}
+             */
+            accent: "petrole" | "indigo" | "bordeaux" | "sapin" | "outremer" | "ardoise";
+            /**
+             * Photo
+             * @enum {string}
+             */
+            photo: "library" | "classroom" | "desk";
+        };
         /** AssessmentOut */
         AssessmentOut: {
             /**
@@ -4880,6 +4908,7 @@ export interface components {
         };
         /** MembershipRef */
         MembershipRef: {
+            appearance: components["schemas"]["Appearance"];
             /**
              * School Id
              * Format: uuid
@@ -5778,6 +5807,7 @@ export interface components {
         };
         /** SchoolOut */
         SchoolOut: {
+            appearance: components["schemas"]["Appearance"];
             /** Contact Email */
             contact_email: string | null;
             /**
@@ -5803,6 +5833,7 @@ export interface components {
         };
         /** SchoolRef */
         SchoolRef: {
+            appearance: components["schemas"]["Appearance"];
             /**
              * Id
              * Format: uuid
@@ -5813,6 +5844,7 @@ export interface components {
         };
         /** SchoolSettingsIn */
         SchoolSettingsIn: {
+            appearance?: components["schemas"]["AppearanceIn"] | null;
             /** Contact Email */
             contact_email?: string | null;
             /** Name */

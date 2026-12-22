@@ -136,6 +136,14 @@ export async function correctedNow(db: LinguaDb): Promise<string> {
   return new Date(Date.now() + (typeof offset === 'number' ? offset : 0)).toISOString()
 }
 
+/** Last createdAt handed out: events of the same millisecond keep the order they were made in. */
+let lastCreatedMs = 0
+
+function nextCreatedAt(): string {
+  lastCreatedMs = Math.max(Date.now(), lastCreatedMs + 1)
+  return new Date(lastCreatedMs).toISOString()
+}
+
 export async function enqueue(
   db: LinguaDb,
   event: Pick<OutboxEvent, 'type' | 'payload' | 'language' | 'label' | 'exerciseType'>,
@@ -144,7 +152,7 @@ export async function enqueue(
     ...event,
     id: crypto.randomUUID(),
     occurredAt: await correctedNow(db),
-    createdAt: new Date().toISOString(),
+    createdAt: nextCreatedAt(),
     status: 'pending',
   }
   await db.outbox.add(row)

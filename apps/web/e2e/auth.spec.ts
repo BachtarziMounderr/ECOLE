@@ -49,7 +49,8 @@ test('a student lands in the student space, sees their schools, and can log out'
 
 for (const [key, path, heading] of [
   ['prof.anglais', '/teach', 'Bonjour Samir'],
-  ['admin.tassili', '/school', 'Bonjour Lydia'],
+  // The administration's home is titled with the school's name (school appearance, 2026-12-22).
+  ['admin.tassili', '/school', 'Institut Tassili'],
 ] as const) {
   test(`${key} lands in ${path}`, async ({ page }) => {
     await login(page, key)
@@ -150,7 +151,7 @@ test('autonomous signup → e-mail confirmation → first login', async ({ page 
   await page.getByRole('link', { name: 'Aller à mon espace' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Bonjour Malik' })).toBeVisible()
   await expect(page.getByText('Tu apprends en autonomie.')).toBeVisible()
-  const languages = page.getByRole('complementary').getByRole('listitem')
+  const languages = page.getByRole('region', { name: 'Mes langues' }).getByRole('listitem')
   await expect(languages.filter({ hasText: 'Allemand' }).getByText('A1')).toBeVisible()
 
   // My languages: each one with its level and paths; a stopped language can be resumed.

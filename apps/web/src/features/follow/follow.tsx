@@ -50,7 +50,7 @@ export function ClassLink({ space, classId, children, className }: { space: Spac
   )
 }
 
-function StudentLink({ space, classId, studentId, children }: { space: Space; classId: string; studentId: string; children: ReactNode }) {
+export function StudentLink({ space, classId, studentId, children }: { space: Space; classId: string; studentId: string; children: ReactNode }) {
   return space === 'teach' ? (
     <Link to="/teach/follow/$classId/$studentId" params={{ classId, studentId }} className={linkClass}>
       {children}

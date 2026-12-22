@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { TextField } from '@/components/ui/field'
 import { SelectField } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
+import { AppearanceEditor } from '@/features/school/appearance'
 import { refreshSchool } from '@/features/school/shared'
 import { api, unwrap } from '@/lib/api'
 import { errorMessage } from '@/lib/errors'
@@ -89,6 +90,7 @@ function SettingsPage() {
           </Button>
         </form>
       </Section>
+      <AppearanceEditor id="apparence-reglages" />
       <Languages active={s.languages.filter((l) => l.is_active).map((l) => l.code)} all={s.languages} />
     </div>
   )

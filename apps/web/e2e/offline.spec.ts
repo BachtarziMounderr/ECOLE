@@ -47,7 +47,7 @@ test('offline reviews and exercises are sent when the connection comes back', as
   await expect(page.getByText(/Vous êtes hors ligne\./)).toBeVisible()
   // Pages that need the server say so instead of failing.
   const nav = page.getByRole('navigation', { name: 'Navigation principale' }).first()
-  await expect(nav.locator('[aria-disabled="true"]', { hasText: 'Apprendre' })).toBeVisible()
+  await expect(nav.locator('[aria-disabled="true"]', { hasText: 'Mes cours' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Mettre à jour' }).first()).toBeDisabled()
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/p13-offline.png`, fullPage: true })
 

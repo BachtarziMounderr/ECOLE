@@ -10,13 +10,14 @@ import { LevelBadge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
-import { speak } from '@/features/content/blocks'
+import { useSpeak } from '@/features/content/blocks'
 import { MEMORY_KEY } from '@/features/memory/memory'
 import { conversationKey, draftKey, SPEAK_KEY, type Conversation, type Message } from '@/features/speak/speak'
 import { PROPOSALS_KEY } from '@/features/progress/level'
 import { api, unwrap } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { errorMessage } from '@/lib/errors'
+import { speechSupported } from '@/lib/speech'
 
 export const Route = createFileRoute('/app/speak/$conversationId')({ component: ConversationPage })
 
@@ -211,7 +212,8 @@ function Thread({ conversation: c }: { conversation: Conversation }) {
 function Bubble({ message: m, conversation: c }: { message: Message; conversation: Conversation }) {
   const { t } = useTranslation()
   const mine = m.role === 'user'
-  const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
+  const speak = useSpeak()
+  const canSpeak = speechSupported()
   return (
     <>
       <div
@@ -230,7 +232,7 @@ function Bubble({ message: m, conversation: c }: { message: Message; conversatio
             variant="ghost"
             size="sm"
             disabled={!canSpeak}
-            onClick={() => speak(m.content, c.language_code, { rate: c.tts_rate, voice: c.tts_voice })}
+            onClick={() => void speak(m.content, c.language_code, { rate: c.tts_rate, voice: c.tts_voice })}
             title={canSpeak ? undefined : t('content.block.noSpeech')}
           >
             <Volume2 /> {canSpeak ? t('speak.listen') : t('content.block.noSpeech')}

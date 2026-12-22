@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { FileText, Volume2 } from 'lucide-react'
-import { useId, useState, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useId, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Alert } from '@/components/ui/alert'
@@ -11,6 +11,8 @@ import { TextField } from '@/components/ui/field'
 import { SelectField } from '@/components/ui/select'
 import { api, unwrap } from '@/lib/api'
 import { errorMessage } from '@/lib/errors'
+import { languageName } from '@/features/school/shared'
+import { speakIn, speechSupported } from '@/lib/speech'
 import { BLOCK_KINDS, fieldErrors, refreshContent, type BlockKind, type BlockOut } from './model'
 import { RichText } from './rich-text'
 
@@ -18,35 +20,29 @@ type Json = Record<string, unknown>
 type VocabularyItem = { term: string; translation: string; example?: string }
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
 
-/** Speech synthesis voices are matched on the course language (REQ-CNT-008: audio by TTS).
- * `voice` is the language's default voice set by the platform (a voice name or a BCP 47 tag);
- * `rate` follows the learner's level in conversations (AI_ARCHITECTURE §6). */
-export function speak(text: string, language: string, options: { rate?: number; voice?: string | null } = {}) {
-  if (!('speechSynthesis' in window)) return false
-  window.speechSynthesis.cancel()
-  const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = language === 'de' ? 'de-DE' : 'en-GB'
-  const wanted = options.voice?.toLowerCase()
-  if (wanted) {
-    const voices = window.speechSynthesis.getVoices()
-    const voice = voices.find((v) => v.name.toLowerCase() === wanted) ?? voices.find((v) => v.lang.toLowerCase() === wanted)
-    if (voice) {
-      utterance.voice = voice
-      utterance.lang = voice.lang
-    } else if (/^[a-z]{2,3}-[a-z]{2}$/.test(wanted)) {
-      utterance.lang = options.voice ?? utterance.lang
-    }
-  }
-  if (options.rate) utterance.rate = options.rate
-  window.speechSynthesis.speak(utterance)
-  return true
+/** Reads text aloud with a voice of the course language (REQ-CNT-008: audio by TTS), never
+ * with the device's default voice (`lib/speech.ts`). `voice` is the language's default voice
+ * set by the platform; `rate` follows the learner's level in conversations (AI_ARCHITECTURE §6).
+ * When the device has no voice for the language, the learner is told how to add one. */
+export function useSpeak() {
+  const { t } = useTranslation()
+  return useCallback(
+    async (text: string, language: string, options: { rate?: number; voice?: string | null } = {}) => {
+      const result = await speakIn(text, language, options)
+      if (result === 'no_voice') toast.error(t('content.block.noVoice', { language: languageName(language).toLowerCase() }), { duration: 8000 })
+      if (result === 'unsupported') toast.error(t('content.block.noSpeech'))
+      return result
+    },
+    [t],
+  )
 }
 
 export function ListenButton({ text, language }: { text: string; language: string }) {
   const { t } = useTranslation()
-  const supported = typeof window !== 'undefined' && 'speechSynthesis' in window
+  const speak = useSpeak()
+  const supported = speechSupported()
   return (
-    <Button type="button" variant="secondary" size="sm" disabled={!supported} onClick={() => speak(text, language)}>
+    <Button type="button" variant="secondary" size="sm" disabled={!supported} onClick={() => void speak(text, language)}>
       <Volume2 /> {supported ? t('content.block.listen') : t('content.block.noSpeech')}
     </Button>
   )

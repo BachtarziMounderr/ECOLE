@@ -86,7 +86,7 @@ test('a learner practises, fails the assessment, reinforces, passes and unlocks 
 
   await login(page, 'amel')
   await expect(page).toHaveURL(/\/app$/)
-  await page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Apprendre' }).click()
+  await page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Mes cours' }).click()
   await page.getByRole('link', { name: `Ouvrir ${title}` }).click()
   await expect(page.getByText('Leçons validées : 0 sur 2')).toBeVisible()
   await expect(page.getByText('Negative sentences')).toBeVisible()

@@ -16,7 +16,8 @@ import { PublicationBadge, ScopeBadge } from '@/features/content/badges'
 import { CourseDialog } from '@/features/content/course-dialog'
 import { LessonDialog } from '@/features/content/lesson-dialog'
 import { courseQueryKey, fieldErrors, isStaff, moved, refreshContent, type CourseDetail } from '@/features/content/model'
-import { className, languageName, useClassOptions } from '@/features/school/shared'
+import { className, languageName, useClassOptions, type ClassOut } from '@/features/school/shared'
+import { canInvite, CreateCourseDialog, InviteDialog } from '@/features/teach/invite'
 import { api, ApiError, unwrap } from '@/lib/api'
 import { errorMessage } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
@@ -276,6 +277,11 @@ function Assignments({ me, course }: { me: Me; course: CourseDetail }) {
   const classes = useClassOptions(me)
   const [classId, setClassId] = useState('')
   const [groupId, setGroupId] = useState('')
+  const [openingClass, setOpeningClass] = useState(false)
+  const [inviting, setInviting] = useState<ClassOut | null>(null)
+  const classById = new Map((classes.data ?? []).map((c) => [c.id, c]))
+  // A teacher opens a class for this course and gets its link (DEC-084); a class course only.
+  const canOpenClass = me.role === 'teacher' && course.scope === 'class'
   const key = ['content', 'assignments', course.id]
   const assignments = useQuery({
     queryKey: key,
@@ -328,9 +334,19 @@ function Assignments({ me, course }: { me: Me; course: CourseDetail }) {
                 <td>{a.group_name ?? t('content.assign.wholeClass')}</td>
                 <td>{formatDate(a.assigned_at)}</td>
                 <td className="text-end">
-                  <Button variant="ghost" size="sm" loading={remove.isPending && remove.variables === a.id} onClick={() => remove.mutate(a.id)}>
-                    {t('content.assign.remove')}
-                  </Button>
+                  <div className="flex flex-wrap justify-end gap-2">
+                    {(() => {
+                      const cls = classById.get(a.class_id)
+                      return cls && cls.status === 'active' && canInvite(me, cls) ? (
+                        <Button variant="secondary" size="sm" onClick={() => setInviting(cls)} aria-label={t('teach.invite.of', { name: cls.name })}>
+                          {t('teach.invite.short')}
+                        </Button>
+                      ) : null
+                    })()}
+                    <Button variant="ghost" size="sm" loading={remove.isPending && remove.variables === a.id} onClick={() => remove.mutate(a.id)}>
+                      {t('content.assign.remove')}
+                    </Button>
+                  </div>
                 </td>
               </tr>
             ))}
@@ -373,6 +389,16 @@ function Assignments({ me, course }: { me: Me; course: CourseDetail }) {
         <p className="text-muted text-sm">{t('content.assign.noClass', { language: languageName(course.language_code) })}</p>
       )}
       {assign.isError ? <Alert tone="error">{errorMessage(assign.error, t)}</Alert> : null}
+      {canOpenClass ? (
+        <div className="border-line flex flex-col items-start gap-2 border-t pt-4">
+          <p className="text-muted text-sm">{t('teach.create.forCourseLead')}</p>
+          <Button variant="secondary" onClick={() => setOpeningClass(true)}>
+            {t('teach.create.forCourseCta')}
+          </Button>
+        </div>
+      ) : null}
+      {openingClass ? <CreateCourseDialog me={me} course={course} onClose={() => setOpeningClass(false)} /> : null}
+      {inviting ? <InviteDialog cls={inviting} onClose={() => setInviting(null)} /> : null}
     </Section>
   )
 }

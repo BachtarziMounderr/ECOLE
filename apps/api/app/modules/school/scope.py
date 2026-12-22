@@ -85,6 +85,31 @@ async def class_in_scope(
     return cls
 
 
+async def invite_class_in_scope(
+    session: AsyncSession, principal: Principal, class_id: uuid.UUID
+) -> SchoolClass:
+    """Invitation codes of a class (DEC-005, DEC-084): the school admin; a teacher of the
+    class who holds `students.invite`; or the teacher who created the class themself."""
+    cls = await class_in_scope(session, principal, class_id)
+    if principal.role == UserRole.TEACHER and cls.created_by != principal.user_id:
+        require(principal, TeacherPermission.STUDENTS_INVITE)
+    return cls
+
+
+async def teacher_invite_class_ids(session: AsyncSession, principal: Principal) -> set[uuid.UUID]:
+    """Classes whose codes a teacher manages: all of theirs with the permission, otherwise
+    those they created."""
+    ids = await teacher_class_ids(session, principal)
+    if principal.has_permission(TeacherPermission.STUDENTS_INVITE) or not ids:
+        return ids
+    rows = await session.execute(
+        select(SchoolClass.id).where(
+            SchoolClass.id.in_(ids), SchoolClass.created_by == principal.user_id
+        )
+    )
+    return set(rows.scalars().all())
+
+
 async def group_of_class(
     session: AsyncSession, cls: SchoolClass, group_id: uuid.UUID | None
 ) -> ClassGroup | None:

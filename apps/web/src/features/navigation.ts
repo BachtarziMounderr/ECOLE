@@ -28,8 +28,9 @@ export function teacherNav(me: Me, t: TFunction): NavItem[] {
     { label: t('nav.teacher.students'), icon: Users, to: '/teach/students' },
     { label: t('nav.teacher.courses'), icon: BookOpen, to: '/content/courses' },
     { label: t('nav.content.documents'), icon: FileText, to: '/content/documents' },
+    // Every teacher invites to the classes they open (DEC-084); `students.invite` widens it.
+    { label: t('nav.teacher.invitations'), icon: Ticket, to: '/teach/invitations' },
     // Delegated permissions (§11, §23): absent = entry hidden, the action is not theirs.
-    ...(can(me, 'students.invite') ? [{ label: t('nav.teacher.invitations'), icon: Ticket, to: '/teach/invitations' }] : []),
     ...(can(me, 'students.import_csv') ? [{ label: t('nav.teacher.imports'), icon: FileSpreadsheet, to: '/teach/imports' }] : []),
     { label: t('nav.teacher.tracking'), icon: ChartLine, to: '/teach/follow' },
   ]

@@ -2643,7 +2643,8 @@ export interface paths {
         /** My Classes */
         get: operations["my_classes_api_v1_teach_classes_get"];
         put?: never;
-        post?: never;
+        /** Open Class */
+        post: operations["open_class_api_v1_teach_classes_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2693,6 +2694,23 @@ export interface paths {
         };
         /** Teach Dashboard */
         get: operations["teach_dashboard_api_v1_teach_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teach/languages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Teach Languages */
+        get: operations["teach_languages_api_v1_teach_languages_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3283,6 +3301,8 @@ export interface components {
             academic_year: string | null;
             /** Cefr Level */
             cefr_level: string;
+            /** Created By */
+            created_by?: string | null;
             /** Description */
             description: string | null;
             /** Groups */
@@ -4356,6 +4376,8 @@ export interface components {
         LearnerCourse: {
             /** Cefr Level */
             cefr_level: string;
+            /** Class Ids */
+            class_ids?: string[];
             /** Description */
             description: string | null;
             /**
@@ -4390,6 +4412,8 @@ export interface components {
         LearnerCourseDetail: {
             /** Cefr Level */
             cefr_level: string;
+            /** Class Ids */
+            class_ids?: string[];
             /** Description */
             description: string | null;
             /**
@@ -6475,6 +6499,23 @@ export interface components {
             learner_notion_id: string;
             /** Usage */
             usage?: ("correct" | "used_with_error" | "not_used") | null;
+        };
+        /**
+         * TeacherClassCreate
+         * @description A teacher opens a class (� un cours �) of their own: language and level (DEC-084).
+         */
+        TeacherClassCreate: {
+            /**
+             * Cefr Level
+             * @enum {string}
+             */
+            cefr_level: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+            /** Description */
+            description?: string | null;
+            /** Language Code */
+            language_code: string;
+            /** Name */
+            name: string;
         };
         /** TeacherIdsIn */
         TeacherIdsIn: {
@@ -12533,6 +12574,39 @@ export interface operations {
             };
         };
     };
+    open_class_api_v1_teach_classes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeacherClassCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     class_follow_api_v1_teach_classes__class_id__follow_get: {
         parameters: {
             query?: never;
@@ -12612,6 +12686,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FollowDashboardOut"];
+                };
+            };
+        };
+    };
+    teach_languages_api_v1_teach_languages_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
                 };
             };
         };

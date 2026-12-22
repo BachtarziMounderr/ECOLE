@@ -161,6 +161,7 @@ class ClassOut(BaseModel):
     teachers: list[TeacherRef]
     students_count: int
     groups: list[GroupOut]
+    created_by: uuid.UUID | None = None
 
 
 class ClassCreate(StrictModel):
@@ -170,6 +171,15 @@ class ClassCreate(StrictModel):
     description: str | None = Field(default=None, max_length=1000)
     academic_year: str | None = Field(default=None, max_length=20)
     teacher_ids: list[uuid.UUID] = Field(default_factory=list, max_length=20)
+
+
+class TeacherClassCreate(StrictModel):
+    """A teacher opens a class (« un cours ») of their own: language and level (DEC-084)."""
+
+    name: str = Field(min_length=1, max_length=120)
+    language_code: str = Field(min_length=2, max_length=8)
+    cefr_level: Cefr
+    description: str | None = Field(default=None, max_length=1000)
 
 
 class ClassPatch(StrictModel):

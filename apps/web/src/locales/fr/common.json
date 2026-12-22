@@ -132,7 +132,7 @@
     "account": "Mon compte",
     "student": {
       "today": "Aujourd'hui",
-      "learn": "Apprendre",
+      "learn": "Mes cours",
       "speak": "Parler",
       "review": "Réviser",
       "progress": "Progrès",
@@ -463,7 +463,7 @@
     "home": {
       "description": "Vos classes de cette année.",
       "classes": "Mes classes",
-      "noClass": "Aucune classe ne vous est encore affectée. L'administration de votre établissement s'en charge.",
+      "noClass": "Aucune classe pour l’instant. Créez un cours : vous choisissez la langue et le niveau, puis vous invitez vos élèves avec un lien.",
       "students_one": "{{count}} élève",
       "students_other": "{{count}} élèves"
     },
@@ -472,10 +472,42 @@
       "description": "Les élèves inscrits dans vos classes."
     },
     "codes": {
-      "description": "Codes pour inscrire des élèves dans vos classes. Chaque code crée un compte élève ou rattache un compte existant."
+      "description": "Créez, partagez et désactivez les liens et codes d’invitation de vos classes."
     },
     "imports": {
       "description": "Importer des élèves dans vos classes à partir d'un fichier CSV."
+    },
+    "create": {
+      "cta": "Créer un cours",
+      "title": "Créer un cours",
+      "help": "Choisissez la langue et le niveau. Vous obtiendrez ensuite un lien d’invitation à envoyer à vos élèves.",
+      "name": "Nom du cours",
+      "className": "Nom de la classe",
+      "nameHint": "Vos élèves le verront, par exemple « Anglais B1 du soir ».",
+      "noLanguage": "Aucune langue n’est activée pour votre établissement. Demandez-le à l’administration.",
+      "what": "Le cours et sa classe sont créés à votre nom. L’administration de l’établissement les voit et peut les gérer.",
+      "submit": "Créer le cours",
+      "retry": "Réessayer",
+      "doneTitle": "« {{name}} » est prêt",
+      "doneHelp": "Envoyez ce lien à vos élèves. En l’ouvrant, ils créent leur compte (ou se connectent) et rejoignent votre cours. Ils voient les leçons dès que vous les publiez.",
+      "addLessons": "Ajouter des leçons",
+      "forCourseTitle": "Inviter des élèves à ce cours",
+      "forCourseHelp": "Une classe du même nom, de la même langue et du même niveau est créée pour ce cours, avec un lien d’invitation.",
+      "forCourseLead": "Pas encore de classe pour ce cours ? Créez-en une et obtenez un lien d’invitation.",
+      "forCourseCta": "Créer une classe et un lien d’invitation"
+    },
+    "invite": {
+      "short": "Lien d’invitation",
+      "of": "Lien d’invitation de {{name}}",
+      "title": "Inviter des élèves dans {{name}}",
+      "help": "Les élèves qui ouvrent ce lien créent leur compte, ou se connectent, et rejoignent la classe.",
+      "linkLabel": "Lien à envoyer à vos élèves",
+      "linkFacts": "Code {{code}}, valable jusqu’au {{date}}, {{used}} élève(s) inscrit(s) sur {{max}}.",
+      "noLink": "Cette classe n’a pas de lien d’invitation utilisable.",
+      "createLink": "Créer un lien d’invitation",
+      "share": "Partager",
+      "shareTitle": "Rejoins mon cours sur Lingua AI",
+      "none": "Vous ne pouvez inviter que dans les classes que vous avez créées. Créez un cours pour obtenir un lien d’invitation."
     }
   },
   "school": {
@@ -817,7 +849,7 @@
       "ctaLearn": "Continuer mes leçons",
       "ctaJoin": "J’ai un code de classe",
       "ctaSpeak": "Parler avec l’IA",
-      "classesTitle": "Mes classes"
+      "classesTitle": "Mes cours"
     },
     "teacher": {
       "classes_one": "classe",
@@ -1076,7 +1108,8 @@
       "delete": "Supprimer",
       "deleteTitle": "Supprimer ce bloc ?",
       "deleteHelp": "Le bloc est retiré de la leçon.",
-      "deleted": "Bloc supprimé."
+      "deleted": "Bloc supprimé.",
+      "noVoice": "Aucune voix en {{language}} n’est installée sur cet appareil, la lecture est impossible. Ajoute une voix dans les paramètres de langue ou de synthèse vocale de ton système, puis recharge la page."
     },
     "exercise": {
       "listTitle_one": "{{count}} exercice",
@@ -1266,9 +1299,9 @@
   },
   "learn": {
     "title": "Mes cours",
-    "lead": "Les cours que suivent vos classes, publiés par vos professeurs et votre école.",
+    "lead": "Les cours que tu suis, classe par classe, avec ton école, ton professeur et ta progression.",
     "dashboard": "Ouvrir les cours de vos classes et lire les leçons.",
-    "empty": "Aucun cours pour l'instant. Ils apparaissent ici dès qu'un professeur en publie un pour votre classe.",
+    "empty": "Tu ne suis encore aucun cours. Rejoins une classe avec le lien ou le code que ton professeur t’a envoyé.",
     "lessons_one": "{{count}} leçon",
     "lessons_other": "{{count}} leçons",
     "open": "Ouvrir {{title}}",
@@ -1284,7 +1317,19 @@
     "goal": "À la fin de la leçon",
     "noContent": "Cette leçon n'a pas encore de contenu.",
     "practiceTitle": "S'entraîner",
-    "next": "Leçon suivante"
+    "next": "Leçon suivante",
+    "join": "J’ai un code de classe",
+    "followed_one": "Le cours que tu suis",
+    "followed_other": "Les {{count}} cours que tu suis",
+    "library": "Bibliothèque Lingua AI",
+    "otherCourses": "Autres cours",
+    "preparing": "Ton professeur prépare les leçons de ce cours. Elles apparaîtront ici dès qu’elles seront publiées.",
+    "progress": "Leçons validées : {{done}} sur {{count}}",
+    "progressOf": "Progression dans {{title}}",
+    "noLessonYet": "Pas encore de leçon publiée.",
+    "start": "Commencer",
+    "continue": "Continuer",
+    "review": "Revoir le cours"
   },
   "practice": {
     "lead": "Chaque réponse est corrigée tout de suite, avec la bonne réponse et une explication. Ces exercices ne comptent pas pour la validation.",

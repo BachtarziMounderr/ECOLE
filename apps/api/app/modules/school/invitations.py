@@ -39,7 +39,6 @@ from app.modules.organization.models import (
     MembershipStatus,
     SchoolClass,
     SchoolMembership,
-    TeacherPermission,
 )
 from app.modules.school import scope
 from app.modules.school.enrollment import enroll
@@ -93,7 +92,7 @@ def invalid_code() -> AppError:
     )
 
 
-# --- management (school admin, teacher with students.invite on their classes) -----------------
+# --- management (school admin; teacher with students.invite, or who created the class) -------
 
 
 async def _outs(session: AsyncSession, codes: list[InvitationCode]) -> list[InvitationOut]:
@@ -146,7 +145,6 @@ async def list_codes(
     class_id: uuid.UUID | None,
     active: bool | None,
 ) -> Page[InvitationOut]:
-    scope.require(principal, TeacherPermission.STUDENTS_INVITE)
     stmt = (
         select(InvitationCode)
         .where(InvitationCode.school_id == scope.school_id_of(principal))
@@ -155,7 +153,7 @@ async def list_codes(
     )
     if principal.role == UserRole.TEACHER:
         stmt = stmt.where(
-            InvitationCode.class_id.in_(await scope.teacher_class_ids(session, principal))
+            InvitationCode.class_id.in_(await scope.teacher_invite_class_ids(session, principal))
         )
     after = decode_cursor(cursor)
     if after is not None:
@@ -189,9 +187,7 @@ def _check_expiry(expires_at: datetime) -> None:
 async def create_code(
     session: AsyncSession, principal: Principal, data: InvitationCreate
 ) -> InvitationOut:
-    cls = await scope.class_in_scope(
-        session, principal, data.class_id, permission=TeacherPermission.STUDENTS_INVITE
-    )
+    cls = await scope.invite_class_in_scope(session, principal, data.class_id)
     scope.require_active_class(cls)
     group = await scope.group_of_class(session, cls, data.group_id)
     _check_expiry(data.expires_at)
@@ -222,9 +218,7 @@ async def _code_in_scope(
     code = await session.get(InvitationCode, code_id)
     if code is None or code.school_id != scope.school_id_of(principal):
         raise not_found()
-    await scope.class_in_scope(
-        session, principal, code.class_id, permission=TeacherPermission.STUDENTS_INVITE
-    )
+    await scope.invite_class_in_scope(session, principal, code.class_id)
     return code
 
 

@@ -120,7 +120,7 @@ test('a teacher builds a lesson, adds a PDF, reviews AI drafts, publishes, and o
 
   // Amel (class B1) reads it; Yanis (class A2) does not see it.
   await login(page, 'amel')
-  await page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Apprendre' }).click()
+  await page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Mes cours' }).click()
   await expect(page).toHaveURL(/\/app\/learn$/)
   await page.getByRole('link', { name: `Ouvrir ${course}` }).click()
   await expectAccessible(page)

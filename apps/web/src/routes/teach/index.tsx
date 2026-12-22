@@ -1,13 +1,16 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ArrowRight, BookOpen, FileSpreadsheet, Ticket, Users } from 'lucide-react'
+import { ArrowRight, BookOpen, FileSpreadsheet, Link2, Ticket, Users } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert } from '@/components/ui/alert'
 import { LevelBadge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { AlertsPanel, DifficultNotionsPanel, FollowBlock } from '@/features/dashboard/follow-panels'
 import { DashboardBody, HERO_ACTION, Hero, HeroFigures, Panel } from '@/features/dashboard/hero'
 import { useFollowDashboard } from '@/features/follow/follow'
-import { can, languageName, useClassOptions } from '@/features/school/shared'
+import { can, languageName, useClassOptions, type ClassOut } from '@/features/school/shared'
+import { canInvite, CreateCourseDialog, InviteDialog } from '@/features/teach/invite'
 import { formatNumber } from '@/lib/format'
 import { schoolPhotoKey, themeFor } from '@/lib/school-theme'
 
@@ -23,12 +26,12 @@ function Home() {
   const enrolments = list.reduce((n, c) => n + c.students_count, 0)
   const groups = list.reduce((n, c) => n + c.groups.length, 0)
   const activity = new Map((follow.data?.classes ?? []).map((c) => [c.id, c]))
+  const [creating, setCreating] = useState(false)
+  const [inviting, setInviting] = useState<ClassOut | null>(null)
   const actions = [
     { to: '/content/courses' as const, icon: BookOpen, label: t('nav.teacher.courses'), body: t('dashboard.teacher.coursesBody') },
     { to: '/teach/students' as const, icon: Users, label: t('dashboard.teacher.students'), body: t('dashboard.teacher.studentsBody') },
-    ...(can(me, 'students.invite')
-      ? [{ to: '/teach/invitations' as const, icon: Ticket, label: t('nav.teacher.invitations'), body: t('dashboard.teacher.codesBody') }]
-      : []),
+    { to: '/teach/invitations' as const, icon: Ticket, label: t('nav.teacher.invitations'), body: t('dashboard.teacher.codesBody') },
     ...(can(me, 'students.import_csv')
       ? [{ to: '/teach/imports' as const, icon: FileSpreadsheet, label: t('nav.teacher.imports'), body: t('dashboard.teacher.importBody') }]
       : []),
@@ -41,11 +44,11 @@ function Home() {
         lead={me.school?.name}
         actions={
           <>
-            <Link to="/content/courses" className={HERO_ACTION.main}>
+            <button type="button" className={HERO_ACTION.main} onClick={() => setCreating(true)}>
+              {t('teach.create.cta')}
+            </button>
+            <Link to="/content/courses" className={HERO_ACTION.second}>
               {t('dashboard.teacher.coursesCta')}
-            </Link>
-            <Link to="/teach/students" className={HERO_ACTION.second}>
-              {t('dashboard.teacher.students')}
             </Link>
           </>
         }
@@ -97,6 +100,9 @@ function Home() {
           {classes.isSuccess && list.length === 0 ? (
             <Panel>
               <p className="text-muted">{t('teach.home.noClass')}</p>
+              <Button className="mt-3 self-start" onClick={() => setCreating(true)}>
+                {t('teach.create.cta')}
+              </Button>
             </Panel>
           ) : null}
           {list.length ? (
@@ -121,6 +127,16 @@ function Home() {
                         <Link to="/teach/students" search={{ class: c.id }} className="text-primary font-semibold underline-offset-4 hover:underline">
                           {t('dashboard.teacher.seeClass', { name: c.name })}
                         </Link>
+                        {canInvite(me, c) ? (
+                          <button
+                            type="button"
+                            onClick={() => setInviting(c)}
+                            aria-label={t('teach.invite.of', { name: c.name })}
+                            className="text-primary inline-flex items-center gap-1.5 font-semibold underline-offset-4 hover:underline"
+                          >
+                            <Link2 aria-hidden="true" className="size-4" /> {t('teach.invite.short')}
+                          </button>
+                        ) : null}
                         <Link
                           to="/teach/follow/$classId"
                           params={{ classId: c.id }}
@@ -146,6 +162,8 @@ function Home() {
           )}
         </FollowBlock>
       </DashboardBody>
+      {creating ? <CreateCourseDialog me={me} onClose={() => setCreating(false)} /> : null}
+      {inviting ? <InviteDialog cls={inviting} onClose={() => setInviting(null)} /> : null}
     </div>
   )
 }

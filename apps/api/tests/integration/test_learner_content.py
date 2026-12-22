@@ -68,6 +68,8 @@ async def test_an_enrolled_learner_reads_the_assigned_course(
     assert [(c["id"], c["school_name"], c["lesson_count"]) for c in courses] == [
         (course_id, "École A", 1)
     ]
+    # « Mes cours »: the course names the learner's class it is followed in.
+    assert courses[0]["class_ids"] == [str(s["class"].id)]
     course = (await client.get(f"{LEARN}/courses/{course_id}")).json()
     assert [
         (item["id"], item["unlocked"], item["exercise_count"]) for item in course["lessons"]

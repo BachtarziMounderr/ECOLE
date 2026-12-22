@@ -337,7 +337,10 @@ async def test_teacher_permissions_and_class_scope(
 
     no_perm = await client.post(f"{API}/students", json=_student_body(mine, "a@example.com"))
     assert no_perm.status_code == 403 and no_perm.json()["code"] == "permission_denied"
-    assert (await client.get(f"{API}/invitation-codes")).status_code == 403
+    # Without students.invite a teacher only sees the codes of classes they opened (DEC-084).
+    no_codes = await client.get(f"{API}/invitation-codes")
+    assert no_codes.status_code == 200 and no_codes.json()["items"] == []
+    assert (await _code_response(client, mine)).status_code == 403
     assert (await client.get(f"{API}/imports")).status_code == 403
 
     owner_db.add(
@@ -375,6 +378,17 @@ async def _code(client: AsyncClient, cls: SchoolClass, **extra: Any) -> dict[str
     )
     assert resp.status_code == 201, resp.text
     return resp.json()
+
+
+async def _code_response(client: AsyncClient, cls: SchoolClass) -> Any:
+    return await client.post(
+        f"{API}/invitation-codes",
+        json={
+            "class_id": str(cls.id),
+            "expires_at": (utcnow() + timedelta(days=30)).isoformat(),
+            "max_uses": 2,
+        },
+    )
 
 
 JOIN = {
@@ -1056,3 +1070,101 @@ async def test_email_lookups_share_a_per_row_budget(
     assert second.status_code == 429
     refused = await client.post(f"{API}/students", json=_student_body(cls, "d@example.com"))
     assert refused.status_code == 429
+
+
+# --- a teacher opens their own class and invites their learners (DEC-084) ----------------------
+
+
+async def test_teacher_opens_a_class_and_invites_with_a_link(
+    client: AsyncClient, other_client: AsyncClient, owner_db: AsyncSession
+) -> None:
+    school = await _school(owner_db, "École A", ("en",))
+    assigned = await make_class(owner_db, school, "Anglais A2", "en", "A2")
+    teacher = await _teacher(owner_db, school, (assigned,))
+    await login(client, teacher.email)
+
+    assert (await client.get("/api/v1/teach/languages")).json() == ["en"]
+    refused = await client.post(
+        "/api/v1/teach/classes",
+        json={"name": "Allemand", "language_code": "de", "cefr_level": "A1"},
+    )
+    assert refused.status_code == 422 and refused.json()["code"] == "language_not_enabled"
+
+    opened = await client.post(
+        "/api/v1/teach/classes",
+        json={"name": "Anglais B1 du soir", "language_code": "en", "cefr_level": "B1"},
+    )
+    assert opened.status_code == 201, opened.text
+    cls = opened.json()
+    assert cls["created_by"] == str(teacher.id)
+    assert [t["id"] for t in cls["teachers"]] == [str(teacher.id)]
+    mine = [c["id"] for c in (await client.get("/api/v1/teach/classes")).json()]
+    assert cls["id"] in mine and str(assigned.id) in mine
+
+    # No delegated permission: codes only for the class they opened, never for the other one.
+    own = await owner_db.get(SchoolClass, cls["id"])
+    assert own is not None
+    code = await _code(client, own)
+    assert (await _code_response(client, assigned)).status_code == 403
+    listed = await client.get(f"{API}/invitation-codes")
+    assert [c["id"] for c in listed.json()["items"]] == [code["id"]]
+    deactivated = await client.post(f"{API}/invitation-codes/{code['id']}/deactivate")
+    assert deactivated.status_code == 200
+    regenerated = await client.post(f"{API}/invitation-codes/{code['id']}/regenerate", json={})
+    assert regenerated.status_code == 201
+    link_code = regenerated.json()["code"]
+
+    # The learner opens the link (/join?code=…) and signs up into the class.
+    joined = await other_client.post("/api/v1/auth/join", json={**JOIN, "code": link_code})
+    assert joined.status_code == 201, joined.text
+    enrolled = await owner_db.scalar(
+        select(ClassEnrollment).where(ClassEnrollment.class_id == own.id)
+    )
+    assert enrolled is not None
+
+    # The school admin sees the class like any other and keeps control.
+    await _admin(other_client, owner_db, school)
+    seen = await other_client.get(f"{API}/classes/{cls['id']}")
+    assert seen.status_code == 200 and seen.json()["created_by"] == str(teacher.id)
+
+
+async def test_teacher_class_creation_is_scoped_to_their_school(
+    client: AsyncClient, owner_db: AsyncSession
+) -> None:
+    school_a = await _school(owner_db, "École A", ("en",))
+    school_b = await _school(owner_db, "École B", ("en",))
+    foreign = await make_class(owner_db, school_b, "Anglais B1", "en", "B1")
+    teacher = await _teacher(owner_db, school_a)
+    await login(client, teacher.email)
+
+    opened = await client.post(
+        "/api/v1/teach/classes",
+        json={
+            "name": "Anglais",
+            "language_code": "en",
+            "cefr_level": "A1",
+            "school_id": str(school_b.id),
+        },
+    )
+    assert opened.status_code == 422  # unknown field: the school always comes from the token
+    opened = await client.post(
+        "/api/v1/teach/classes", json={"name": "Anglais", "language_code": "en", "cefr_level": "A1"}
+    )
+    created = await owner_db.get(SchoolClass, opened.json()["id"])
+    assert created is not None and created.school_id == school_a.id
+    # Another school's class: 404 for its codes, whatever the teacher created.
+    assert (await _code_response(client, foreign)).status_code == 404
+    assert (await client.get(f"{API}/classes/{foreign.id}")).status_code == 404
+
+
+@pytest.mark.parametrize("role", [UserRole.STUDENT, UserRole.SCHOOL_ADMIN])
+async def test_only_teachers_open_classes_from_the_teacher_space(
+    client: AsyncClient, owner_db: AsyncSession, role: UserRole
+) -> None:
+    school = await _school(owner_db, "École A", ("en",))
+    user = await make_user(owner_db, role, school=school)
+    await login(client, user.email)
+    resp = await client.post(
+        "/api/v1/teach/classes", json={"name": "X", "language_code": "en", "cefr_level": "A1"}
+    )
+    assert resp.status_code == 403

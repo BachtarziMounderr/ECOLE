@@ -1453,6 +1453,18 @@
             "title": "Cefr Level",
             "type": "string"
           },
+          "created_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
           "description": {
             "anyOf": [
               {
@@ -4415,6 +4427,14 @@
             "title": "Cefr Level",
             "type": "string"
           },
+          "class_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Class Ids",
+            "type": "array"
+          },
           "description": {
             "anyOf": [
               {
@@ -4493,6 +4513,14 @@
           "cefr_level": {
             "title": "Cefr Level",
             "type": "string"
+          },
+          "class_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Class Ids",
+            "type": "array"
           },
           "description": {
             "anyOf": [
@@ -10527,6 +10555,55 @@
           "front"
         ],
         "title": "TargetOut",
+        "type": "object"
+      },
+      "TeacherClassCreate": {
+        "additionalProperties": false,
+        "description": "A teacher opens a class (� un cours �) of their own: language and level (DEC-084).",
+        "properties": {
+          "cefr_level": {
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ],
+            "title": "Cefr Level",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "language_code": {
+            "maxLength": 8,
+            "minLength": 2,
+            "title": "Language Code",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "language_code",
+          "cefr_level"
+        ],
+        "title": "TeacherClassCreate",
         "type": "object"
       },
       "TeacherIdsIn": {
@@ -19878,6 +19955,45 @@
         "tags": [
           "teach"
         ]
+      },
+      "post": {
+        "operationId": "open_class_api_v1_teach_classes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeacherClassCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Open Class",
+        "tags": [
+          "teach"
+        ]
       }
     },
     "/api/v1/teach/classes/{class_id}/follow": {
@@ -19992,6 +20108,31 @@
           }
         },
         "summary": "Teach Dashboard",
+        "tags": [
+          "teach"
+        ]
+      }
+    },
+    "/api/v1/teach/languages": {
+      "get": {
+        "operationId": "teach_languages_api_v1_teach_languages_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Response Teach Languages Api V1 Teach Languages Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Teach Languages",
         "tags": [
           "teach"
         ]

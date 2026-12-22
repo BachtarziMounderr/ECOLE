@@ -47,7 +47,7 @@ export function isStaff(me: Me): boolean {
 }
 
 /** Languages an author can create content in: the platform's (super-admin), the school's
- * (admin) or those of the teacher's classes. */
+ * (admin and teachers). */
 export function useLanguageOptions(me: Me) {
   return useQuery({
     queryKey: ['content', 'languages', me.role],
@@ -60,8 +60,8 @@ export function useLanguageOptions(me: Me) {
         const school = await unwrap(api.GET('/api/v1/school'))
         return school.languages.filter((l) => l.is_active).map((l) => l.code)
       }
-      const classes = await unwrap(api.GET('/api/v1/teach/classes'))
-      return [...new Set(classes.map((c) => c.language_code))].sort()
+      // A teacher may open a course in any language of their school (DEC-084).
+      return unwrap(api.GET('/api/v1/teach/languages'))
     },
   })
 }

@@ -54,6 +54,7 @@ from app.modules.school.schemas import (
     StudentInClass,
     StudentOut,
     StudentPatch,
+    TeacherClassCreate,
     TeacherIdsIn,
     TeacherOut,
     TeacherPatch,
@@ -455,6 +456,16 @@ async def confirm_import(
 @teach_router.get("/classes", response_model=list[ClassOut])
 async def my_classes(principal: Teacher, session: DbSession) -> list[ClassOut]:
     return await organization.teacher_classes(session, principal)
+
+
+@teach_router.post("/classes", response_model=ClassOut, status_code=status.HTTP_201_CREATED)
+async def open_class(body: TeacherClassCreate, principal: Teacher, session: DbSession) -> ClassOut:
+    return await organization.teacher_create_class(session, principal, body)
+
+
+@teach_router.get("/languages", response_model=list[str])
+async def teach_languages(principal: Teacher, session: DbSession) -> list[str]:
+    return await organization.school_languages(session, principal)
 
 
 # --- follow-up (Phase 12, §30, §40): Parcours 1 only, own classes ----------------------------

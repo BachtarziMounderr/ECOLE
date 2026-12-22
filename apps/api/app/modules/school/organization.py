@@ -29,6 +29,7 @@ from app.modules.organization.models import (
     TeacherPermission,
     TeacherPermissionGrant,
 )
+from app.modules.platform.models import Language
 from app.modules.school import scope
 from app.modules.school.enrollment import enroll, leave_class
 from app.modules.school.schemas import (
@@ -39,10 +40,12 @@ from app.modules.school.schemas import (
     GroupOut,
     PersonIn,
     StudentInClass,
+    TeacherClassCreate,
     TeacherOut,
     TeacherPatch,
     TeacherRef,
 )
+from app.modules.schools.models import SchoolLanguage
 
 # --- teachers ---------------------------------------------------------------------------------
 
@@ -313,6 +316,7 @@ async def _class_outs(session: AsyncSession, classes: list[SchoolClass]) -> list
             teachers=teachers[c.id],
             students_count=counts.get(c.id, 0),
             groups=groups[c.id],
+            created_by=c.created_by,
         )
         for c in classes
     ]
@@ -401,15 +405,19 @@ async def _check_teachers(
     return wanted
 
 
-async def create_class(session: AsyncSession, principal: Principal, data: ClassCreate) -> ClassOut:
-    school_id = scope.school_id_of(principal)
-    if not await scope.school_language_active(session, school_id, data.language_code):
+async def _require_school_language(session: AsyncSession, school_id: uuid.UUID, code: str) -> None:
+    if not await scope.school_language_active(session, school_id, code):
         raise AppError(
             422,
             "language_not_enabled",
             "Cette langue n'est pas activée pour l'établissement.",
             errors=[{"field": "language_code", "code": "language_not_enabled", "message": ""}],
         )
+
+
+async def create_class(session: AsyncSession, principal: Principal, data: ClassCreate) -> ClassOut:
+    school_id = scope.school_id_of(principal)
+    await _require_school_language(session, school_id, data.language_code)
     teacher_ids = await _check_teachers(session, principal, data.teacher_ids)
     cls = SchoolClass(
         id=uuid7(),
@@ -442,6 +450,60 @@ async def create_class(session: AsyncSession, principal: Principal, data: ClassC
         target_id=cls.id,
     )
     return await class_out(session, cls)
+
+
+async def teacher_create_class(
+    session: AsyncSession, principal: Principal, data: TeacherClassCreate
+) -> ClassOut:
+    """A teacher opens a class in a language of their school and teaches it (DEC-084). The
+    school admin sees it like any other class and keeps renaming, archiving and assigning."""
+    school_id = scope.school_id_of(principal)
+    await _require_school_language(session, school_id, data.language_code)
+    cls = SchoolClass(
+        id=uuid7(),
+        school_id=school_id,
+        name=data.name,
+        language_code=data.language_code,
+        cefr_level=data.cefr_level,
+        description=data.description,
+        status=ClassStatus.ACTIVE,
+        created_by=principal.user_id,
+    )
+    session.add(cls)
+    await session.flush()
+    session.add(
+        ClassTeacher(
+            school_id=school_id,
+            class_id=cls.id,
+            teacher_id=principal.user_id,
+            assigned_by=principal.user_id,
+        )
+    )
+    await session.flush()
+    await scope.audit_school(
+        session,
+        principal,
+        "school.class_created",
+        target_type="class",
+        target_id=cls.id,
+        metadata={"by": "teacher"},
+    )
+    return await class_out(session, cls)
+
+
+async def school_languages(session: AsyncSession, principal: Principal) -> list[str]:
+    """Languages a class can be opened in: active for the school and on the platform."""
+    rows = await session.execute(
+        select(SchoolLanguage.language_code)
+        .join(Language, Language.code == SchoolLanguage.language_code)
+        .where(
+            SchoolLanguage.school_id == scope.school_id_of(principal),
+            SchoolLanguage.is_active.is_(True),
+            Language.is_active.is_(True),
+        )
+        .order_by(SchoolLanguage.language_code)
+    )
+    return list(rows.scalars().all())
 
 
 async def update_class(

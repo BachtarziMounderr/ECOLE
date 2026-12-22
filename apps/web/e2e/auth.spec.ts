@@ -36,7 +36,7 @@ test('a student lands in the student space, sees their schools, and can log out'
   await expect(nav.getByRole('link', { name: 'Progrès' })).toBeVisible()
   await expect(nav.locator('[aria-disabled="true"]')).toHaveCount(0)
   await expect(nav.getByRole('link', { name: 'Parler' })).toBeVisible()
-  await expect(nav.getByRole('link', { name: 'Apprendre' })).toBeVisible()
+  await expect(nav.getByRole('link', { name: 'Mes cours' })).toBeVisible()
   await expectAccessible(page)
   // Role guard: a student cannot open another space.
   await page.goto('/school')

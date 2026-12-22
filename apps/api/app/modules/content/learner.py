@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import and_, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -62,6 +62,8 @@ class LearnerCourse(BaseModel):
     sequential_unlock: bool
     validated_count: int = 0
     progress_pct: int = 0  # validated lessons / published lessons
+    # The learner's classes this course is followed in (« Mes cours »); empty for the library.
+    class_ids: list[uuid.UUID] = Field(default_factory=list)
 
 
 LessonState = Literal["locked", "available", "in_progress", "validated", "needs_reinforcement"]
@@ -332,6 +334,20 @@ async def list_courses(
             )
         ).all()
     )
+    classes: dict[uuid.UUID, list[uuid.UUID]] = {}
+    if principal.student_school_ids:
+        for course_id, class_id in (
+            await session.execute(
+                select(CourseAssignment.course_id, CourseAssignment.class_id)
+                .where(
+                    CourseAssignment.course_id.in_([c.id for c, _, _ in visible]),
+                    _visible_assignment(principal),
+                )
+                .order_by(CourseAssignment.assigned_at)
+            )
+        ).all():
+            if class_id not in classes.setdefault(course_id, []):
+                classes[course_id].append(class_id)
     out = []
     for course, school_id, name in visible:
         total, done = counts.get(course.id, 0), validated.get(course.id, 0)
@@ -340,6 +356,7 @@ async def list_courses(
                 **_course_out(course, school_id, name, total),
                 validated_count=done,
                 progress_pct=round(100 * done / total) if total else 0,
+                class_ids=classes.get(course.id, []),
             )
         )
     return out

@@ -127,7 +127,7 @@ Le vouvoiement est utilisé pour le staff, le tutoiement pour les élèves (conf
 
 ## 6. Navigation
 
-- **Élève, mobile** : barre de navigation **inférieure** (5 entrées max) : Aujourd'hui · Apprendre (P1) · Parler (P2) · Réviser (badge safran du nombre dû) · Progrès ; sélecteur de langue en en-tête (drapeau + code + niveau, ex. « EN · B1 ») ; Paramètres via l'avatar. Cibles ≥ 44×44 px.
+- **Élève, mobile** : barre de navigation **inférieure** (5 entrées max) : Aujourd'hui · Mes cours (P1, ex-« Apprendre », DEC-084) · Parler (P2) · Réviser (badge safran du nombre dû) · Progrès ; sélecteur de langue en en-tête (drapeau + code + niveau, ex. « EN · B1 ») ; Paramètres via l'avatar. Cibles ≥ 44×44 px.
 - **Élève, desktop** : même structure en rail latéral gauche (inline-start).
 - **Staff (professeur, admin, super-admin)** : **barre latérale** repliable (inline-start) avec sections, fil d'Ariane, recherche globale (⌘K / Ctrl+K) limitée au périmètre autorisé ; sur mobile, la barre latérale devient un tiroir.
 - Indicateur de connexion (hors-ligne / synchronisation en attente / synchronisé) visible dans l'en-tête élève (CDC §34).

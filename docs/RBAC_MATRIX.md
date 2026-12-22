@@ -61,7 +61,7 @@ Colonnes : **SA** super_admin · **AD** school_admin · **PR** teacher · **ÉÉ
 |---|---|---|---|---|---|---|
 | Professeurs : créer / modifier / désactiver | ❌ | ✅ son école | ❌ | ❌ | ❌ | §40 |
 | Permissions des professeurs : accorder / retirer | ❌ | ✅ son école | ❌ | ❌ | ❌ | DEC-035 |
-| Classes : créer / modifier / archiver | ❌ | ✅ son école | ❌ | ❌ | ❌ | §40 |
+| Classes : créer / modifier / archiver | ❌ | ✅ son école | 🔸 **créer** une classe dont il devient le professeur (langue active de son école) ; ni modifier ni archiver | ❌ | ❌ | §40, DEC-084 |
 | Classes : lire | ❌ | ✅ son école | 🔸 classes affectées uniquement | 🔸 classes où inscrit (actif) | ❌ | §30 |
 | Professeurs ↔ classes : affecter | ❌ | ✅ | ❌ | ❌ | ❌ | |
 | Groupes : créer / modifier / supprimer | ❌ | ✅ | ❌ | ❌ | ❌ | DEC-010 |
@@ -73,7 +73,7 @@ Colonnes : **SA** super_admin · **AD** school_admin · **PR** teacher · **ÉÉ
 | Élèves : réémettre mot de passe temporaire | ❌ | 🔸 `pending_activation` | 🔸 **P** `students.create`, élèves `pending_activation` de ses classes | ❌ | ❌ | DEC-034 |
 | Élèves : envoyer lien de réinitialisation | ❌ | ✅ membres actifs | ❌ | ❌ | ❌ | pas de reset direct (compte global) |
 | Élèves : départ de l'école (désactiver appartenance) | ❌ | ✅ | ❌ | ❌ | ❌ | DEC-008 |
-| Codes d'invitation : créer / copier / désactiver / régénérer | ❌ | ✅ son école | 🔸 **P** `students.invite`, ses classes | ❌ | ❌ | §27, DEC-005 |
+| Codes d'invitation : créer / copier / désactiver / régénérer | ❌ | ✅ son école | 🔸 **P** `students.invite`, ses classes ; sans permission : les classes qu'il a **créées** (et dont il est encore professeur) | ❌ | ❌ | §27, DEC-005, DEC-084 |
 | Code d'invitation : utiliser | ❌ | ❌ | ❌ | ✅ | ✅ | rôle `student` uniquement |
 
 ### 4.3 Contenus

@@ -190,9 +190,11 @@ Notation des corps : `{champ: type}` ; `?` = optionnel ; `[T]` = liste ; `Page[T
 ### 3.6 `organization` — classes, groupes, affectations
 | Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
 |---|---|---|---|---|
-| GET | `/school/classes` | AD | `?language&level&status&cursor` → `Page[Class{id,name,language_code,cefr_level,teachers,students_count,groups}]` | |
+| GET | `/school/classes` | AD | `?language&level&status&cursor` → `Page[Class{id,name,language_code,cefr_level,teachers,students_count,groups,created_by}]` | |
 | POST | `/school/classes` | AD | `{name, language_code, cefr_level, description?, academic_year?, teacher_ids?}` → 201 | 422 langue non activée |
 | GET/PATCH | `/school/classes/{id}` | AD | PATCH `{name?, cefr_level?, description?, status?}` | 404 |
+| POST | `/teach/classes` | PR | `{name, language_code, cefr_level, description?}` → 201 `Class` : le professeur ouvre une classe dans une langue de son école et en devient le professeur (`created_by` = lui, audit `school.class_created` `by: teacher`) (DEC-084) | 422 langue non activée |
+| GET | `/teach/languages` | PR | → `[code]` langues actives de l'école (création de cours et de classes) (DEC-084) | |
 | PUT | `/school/classes/{id}/teachers` | AD | `{teacher_ids: [uuid]}` (même école) | 404, 422 |
 | GET | `/school/classes/{id}/students` | AD | → `Page[StudentInClass]` | |
 | POST | `/school/classes/{id}/students` | AD ; PR P:students.create (sa classe) | `{user_ids: [uuid], group_id?}` (membres actifs de l'école) | 404 |
@@ -227,7 +229,7 @@ Validation : colonnes obligatoires, e-mails (syntaxe + MX optionnel), doublons f
 ### 3.9 `invitations` — codes d'invitation (§27, DEC-005)
 | Méthode | Chemin | Rôle | Requête → Réponse | Erreurs |
 |---|---|---|---|---|
-| GET | `/school/invitation-codes` | AD ; PR P:students.invite (ses classes) | `?class_id&active` → `Page[InvitationCode{id, code, class, group?, expires_at, max_uses, use_count, is_active, status: active\|expired\|exhausted\|inactive}]` | |
+| GET | `/school/invitation-codes` | AD ; PR P:students.invite (ses classes) ou PR créateur de la classe (DEC-084) ; sans l'un ni l'autre : liste vide | `?class_id&active` → `Page[InvitationCode{id, code, class, group?, expires_at, max_uses, use_count, is_active, status: active\|expired\|exhausted\|inactive}]` | |
 | POST | `/school/invitation-codes` | idem | `{class_id, group_id?, expires_at (≤ 90 j, DEC-055), max_uses (1..500)}` → 201 | 404 class, 422 |
 | GET | `/school/invitation-codes/{id}/uses` | idem | → `[{user_id, first_name, last_name, used_at}]` (élèves encore dans l'école) | 404 |
 | POST | `/school/invitation-codes/{id}/deactivate` | idem | → 200 | 404 |
@@ -290,7 +292,7 @@ Les éléments générés sont créés en `draft` (`origin=ai_generated`) et n'a
 | POST | `/learning/placement/{session_id}/answers` | ÉL (propriétaire) | `{answers: [{key, answer}]}` (le bloc entier, ≤ 5) → bloc suivant ou résultat | 404, 409 placement_closed, 422 |
 | POST | `/learning/placement/{session_id}/abandon` | ÉL (propriétaire) | → 204 | 404, 409 |
 | POST | `/learning/placement/{session_id}/accept` | ÉL (propriétaire) | applique un résultat en attente → `LearnerLanguage` | 404, 409 nothing_to_accept |
-| GET | `/learning/courses?language=` | ÉL | → cours accessibles : publiés et affectés à ses classes/groupes actifs (DEC-067) ; globaux des autonomes en Phase 7 (DEC-009) `[{id, title, language_code, cefr_level, school_id, school_name, lesson_count, sequential_unlock}]` ; `validated_count`, `progress_pct` (Phase 8) | |
+| GET | `/learning/courses?language=` | ÉL | → cours accessibles : publiés et affectés à ses classes/groupes actifs (DEC-067) ; globaux des autonomes en Phase 7 (DEC-009) `[{id, title, language_code, cefr_level, school_id, school_name, lesson_count, sequential_unlock}]` ; `validated_count`, `progress_pct` (Phase 8) ; `class_ids` : ses classes où le cours est suivi (« Mes cours », DEC-084) | |
 | GET | `/learning/courses/{id}` | ÉL | → `{course, lessons: [{id, title, objective, position, exercise_count, unlocked}]}` + `status` (locked/available/in_progress/validated/needs_reinforcement), `best_score` | 404 |
 | GET | `/learning/lessons/{id}` | ÉL | → `{lesson, blocks, exercises (entraînement seulement, énoncé mélangé sans answer_key ni explication), documents, next_lesson_id, progress, assessment: {mode, exercise_count, pass_threshold}}` | 404, 423 lesson_locked |
 | GET | `/learning/documents/{id}/download-url` | ÉL | → `{url, expires_at}` (5 min) si le PDF est montré dans une leçon ouverte | 404 |
